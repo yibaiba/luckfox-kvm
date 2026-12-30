@@ -1,4 +1,4 @@
-# Luckfox Pico Mini B IP KVM — 纯 Rust 固件与空间玻璃控制台 (`v0.7.0`)
+# Luckfox Pico Mini B IP KVM — 纯 Rust 固件与空间玻璃控制台 (`v0.7.1`)
 
 [![CI](https://github.com/yibaiba/luckfox-kvm/actions/workflows/ci.yml/badge.svg)](https://github.com/yibaiba/luckfox-kvm/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

@@ -2021,7 +2021,7 @@
                 <div class="pad-sens">
                   <label for="mouse-sens">灵敏度 <span id="mouse-sens-val">1.8x</span></label>
                   <input id="mouse-sens" type="range" min="0.8" max="4.5" step="0.2" value="1.8">
-                  <button type="button" id="btn-loop-guard" aria-pressed="true" hidden style="min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: 0.74rem; white-space: nowrap;">防本机回环: 开</button>
+                  <button type="button" id="btn-loop-guard" data-loop-guard aria-pressed="true" hidden style="min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: 0.74rem; white-space: nowrap;">防本机回环: 开</button>
                 </div>
               </div>
             </div>
@@ -2382,6 +2382,7 @@
           <div class="action-bar">
             <button type="button" id="btn-capture" aria-pressed="false">桌面实时键盘捕获</button>
             <button type="button" id="btn-abs-mouse" aria-pressed="true">视口绝对鼠标: 开</button>
+            <button type="button" id="btn-screen-loop-guard" data-loop-guard aria-pressed="true" hidden>防本机回环: 开</button>
             <div class="inline-tabs" role="group" aria-label="视频画质与帧率档位">
               <button type="button" data-vprof="1080p" aria-pressed="false">1080p 清晰</button>
               <button type="button" data-vprof="720p" aria-pressed="true">720p 流畅</button>
@@ -3133,13 +3134,14 @@
     const isLocalLoopbackHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
     let selfLoopGuard = isLocalLoopbackHost;
     let lastLoopWarnMs = 0;
-    const btnLoopGuard = document.getElementById('btn-loop-guard');
+    const loopGuardBtns = Array.from(document.querySelectorAll('button[data-loop-guard]'));
     const padHintText = document.querySelector('#trackpad .pad-hud span:last-child');
     function syncLoopGuardUi() {
-      if (!btnLoopGuard) return;
-      btnLoopGuard.hidden = !isLocalLoopbackHost;
-      btnLoopGuard.setAttribute('aria-pressed', String(selfLoopGuard));
-      btnLoopGuard.textContent = selfLoopGuard ? '防本机回环: 开' : '防本机回环: 关';
+      for (const b of loopGuardBtns) {
+        b.hidden = !isLocalLoopbackHost;
+        b.setAttribute('aria-pressed', String(selfLoopGuard));
+        b.textContent = selfLoopGuard ? '防本机回环: 开' : '防本机回环: 关';
+      }
       if (padHintText && isLocalLoopbackHost) {
         padHintText.textContent = selfLoopGuard
           ? '已开启本机防回环保护（手机扫码不受影响，避免自控漂移）'
@@ -3155,11 +3157,11 @@
       }
       return true;
     }
-    if (btnLoopGuard) {
-      btnLoopGuard.addEventListener('click', () => {
+    for (const b of loopGuardBtns) {
+      b.addEventListener('click', () => {
         selfLoopGuard = !selfLoopGuard;
         syncLoopGuardUi();
-        toast(selfLoopGuard ? '已开启本机防鼠标回环保护' : '已关闭本机防回环（若板子插在本机，请勿在触控板拖动）');
+        toast(selfLoopGuard ? '已开启本机防鼠标回环保护' : '已关闭本机防回环（若板子插在本机，请勿在触控板/视口拖动）');
       });
     }
     syncLoopGuardUi();
