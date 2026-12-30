@@ -1,0 +1,21 @@
+[package]
+name = "luckfox-kvm"
+version = "0.7.0"
+edition = "2021"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/yibaiba/luckfox-kvm"
+homepage = "https://github.com/yibaiba/luckfox-kvm"
+description = "Lightweight pure-Rust IP KVM firmware, VisionOS-inspired offline Web UI, and 5-tool MCP server for Luckfox Pico Mini B (RV1103)"
+keywords = ["ip-kvm", "kvm", "luckfox", "rv1103", "mcp"]
+categories = ["embedded", "hardware-support", "web-programming"]
+
+[dependencies]
+tiny_http = "0.12"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

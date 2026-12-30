@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to **Luckfox KVM** are documented in this file.
+
+## [0.7.0] - 2026-12-30
+
+首个公开发布版本：单文件 ~1.1 MB 全静态 ARMv7 Rust 固件（仅依赖 1 个外部 crate `tiny_http`，零 C 依赖、零外部 CDN，实测板端常驻内存 `VmRSS ≈ 1.1 MB`）。
+
+### Highlights
+- **Apple VisionOS 液态空间玻璃双端控制台（深浅双外观 · PWA 原生全屏）**
+  - 桌面端 60fps 光迹触控舞台、按需浮出 75% 液态玻璃实体软键盘、硬件/AI 脉冲遥测卡与底部悬浮空间操作坞。
+  - 手机端零滚动悬浮胶囊底栏、`viewport-fit=cover` 刘海安全区适配与完整离线 PWA（`/manifest.webmanifest`、`/icon.svg`、`/sw.js`）。
+  - 视频全屏沉浸模式（原生 Fullscreen API + 悬浮微控条）与 `1080p / 720p / 480p` 画质档位切换。
+- **原生 5 工具高内聚 MCP 架构（`POST /mcp`）**
+  - 针对工具数受限的 AI 客户端收敛为 5 个域工具（`kvm_screen` / `kvm_input` / `kvm_deck` / `kvm_share` / `kvm_system`），并支持一键或通过 `?profile=minimal` 切换 3 工具极简模式。
+  - 配套跨平台 [vision_worker.py](scripts/vision_worker.py)（PaddleOCR / RapidOCR + Pillow），让 32 MB 小板子也能按文字坐标框精准点击。
+- **防御式 USB HID + 多系统自适应宏面板 + 宏录制器**
+  - `O_NONBLOCK` 写入 + 4 步修饰键防丢字时序 + Caps/Num LED 回读 + 10 秒防卡键看门狗。
+  - 自动识别目标主机 OS（手动 > 画面 OCR > USB RNDIS TTL > 本机 ADB 提示）并独立保存 macOS / Windows / Linux 宏方案，内置可视化宏录制器。
+- **跨设备剪贴板与三路文件快传**
+  - UTF-8 共享剪贴板 + 纯 USB 键盘 Base64 中文/小文件终端注入。
+  - 256 KB 内存环形缓冲「零落盘极速直传管道」，绕过 TF 卡写盘速度与容量上限。
+  - 纯 Rust 零依赖 FAT16 + VFAT 中文长文件名 USB 虚拟 U 盘（打包挂载 + 弹出双向回收）。
+- **纯离线二维码 + 公网安全加固 + 板端运维中心**
+  - 零依赖纯 Rust ISO/IEC 18004 二维码（`/api/qr.svg`）+ 一键手机局域网桥接脚本 [share_lan.sh](scripts/share_lan.sh)。
+  - Basic Auth 热生效 + 同 IP 60s/5次防暴破 `HTTP 429` 限流 + 120 条关键操作安全审计日志（`/api/audit`）。
+  - 板端系统体检、`/tmp/luckfox-kvm.log` 日志查看、USB/HID/NPU/CMA 一键诊断（`/api/board/diag`）、配置备份恢复与 ARMv7 ELF 校验网页 OTA 升级。

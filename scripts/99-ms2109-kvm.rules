@@ -1,0 +1,4 @@
+# PiKVM / One-KVM 经典避坑规则：
+# 防止 MS2109 (VID 534d, PID 2109) 的 USB 音频接口 (snd-usb-audio) 与 UVC 视频驱动抢占锁死
+# 放到板端 /etc/udev/rules.d/99-ms2109-kvm.rules 后重新插拔采集棒生效
+SUBSYSTEM=="usb", DRIVER=="snd-usb-audio", ATTRS{idVendor}=="534d", ATTRS{idProduct}=="2109", RUN+="/bin/sh -c 'echo -n $kernel > /sys/bus/usb/drivers/snd-usb-audio/unbind'"

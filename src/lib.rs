@@ -1,0 +1,14 @@
+pub mod auth;
+pub mod board;
+pub mod config;
+pub mod deck;
+pub mod hid;
+pub mod json;
+pub mod mcp;
+pub mod ocr;
+pub mod qr;
+pub mod server;
+pub mod share;
+pub mod system;
+pub mod video;
+pub mod wireless;

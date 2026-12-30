@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check-and-test:
+    name: Test, Clippy & Embedded Web Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check embedded JavaScript syntax & zero-emoji UI policy
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, tempfile
+          html = open('assets/index.html', encoding='utf-8').read()
+          emojis = re.findall(r'[\U0001F300-\U0001FAFF\u2600-\u26FF\uFE0F]', html)
+          assert not emojis, f"Found emojis in assets/index.html: {emojis[:10]}"
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          assert scripts, "No <script> block found"
+          with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f:
+              f.write('\n'.join(scripts))
+              path = f.name
+          subprocess.check_call(['node', '--check', path])
+          print(f"Embedded JS syntax OK ({len(scripts)} block, 0 emojis)")
+          PY
+
+      - name: Run cargo clippy
+        run: cargo clippy --all-targets
+
+      - name: Run full unit & integration tests
+        run: cargo test --verbose

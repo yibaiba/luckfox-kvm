@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "luckfox-kvm": {
+      "url": "http://127.0.0.1:8080/mcp"
+    },
+    "luckfox-kvm-minimal-example": {
+      "url": "http://172.32.0.93:8080/mcp?profile=minimal",
+      "headers": {
+        "Authorization": "Basic YWRtaW46bHVja2ZveA=="
+      }
+    }
+  }
+}

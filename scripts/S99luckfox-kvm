@@ -1,0 +1,96 @@
+#!/bin/sh
+# Luckfox Pico Mini B Buildroot 开机自启脚本
+# 位置：/etc/init.d/S99luckfox-kvm
+# 职责：开机自动挂载 /dev/hidg0~/dev/hidg2 并在后台启动 /userdata/kvm/luckfox-kvm
+
+KVM_DIR="/userdata/kvm"
+KVM_BIN="${KVM_DIR}/luckfox-kvm"
+HID_SCRIPT="${KVM_DIR}/enable_hid.sh"
+ISO_DIR="/userdata/isos"
+PID_FILE="/tmp/luckfox-kvm.pid"
+LOG_FILE="/tmp/luckfox-kvm.log"
+EXTRA_ARGS=""
+
+# 若存在可选配置文件（例如设置密码、只读 GPIO 或阶段二管道），自动加载
+[ -f "${KVM_DIR}/kvm.env" ] && . "${KVM_DIR}/kvm.env"
+
+start() {
+  if [ ! -x "$KVM_BIN" ]; then
+    echo "[S99luckfox-kvm] 未找到可执行文件: $KVM_BIN"
+    return 1
+  fi
+
+  mkdir -p "$ISO_DIR"
+
+  # 等待 S50usbdevice 创建 ConfigFS Gadget（最多等 5 秒）
+  i=0
+  while [ "$i" -lt 10 ]; do
+    if [ -d /sys/kernel/config/usb_gadget/rockchip ]; then
+      break
+    fi
+    sleep 1
+    i=$((i + 1))
+  done
+
+  # 仅在 USB Device (peripheral) 模式且尚未挂载 /dev/hidg0 时执行 HID 初始化
+  # 阶段二切到 HOST 模式接 MS2109/WiFi 时会自动跳过，不影响 luckfox-kvm 正常启动
+  DR_MODE=$(cat /proc/device-tree/usbdrd/usb@ffb00000/dr_mode 2>/dev/null || echo "peripheral")
+  if [ "$DR_MODE" = "peripheral" ] && [ -d /sys/kernel/config/usb_gadget/rockchip ] && [ ! -e /dev/hidg0 ] && [ -x "$HID_SCRIPT" ]; then
+    echo "[S99luckfox-kvm] 正在挂载 USB HID 虚拟键鼠..."
+    ENABLE_MASS_STORAGE="${ENABLE_MASS_STORAGE:-0}" "$HID_SCRIPT" > /tmp/enable_hid.log 2>&1 || true
+    # UDC 重新绑定后顺手恢复 RNDIS 网卡固定 IP
+    ifconfig usb0 172.32.0.93 up 2>/dev/null || true
+  fi
+
+  if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE" 2>/dev/null)" 2>/dev/null; then
+    echo "[S99luckfox-kvm] luckfox-kvm 已在运行 (PID $(cat "$PID_FILE"))"
+    return 0
+  fi
+
+  echo "[S99luckfox-kvm] 启动 luckfox-kvm（日志落盘: $LOG_FILE）..."
+  : > "$LOG_FILE"
+  start-stop-daemon -S -b -m -p "$PID_FILE" -x /bin/sh -- -c "exec \"$KVM_BIN\" --iso-dir \"$ISO_DIR\" $EXTRA_ARGS >>\"$LOG_FILE\" 2>&1"
+  return 0
+}
+
+stop() {
+  echo "[S99luckfox-kvm] 停止 luckfox-kvm..."
+  if [ -f "$PID_FILE" ]; then
+    start-stop-daemon -K -p "$PID_FILE" 2>/dev/null || true
+    rm -f "$PID_FILE"
+  fi
+  killall luckfox-kvm 2>/dev/null || true
+}
+
+status() {
+  if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE" 2>/dev/null)" 2>/dev/null; then
+    echo "luckfox-kvm running (PID $(cat "$PID_FILE"))"
+    ls -l /dev/hidg* 2>/dev/null || true
+  else
+    echo "luckfox-kvm stopped"
+    return 1
+  fi
+}
+
+case "$1" in
+  start)
+    start
+    ;;
+  stop)
+    stop
+    ;;
+  restart|reload)
+    stop
+    sleep 1
+    start
+    ;;
+  status)
+    status
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart|status}"
+    exit 1
+    ;;
+esac
+
+exit 0
