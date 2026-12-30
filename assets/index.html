@@ -1901,7 +1901,7 @@
       .toast { bottom: 78px; }
     }
 
-    @media (max-width: 680px) {
+    @media (max-width: 860px) {
       .kbd-mobile {
         display: flex;
         flex-direction: column;
@@ -2387,6 +2387,7 @@
               <button type="button" data-vprof="480p" aria-pressed="false">480p 省流</button>
             </div>
             <button type="button" id="btn-fullscreen" class="desktop-only">全屏沉浸</button>
+            <button type="button" id="btn-screen-kbd" class="desktop-only" aria-expanded="false" aria-controls="kbd-drawer">75% 软键盘</button>
             <button type="button" id="btn-ocr">OCR 提字</button>
             <a class="link-btn" href="/api/snapshot" target="_blank" rel="noopener">截屏快照</a>
             <span class="meta-line" id="led-line" style="margin-left: auto;">CAPS 关 · NUM 关</span>
@@ -2891,6 +2892,7 @@
     });
 
     // 桌面 75% 液态玻璃软键盘抽屉开关
+    const btnScreenKbd = document.getElementById('btn-screen-kbd');
     function setKbdDrawer(open) {
       kbdDrawerOpen = Boolean(open);
       kbdDrawer.classList.toggle('open', kbdDrawerOpen);
@@ -2898,8 +2900,14 @@
       btnToggleKbd.setAttribute('aria-expanded', String(kbdDrawerOpen));
       const lbl = btnToggleKbd.querySelector('span');
       if (lbl) lbl.textContent = kbdDrawerOpen ? '收起 75% 液态软键盘' : '展开 75% 液态软键盘';
+      if (btnScreenKbd) {
+        btnScreenKbd.setAttribute('aria-expanded', String(kbdDrawerOpen));
+        btnScreenKbd.setAttribute('aria-pressed', String(kbdDrawerOpen));
+        btnScreenKbd.textContent = kbdDrawerOpen ? '收起软键盘' : '75% 软键盘';
+      }
     }
     btnToggleKbd.addEventListener('click', () => { haptic(8); setKbdDrawer(!kbdDrawerOpen); });
+    if (btnScreenKbd) btnScreenKbd.addEventListener('click', () => { haptic(8); setKbdDrawer(!kbdDrawerOpen); });
     document.getElementById('btn-close-kbd').addEventListener('click', () => { haptic(8); setKbdDrawer(false); });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && kbdDrawerOpen && !captureEnabled) setKbdDrawer(false);
@@ -2908,7 +2916,7 @@
     // 视图标签切换
     function switchTab(name, byUser = true) {
       if (byUser) userSwitchedTab = true;
-      if (name !== 'remote' && kbdDrawerOpen) setKbdDrawer(false);
+      if (name !== 'remote' && name !== 'screen' && kbdDrawerOpen) setKbdDrawer(false);
       document.querySelectorAll('.tab-panel').forEach((p) => { p.hidden = p.id !== `tab-${name}`; });
       document.querySelectorAll('button[data-tab]').forEach((b) => {
         b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === name));
