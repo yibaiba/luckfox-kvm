@@ -30,6 +30,7 @@ pub struct MouseController {
     telemetry: Arc<TelemetryLog>,
     rel_buttons: Mutex<u8>,
     abs_buttons: Mutex<u8>,
+    last_btn_touch: Mutex<Option<Instant>>,
     abs_pos: Mutex<(u16, u16)>,
     jiggler: Mutex<JigglerState>,
 }
@@ -41,6 +42,7 @@ impl MouseController {
             telemetry,
             rel_buttons: Mutex::new(0),
             abs_buttons: Mutex::new(0),
+            last_btn_touch: Mutex::new(None),
             abs_pos: Mutex::new((ABS_COORD_MAX / 2, ABS_COORD_MAX / 2)),
             jiggler: Mutex::new(JigglerState {
                 enabled: false,
@@ -55,6 +57,35 @@ impl MouseController {
     fn note_user_activity(&self) {
         if let Ok(mut j) = self.jiggler.lock() {
             j.last_touch = Instant::now();
+        }
+    }
+
+    fn note_button_state(&self) {
+        let rel = self.rel_buttons.lock().map(|b| *b).unwrap_or(0);
+        let abs = self.abs_buttons.lock().map(|b| *b).unwrap_or(0);
+        if let Ok(mut t) = self.last_btn_touch.lock() {
+            if (rel | abs) != 0 {
+                *t = Some(Instant::now());
+            } else {
+                *t = None;
+            }
+        }
+    }
+
+    /// 鼠标防卡键看门狗：若左/右/中键持续按住超过阈值且无更新，自动释放全部鼠标按键
+    pub fn check_stuck_buttons(&self, timeout: Duration) -> bool {
+        let expired = self
+            .last_btn_touch
+            .lock()
+            .ok()
+            .and_then(|t| *t)
+            .map(|ts| ts.elapsed() >= timeout)
+            .unwrap_or(false);
+        if expired {
+            let _ = self.release_all();
+            true
+        } else {
+            false
         }
     }
 
@@ -233,6 +264,7 @@ impl MouseController {
                 .unwrap_or((ABS_COORD_MAX / 2, ABS_COORD_MAX / 2));
             let report = Self::build_abs_report(buttons, x as i32, y as i32, 0);
             let delivery = self.transport.send_abs_mouse_report(report)?;
+            self.note_button_state();
             self.telemetry.record(
                 "mouse-abs",
                 delivery,
@@ -255,6 +287,7 @@ impl MouseController {
             };
             let report = Self::build_rel_report(buttons, 0, 0, 0);
             let delivery = self.transport.send_rel_mouse_report(report)?;
+            self.note_button_state();
             self.telemetry.record(
                 "mouse-rel",
                 delivery,
@@ -276,6 +309,9 @@ impl MouseController {
         }
         if let Ok(mut b) = self.abs_buttons.lock() {
             *b = 0;
+        }
+        if let Ok(mut t) = self.last_btn_touch.lock() {
+            *t = None;
         }
         let rel_report = [0u8; 4];
         let delivery = self.transport.send_rel_mouse_report(rel_report)?;

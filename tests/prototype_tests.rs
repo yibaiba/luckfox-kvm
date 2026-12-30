@@ -1751,3 +1751,20 @@ fn test_auth_rate_limiter_brute_force_429_and_audit_log() {
 
     let _ = std::fs::remove_dir_all(&tmp_dir);
 }
+
+#[test]
+fn test_mouse_stuck_button_watchdog() {
+    let transport = Arc::new(RecordingTransport::new());
+    let telemetry = Arc::new(TelemetryLog::new(32));
+    let mouse = MouseController::new(transport.clone(), telemetry);
+
+    // 模拟左键按下后失去后续释放事件
+    mouse.set_button(0x01, true, false).unwrap();
+    assert!(!mouse.check_stuck_buttons(Duration::from_secs(10)));
+    thread::sleep(Duration::from_millis(25));
+    // 超时后看门狗自动发送全 0 释放报文
+    assert!(mouse.check_stuck_buttons(Duration::from_millis(15)));
+    assert!(!mouse.check_stuck_buttons(Duration::from_millis(15)));
+    let reports = transport.rel_mouse_reports.lock().unwrap();
+    assert_eq!(reports.last().copied(), Some([0, 0, 0, 0]));
+}

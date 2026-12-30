@@ -2021,6 +2021,7 @@
                 <div class="pad-sens">
                   <label for="mouse-sens">灵敏度 <span id="mouse-sens-val">1.8x</span></label>
                   <input id="mouse-sens" type="range" min="0.8" max="4.5" step="0.2" value="1.8">
+                  <button type="button" id="btn-loop-guard" aria-pressed="true" hidden style="min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: 0.74rem; white-space: nowrap;">防本机回环: 开</button>
                 </div>
               </div>
             </div>
@@ -3128,9 +3129,44 @@
 
     sensRange.addEventListener('input', () => { sensVal.textContent = `${parseFloat(sensRange.value).toFixed(1)}x`; });
 
+    // 本机 127.0.0.1 / localhost 防鼠标自控正反馈回环保护（局域网/手机访问自动不拦截）
+    const isLocalLoopbackHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+    let selfLoopGuard = isLocalLoopbackHost;
+    let lastLoopWarnMs = 0;
+    const btnLoopGuard = document.getElementById('btn-loop-guard');
+    const padHintText = document.querySelector('#trackpad .pad-hud span:last-child');
+    function syncLoopGuardUi() {
+      if (!btnLoopGuard) return;
+      btnLoopGuard.hidden = !isLocalLoopbackHost;
+      btnLoopGuard.setAttribute('aria-pressed', String(selfLoopGuard));
+      btnLoopGuard.textContent = selfLoopGuard ? '防本机回环: 开' : '防本机回环: 关';
+      if (padHintText && isLocalLoopbackHost) {
+        padHintText.textContent = selfLoopGuard
+          ? '已开启本机防回环保护（手机扫码不受影响，避免自控漂移）'
+          : '已解锁本机触控（仅在通过隧道控另一台主机时建议开启）';
+      }
+    }
+    function guardLocalPointer() {
+      if (!selfLoopGuard) return false;
+      const now = Date.now();
+      if (now - lastLoopWarnMs > 1800) {
+        lastLoopWarnMs = now;
+        toast('已拦截本机触控误触防鼠标漂移（手机扫码不受影响；需强开请点「防本机回环」）');
+      }
+      return true;
+    }
+    if (btnLoopGuard) {
+      btnLoopGuard.addEventListener('click', () => {
+        selfLoopGuard = !selfLoopGuard;
+        syncLoopGuardUi();
+        toast(selfLoopGuard ? '已开启本机防鼠标回环保护' : '已关闭本机防回环（若板子插在本机，请勿在触控板拖动）');
+      });
+    }
+    syncLoopGuardUi();
+
     function bindTrackpad(el, haloEl, withCanvas) {
       const touches = new Map();
-      let maxFingers = 0, startMs = 0, movedDist = 0, lastTapMs = 0, dragLock = false;
+      let maxFingers = 0, startMs = 0, movedDist = 0, lastTapMs = 0, dragLock = false, pointerIsTouch = false;
       let lastMidX = 0, lastMidY = 0, accumDx = 0, accumDy = 0, accumWheel = 0, flushTimer = null;
 
       function flush() {
@@ -3140,6 +3176,17 @@
         if (dx === 0 && dy === 0 && wheel === 0) return;
         if (withCanvas && padCoordsEl) padCoordsEl.textContent = `ΔX ${dx >= 0 ? '+' : ''}${dx} · ΔY ${dy >= 0 ? '+' : ''}${dy}`;
         fetch('/api/mouse/move', { method: 'POST', body: `dx=${dx}&dy=${dy}&wheel=${wheel}` }).catch(() => {});
+      }
+      function abortGesture() {
+        if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+        accumDx = 0; accumDy = 0; accumWheel = 0;
+        touches.clear();
+        placeHalo(0, 0, false);
+        if (dragLock) {
+          dragLock = false;
+          fetch('/api/mouse/button', { method: 'POST', body: 'button=left&state=up&mode=rel' }).catch(() => {});
+        }
+        maxFingers = 0;
       }
       function center() {
         let sx = 0, sy = 0;
@@ -3158,9 +3205,11 @@
       }
 
       el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && guardLocalPointer()) return;
         e.preventDefault();
-        el.setPointerCapture(e.pointerId);
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
         const wasEmpty = touches.size === 0;
+        pointerIsTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
         touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
         maxFingers = Math.max(maxFingers, touches.size);
         const c = center();
@@ -3168,7 +3217,8 @@
         placeHalo(c.x, c.y, true);
         if (wasEmpty) {
           startMs = Date.now(); movedDist = 0;
-          if (Date.now() - lastTapMs < 260) {
+          // 仅触屏/手写笔启用双击拖拽锁，防止桌面鼠标在本机误触触发递归左键锁死
+          if (pointerIsTouch && Date.now() - lastTapMs < 260) {
             dragLock = true;
             fetch('/api/mouse/button', { method: 'POST', body: 'button=left&state=down&mode=rel' });
             toast('拖拽模式已按住左键');
@@ -3178,6 +3228,7 @@
 
       el.addEventListener('pointermove', (e) => {
         if (!touches.has(e.pointerId)) return;
+        if (e.pointerType === 'mouse' && selfLoopGuard) { abortGesture(); return; }
         e.preventDefault();
         touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
         const c = center();
@@ -3198,7 +3249,9 @@
         const rect = el.getBoundingClientRect();
         const endLx = e.clientX - rect.left, endLy = e.clientY - rect.top;
         touches.delete(e.pointerId);
-        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        if (el.hasPointerCapture(e.pointerId)) {
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
         if (touches.size > 0) {
           const c = center(); lastMidX = c.x; lastMidY = c.y; placeHalo(c.x, c.y, true); return;
         }
@@ -3210,7 +3263,8 @@
           maxFingers = 0; return;
         }
         const elapsed = Date.now() - startMs;
-        if (elapsed < 240 && movedDist < 10) {
+        // 仅触屏轻点自动模拟左/右键；桌面鼠标轻点触控板不发反向点击，避免误触回环
+        if (pointerIsTouch && elapsed < 240 && movedDist < 10) {
           if (withCanvas) pushPadTrail(endLx, endLy, true);
           if (maxFingers === 1) {
             lastTapMs = Date.now();
@@ -3224,9 +3278,14 @@
       }
 
       el.addEventListener('pointerup', onEnd);
-      el.addEventListener('pointercancel', onEnd);
+      el.addEventListener('pointercancel', abortGesture);
+      el.addEventListener('lostpointercapture', abortGesture);
+      window.addEventListener('blur', abortGesture);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) abortGesture(); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (touches.size > 0 || dragLock)) abortGesture(); });
       el.addEventListener('contextmenu', (e) => e.preventDefault());
       el.addEventListener('wheel', (e) => {
+        if (guardLocalPointer()) return;
         e.preventDefault();
         fetch('/api/mouse/move', { method: 'POST', body: `dx=0&dy=0&wheel=${e.deltaY > 0 ? -1 : 1}` });
       }, { passive: false });
@@ -3547,11 +3606,11 @@
       const p = absPending; absPending = null;
       fetch('/api/mouse/abs', { method: 'POST', body: `x=${p.x}&y=${p.y}&buttons=${p.buttons}&wheel=${p.wheel || 0}` }).catch(() => {});
     }
-    viewport.addEventListener('contextmenu', (e) => { if (absMouseEnabled) e.preventDefault(); });
-    viewport.addEventListener('pointerdown', (e) => { if (!absMouseEnabled) return; viewport.focus(); absPending = { ...computeAbsCoords(e), wheel: 0 }; flushAbsMouse(); });
-    viewport.addEventListener('pointermove', (e) => { if (!absMouseEnabled) return; absPending = { ...computeAbsCoords(e), wheel: 0 }; if (!absFlushTimer) absFlushTimer = setTimeout(flushAbsMouse, 30); });
-    viewport.addEventListener('pointerup', (e) => { if (!absMouseEnabled) return; absPending = { ...computeAbsCoords(e), wheel: 0 }; flushAbsMouse(); });
-    viewport.addEventListener('wheel', (e) => { if (!absMouseEnabled) return; e.preventDefault(); absPending = { ...computeAbsCoords(e), wheel: e.deltaY > 0 ? -1 : 1 }; flushAbsMouse(); }, { passive: false });
+    viewport.addEventListener('contextmenu', (e) => { if (absMouseEnabled && !selfLoopGuard) e.preventDefault(); });
+    viewport.addEventListener('pointerdown', (e) => { if (!absMouseEnabled || (e.pointerType === 'mouse' && guardLocalPointer())) return; viewport.focus(); absPending = { ...computeAbsCoords(e), wheel: 0 }; flushAbsMouse(); });
+    viewport.addEventListener('pointermove', (e) => { if (!absMouseEnabled || (e.pointerType === 'mouse' && selfLoopGuard)) return; absPending = { ...computeAbsCoords(e), wheel: 0 }; if (!absFlushTimer) absFlushTimer = setTimeout(flushAbsMouse, 30); });
+    viewport.addEventListener('pointerup', (e) => { if (!absMouseEnabled || (e.pointerType === 'mouse' && selfLoopGuard)) return; absPending = { ...computeAbsCoords(e), wheel: 0 }; flushAbsMouse(); });
+    viewport.addEventListener('wheel', (e) => { if (!absMouseEnabled || guardLocalPointer()) return; e.preventDefault(); absPending = { ...computeAbsCoords(e), wheel: e.deltaY > 0 ? -1 : 1 }; flushAbsMouse(); }, { passive: false });
 
     document.getElementById('btn-ocr').addEventListener('click', async () => {
       toast('正在执行 OCR...');

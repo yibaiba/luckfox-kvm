@@ -273,6 +273,12 @@ pub fn run_server(state: Arc<AppState>) -> Result<(), String> {
                         stuck_timeout.as_secs()
                     );
                 }
+                if !stuck_timeout.is_zero() && hk_state.mouse.check_stuck_buttons(stuck_timeout) {
+                    println!(
+                        "[Watchdog] 检测到鼠标按键持续按住超 {} 秒无后续事件，已自动释放防止卡键",
+                        stuck_timeout.as_secs()
+                    );
+                }
                 if !hk_state.read_only.is_locked() {
                     let _ = hk_state.mouse.tick_jiggler();
                 }
