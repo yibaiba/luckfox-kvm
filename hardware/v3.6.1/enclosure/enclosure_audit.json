@@ -1,0 +1,66 @@
+{
+  "version": "3.6.1_nominal_envelopes",
+  "builtin_wifi_bt": "U7 LB-Link BL-M8821CU1 (LCSC C9900083656, Realtek RTL8821CU Dual-Band 2.4G/5G Wi-Fi 5 + BT 4.2 on SL2.1A Port 4; pin-compatible w/ BL-M8723DU1 C9900025010) + U8 AMS1117-3.3 1A LDO (C6186) + J_ANT U.FL (C88373) + Internal 32x7mm Dual-Band FPC Antenna on RF-clear Left Inner Wall",
+  "capture_sticks_supported": "Nominal 24 x 44 x 10.6 mm body, 0.1 mm mating gap. Measure actual stick.",
+  "hardware_host_switch": "SW3 C&K SK-14D01-G 4-Position Right-Wall Slide Switch with upright debossed 3 2 1 W markings (Wired | CH1 | CH2 | CH3 -> SARADC_IN1 1.8V ladder)",
+  "ro_lock_switch": "SW1 Shou Han SK12D07VG4 (LCSC C393937) 90-deg Right-Angle Side-Actuated Slide Switch (2.0mm pitch + 2x mechanical shell tabs, knob protrudes 1.9mm outside Rear Wall)",
+  "power_and_esd": "F1 1812 2.6A PTC (C519813) + post-PTC LGE SMBJ5.0A TVS (C320217) + U8 AMS1117-3.3 1A Wi-Fi LDO (C6186) + C14/C16 22uF + C17 100uF + U6 USBLC6-2SC6 (C7519) \u00b115kV HID ESD",
+  "fastener_hardware": "4x M2.5x25mm (or M2.5x24mm) SHCS (H_PCB) + 1x M2.5x16mm SHCS (H_FR) + 5x M2.5x4mm OD3.5mm brass heat-set inserts",
+  "wired_hid_chip": "WCH CH9329 (C2838834, UART4 -> Driverless USB Keyboard + Absolute/Relative Mouse)",
+  "wireless_24g_multihost": "1x SI24R1/NRF24L01+ TX Socket J4 + Built-in 3-Slot CH552G Nano Receiver Magazine (CH1 Rear + CH2/CH3 Right)",
+  "usb_hub_chip": "CoreChips SL2.1A (C192893, ALL 4 PORTS ACTIVE: P1=Capture, P2+P3=2x FREE Rear USB-A C2761534, P4=Built-In Wi-Fi 5 + BT 4.2)",
+  "outer_dimensions_mm": [
+    83.0,
+    70.0,
+    29.0
+  ],
+  "outer_volume_cm3": 168.5,
+  "pcb_dimensions_mm": [
+    78.0,
+    65.0,
+    1.6
+  ],
+  "capture_bay_cutout_mm": [
+    31.0,
+    44.0
+  ],
+  "brep_valid": {
+    "case_bottom": true,
+    "case_top": true,
+    "carrier_pcb": true,
+    "capture_stick": true,
+    "si24r1_module": true,
+    "wifi5_bt_mod": true
+  },
+  "interference_20_pairs_mm3": {
+    "bottom_vs_top": 0,
+    "bottom_vs_pcb_and_parts": 0,
+    "top_vs_pcb_and_parts": 0,
+    "bottom_vs_luckfox": 0,
+    "top_vs_luckfox": 0,
+    "bottom_vs_capture_stick": 0,
+    "top_vs_capture_stick": 0,
+    "pcb_parts_vs_capture_stick": 0,
+    "luckfox_vs_capture_stick": 0,
+    "si24r1_vs_case_top_bottom": 0,
+    "si24r1_vs_pcb_and_luckfox": 0,
+    "si24r1_vs_capture_stick": 0,
+    "wifi_bt_fpc_ant_vs_case": 0,
+    "wifi_bt_fpc_ant_vs_internals": 0,
+    "ch552g_ch1_rear_vs_all": 0,
+    "ch552g_ch2_right_vs_all": 0,
+    "ch552g_ch3_right_vs_all": 0,
+    "sw3_all_4_detents_vs_case": 0,
+    "sw3_full_swept_travel_vs_case": 0,
+    "boot_probe_vs_internals": 0
+  },
+  "stl_watertight": {
+    "case_bottom": true,
+    "case_top": true
+  },
+  "volumes_mm3": {
+    "case_bottom": 17056.3,
+    "case_top": 21314.6
+  },
+  "elapsed_s": 65.1
+}

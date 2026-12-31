@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<style>
+@page {size: A4 portrait; margin:0}
+text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;fill:#19304b;font-size:3.3px}
+.h{font-size:5px;font-weight:600}.k{fill:#007166;font-weight:600}.b{font-size:4px;font-weight:600}
+.t{font-size:2.35px}.w{fill:#a33815;font-weight:600}
+</style>
+<rect width="210" height="297" fill="white"/>
+<text x="16" y="19" class="k">LUCKFOX KVM    /    v3.6.2     +     2026.12.31</text>
+<text x="16" y="30" class="h">USB-C 与 SW3 实物比对页</text>
+<text x="16" y="39">A4 纵向 · 100% 实际大小 · 关闭适应页面和页眉页脚 · 打印后先用直尺核对横纵标尺</text>
+<path d="M16 45H194 M16 143H194 M16 211H194 M16 262H194" stroke="#bdd0d8" stroke-width=".3"/>
+<text x="16" y="54" class="k">01    /    原尺寸 1∶1    顶面朝上</text>
+<g transform="translate(20 64)">
+<path d="M2 0H45A2 2 0 0 1 47 2V42A2 2 0 0 0 49 44H76A2 2 0 0 1 78 46V63A2 2 0 0 1 76 65H2A2 2 0 0 1 0 63V2A2 2 0 0 1 2 0Z" fill="none" stroke="#203b51" stroke-width=".16"/>
+<text x="9" y="15" class="t">← J1</text><text x="9" y="53" class="t">← J_HID</text>
+<text x="29" y="12" class="t">J_HOST ↑</text><text x="59" y="53" class="t">SW3 →</text>
+<text x="10" y="33" class="t">78 × 65 mm</text><text x="10" y="37" class="t">仅显示四个位号</text>
+<g id="J1">
+<rect x="4.930" y="11.000" width="1.6" height="0.9" rx="0.180" fill="#19304b"/>
+<rect x="4.930" y="12.280" width="1.6" height="0.8" rx="0.160" fill="#19304b"/>
+<rect x="4.930" y="13.350" width="1.6" height="0.7" rx="0.140" fill="#19304b"/>
+<rect x="4.930" y="14.350" width="1.6" height="0.7" rx="0.140" fill="#19304b"/>
+<rect x="4.930" y="15.320" width="1.6" height="0.8" rx="0.160" fill="#19304b"/>
+<rect x="4.930" y="16.500" width="1.6" height="0.9" rx="0.180" fill="#19304b"/>
+<rect x="4.650" y="9.330" width="1.8" height="1.1" rx="0.550" fill="#19304b"/>
+<rect x="4.950" y="9.630" width="1.2" height="0.5" rx="0.250" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="4.650" y="17.970" width="1.8" height="1.1" rx="0.550" fill="#19304b"/>
+<rect x="4.950" y="18.270" width="1.2" height="0.5" rx="0.250" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="0.850" y="9.330" width="1.8" height="1.1" rx="0.550" fill="#19304b"/>
+<rect x="1.150" y="9.630" width="1.2" height="0.5" rx="0.250" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="0.850" y="17.970" width="1.8" height="1.1" rx="0.550" fill="#19304b"/>
+<rect x="1.150" y="18.270" width="1.2" height="0.5" rx="0.250" fill="white" stroke="#008579" stroke-width=".055"/>
+</g>
+<g id="J_HID">
+<rect x="5.650" y="48.500" width="1.06" height="0.6" rx="0.120" fill="#19304b"/>
+<rect x="5.650" y="49.300" width="1.06" height="0.6" rx="0.120" fill="#19304b"/>
+<rect x="5.630" y="50.100" width="1.1" height="0.3" rx="0.060" fill="#19304b"/>
+<rect x="5.630" y="50.600" width="1.1" height="0.3" rx="0.060" fill="#19304b"/>
+<rect x="5.630" y="51.100" width="1.1" height="0.3" rx="0.060" fill="#19304b"/>
+<rect x="5.630" y="51.600" width="1.1" height="0.3" rx="0.060" fill="#19304b"/>
+<rect x="5.630" y="52.100" width="1.1" height="0.3" rx="0.060" fill="#19304b"/>
+<rect x="5.630" y="52.600" width="1.1" height="0.3" rx="0.060" fill="#19304b"/>
+<rect x="5.630" y="53.100" width="1.1" height="0.3" rx="0.060" fill="#19304b"/>
+<rect x="5.630" y="53.600" width="1.1" height="0.3" rx="0.060" fill="#19304b"/>
+<rect x="5.650" y="54.100" width="1.06" height="0.6" rx="0.120" fill="#19304b"/>
+<rect x="5.650" y="54.900" width="1.06" height="0.6" rx="0.120" fill="#19304b"/>
+<rect x="4.580" y="47.130" width="2.1" height="1.1" rx="0.550" fill="#19304b"/>
+<rect x="4.780" y="47.380" width="1.7" height="0.6" rx="0.300" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="4.580" y="55.770" width="2.1" height="1.1" rx="0.550" fill="#19304b"/>
+<rect x="4.780" y="56.020" width="1.7" height="0.6" rx="0.300" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="0.520" y="47.080" width="1.8" height="1.2" rx="0.600" fill="#19304b"/>
+<rect x="0.720" y="47.380" width="1.4" height="0.6" rx="0.300" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="0.520" y="55.720" width="1.8" height="1.2" rx="0.600" fill="#19304b"/>
+<rect x="0.720" y="56.020" width="1.4" height="0.6" rx="0.300" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="4.785" y="48.785" width="0.65" height="0.65" rx="0.325" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="4.785" y="54.565" width="0.65" height="0.65" rx="0.325" fill="white" stroke="#008579" stroke-width=".055"/>
+</g>
+<g id="J_HOST">
+<rect x="38.900" y="5.850" width="0.6" height="1.06" rx="0.120" fill="#19304b"/>
+<rect x="38.100" y="5.850" width="0.6" height="1.06" rx="0.120" fill="#19304b"/>
+<rect x="37.600" y="5.830" width="0.3" height="1.1" rx="0.060" fill="#19304b"/>
+<rect x="37.100" y="5.830" width="0.3" height="1.1" rx="0.060" fill="#19304b"/>
+<rect x="36.600" y="5.830" width="0.3" height="1.1" rx="0.060" fill="#19304b"/>
+<rect x="36.100" y="5.830" width="0.3" height="1.1" rx="0.060" fill="#19304b"/>
+<rect x="35.600" y="5.830" width="0.3" height="1.1" rx="0.060" fill="#19304b"/>
+<rect x="35.100" y="5.830" width="0.3" height="1.1" rx="0.060" fill="#19304b"/>
+<rect x="34.600" y="5.830" width="0.3" height="1.1" rx="0.060" fill="#19304b"/>
+<rect x="34.100" y="5.830" width="0.3" height="1.1" rx="0.060" fill="#19304b"/>
+<rect x="33.300" y="5.850" width="0.6" height="1.06" rx="0.120" fill="#19304b"/>
+<rect x="32.500" y="5.850" width="0.6" height="1.06" rx="0.120" fill="#19304b"/>
+<rect x="39.770" y="4.780" width="1.1" height="2.1" rx="0.550" fill="#19304b"/>
+<rect x="40.020" y="4.980" width="0.6" height="1.7" rx="0.300" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="31.130" y="4.780" width="1.1" height="2.1" rx="0.550" fill="#19304b"/>
+<rect x="31.380" y="4.980" width="0.6" height="1.7" rx="0.300" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="39.720" y="0.720" width="1.2" height="1.8" rx="0.600" fill="#19304b"/>
+<rect x="40.020" y="0.920" width="0.6" height="1.4" rx="0.300" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="31.080" y="0.720" width="1.2" height="1.8" rx="0.600" fill="#19304b"/>
+<rect x="31.380" y="0.920" width="0.6" height="1.4" rx="0.300" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="38.565" y="4.985" width="0.65" height="0.65" rx="0.325" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="32.785" y="4.985" width="0.65" height="0.65" rx="0.325" fill="white" stroke="#008579" stroke-width=".055"/>
+</g>
+<g id="SW3">
+<rect x="74.900" y="46.750" width="1.4" height="1.4" rx="0.000" fill="#19304b"/>
+<rect x="75.200" y="47.050" width="0.8" height="0.8" rx="0.400" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="74.900" y="48.750" width="1.4" height="1.4" rx="0.700" fill="#19304b"/>
+<rect x="75.200" y="49.050" width="0.8" height="0.8" rx="0.400" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="74.900" y="50.750" width="1.4" height="1.4" rx="0.700" fill="#19304b"/>
+<rect x="75.200" y="51.050" width="0.8" height="0.8" rx="0.400" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="74.900" y="52.750" width="1.4" height="1.4" rx="0.700" fill="#19304b"/>
+<rect x="75.200" y="53.050" width="0.8" height="0.8" rx="0.400" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="74.900" y="54.750" width="1.4" height="1.4" rx="0.700" fill="#19304b"/>
+<rect x="75.200" y="55.050" width="0.8" height="0.8" rx="0.400" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="74.900" y="56.750" width="1.4" height="1.4" rx="0.700" fill="#19304b"/>
+<rect x="75.200" y="57.050" width="0.8" height="0.8" rx="0.400" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="74.700" y="44.450" width="1.8" height="1.8" rx="0.900" fill="#19304b"/>
+<rect x="74.975" y="44.725" width="1.25" height="1.25" rx="0.625" fill="white" stroke="#008579" stroke-width=".055"/>
+<rect x="74.700" y="58.650" width="1.8" height="1.8" rx="0.900" fill="#19304b"/>
+<rect x="74.975" y="58.925" width="1.25" height="1.25" rx="0.625" fill="white" stroke="#008579" stroke-width=".055"/>
+</g>
+</g>
+<text x="115" y="54" class="k">校准    /    50 × 50 mm</text>
+<path d="M116 64H166V114H116Z" stroke="#143450" stroke-width=".14" fill="none"/>
+<text x="126" y="89" class="b">50 × 50 mm</text><text x="125" y="96">量线中心之间距离</text>
+<text x="114" y="125">深色为焊盘示意，白色为钻孔。</text>
+<text x="114" y="132">箭头指向插口或开关推柄。</text>
+<text x="16" y="153" class="k">02    /    局部放大 3∶1    仅用于辨认</text>
+<g transform="translate(37 180) scale(3) translate(-3.8 -14.2)"><use href="#J1"/></g>
+<g transform="translate(80 180) scale(3) translate(-3.8 -52)"><use href="#J_HID"/></g>
+<g transform="translate(126 180) scale(3) translate(-36 -4)"><use href="#J_HOST"/></g>
+<g transform="translate(169 181) scale(3) translate(-75.6 -52.45)"><use href="#SW3"/></g>
+<text x="175" y="167">1　GND</text><text x="175" y="173">2　R19</text><text x="175" y="179">3　ADC</text>
+<text x="175" y="185">4　ADC</text><text x="175" y="191">5　R20</text><text x="175" y="197">6　NC</text>
+<text x="29" y="202">← J1</text><text x="70" y="202">← J_HID</text><text x="115" y="202">J_HOST ↑</text><text x="146" y="182">SW3 →</text>
+<text x="16" y="221" class="k">03    /    来料记录    单位 mm</text>
+<text x="16" y="231">J1   C283540　四槽 0.50 × 1.20　锚脚自安装面伸出 ______　实测板厚 ______</text>
+<text x="16" y="240">J_HID / J_HOST   C2765186　定位柱跨距 5.78　锚脚伸出 ______　板厚工艺确认 ______</text>
+<text x="16" y="249">SW3   六脚节距 2.00　固定脚跨距 14.20　柄长 ______　订货号 __________________</text>
+<text x="16" y="257">未焊开关逐档测通断　□ 1–3　　□ 2–4　　□ 3–5　　□ 4–6　　方焊盘记为 1</text>
+<text x="16" y="273" class="w">仅作平面对位初筛。纸样无法验证镀槽配合、焊锡填充、插拔强度或电气性能。</text>
+<text x="16" y="281">数据取自 v3.6.2 布局及 Gerber 钻孔文件，制造包 SHA-256 前缀 e11d71fb95038740。</text>
+</svg>

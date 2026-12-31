@@ -7,9 +7,10 @@ import matplotlib.patches as patches
 from shapely.geometry import LineString, Point, Polygon, box
 
 from pathlib import Path
+import power_v362 as power
 from routing_v361 import route_high_speed
 
-OUT_DIR = Path(__file__).resolve().parents[1] / "v3.6.1" / "pcb"
+OUT_DIR = Path(os.environ.get("KVM_CAD_OUTPUT", Path(__file__).resolve().parents[1] / "v3.6.2")) / "pcb"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def uid():
@@ -33,7 +34,7 @@ ATX_ISO_Y_MAX = 41.0
 ATX_ISO_NETS = {"ATX_PWR_P", "ATX_PWR_N", "ATX_RST_P", "ATX_RST_N"}
 
 NETS = [
-    "", "GND",
+    "", "GND", *power.NETS,
     "VBUS_EXT", "VBUS_5V", "VCC_3V3", "VBUS_HID", "WIFI_3V3", "WIFI_EN", "RF_ANT",
     "CC1_PWR", "CC2_PWR", "CC1_HOST", "CC2_HOST", "CC1_HID", "CC2_HID",
     "HUB_3V3", "HUB_1V8", "CH_V33",
@@ -65,7 +66,7 @@ USB_HS_NETS = {
 }
 
 LUCKFOX_PINS = {
-    1:  ("VBUS",       "VBUS_5V"),
+    1:  ("VBUS_NC",    ""),
     2:  ("GND",        "GND"),
     3:  ("3V3_O",      "VCC_3V3"),
     4:  ("GP0/TX2",    "UART2_TX"),
@@ -195,10 +196,11 @@ def bl_m8821cu1_22p(ant_net, vdd_net, dm_net, dp_net, en_net):
     ]
 
 def usbc_16pin_2md(vbus_net, cc1_net, cc2_net, dp_net, dn_net):
-    # Factory-verified LCSC C2765186 (SHOU HAN TYPE-C 16PIN 2MD(073), rot=0 opens LEFT -X)
+    # Trim GND/VBUS length by 0.04 mm for the 0.20 mm hole clearance.
+    # LCSC C2765186 (SHOU HAN TYPE-C 16PIN 2MD(073), rot=0 opens LEFT -X)
     return [
-        ("A1B12", +2.38, -3.20, 1.10, 0.50, 0.0,  "roundrect", "GND"),
-        ("A4B9",  +2.38, -2.40, 1.10, 0.50, 0.0,  "roundrect", vbus_net),
+        ("A1B12", +2.38, -3.20, 1.06, 0.60, 0.0,  "roundrect", "GND"),
+        ("A4B9",  +2.38, -2.40, 1.06, 0.60, 0.0,  "roundrect", vbus_net),
         ("B8",    +2.38, -1.75, 1.10, 0.30, 0.0,  "roundrect", ""),
         ("A5",    +2.38, -1.25, 1.10, 0.30, 0.0,  "roundrect", cc1_net),
         ("B7",    +2.38, -0.75, 1.10, 0.30, 0.0,  "roundrect", dn_net),
@@ -207,8 +209,8 @@ def usbc_16pin_2md(vbus_net, cc1_net, cc2_net, dp_net, dn_net):
         ("B6",    +2.38, +0.75, 1.10, 0.30, 0.0,  "roundrect", dp_net),
         ("A8",    +2.38, +1.25, 1.10, 0.30, 0.0,  "roundrect", ""),
         ("B5",    +2.38, +1.75, 1.10, 0.30, 0.0,  "roundrect", cc2_net),
-        ("B4A9",  +2.38, +2.40, 1.10, 0.50, 0.0,  "roundrect", vbus_net),
-        ("B1A12", +2.38, +3.20, 1.10, 0.50, 0.0,  "roundrect", "GND"),
+        ("B4A9",  +2.38, +2.40, 1.06, 0.60, 0.0,  "roundrect", vbus_net),
+        ("B1A12", +2.38, +3.20, 1.06, 0.60, 0.0,  "roundrect", "GND"),
         ("S1",    +1.83, -4.32, 2.10, 1.10, (1.70, 0.60), "oval", "GND"),
         ("S2",    +1.83, +4.32, 2.10, 1.10, (1.70, 0.60), "oval", "GND"),
         ("S3",    -2.38, -4.32, 1.80, 1.20, (1.40, 0.60), "oval", "GND"),
@@ -229,8 +231,8 @@ def usba_female_ra_north(vbus_net, dm_net, dp_net):
     ]
 
 def usba_dual_stack_ra_south(vbus_net, dm_bot, dp_bot, dm_top, dp_top):
-    # [HW-P0-1 FIXED!] Exact industry-standard stacked USB-A (Foxconn UB1112C-8FDE-4F C2761534 / CUI UJ2-ADH-TH / Wuerth 61400826021)
-    # Placed at rot=0 opening SOUTH (+Y, flush with Rear Wall Y=65.0mm)!
+    # J_EXT1 C2761534, screen anchors on 13.14 x 5.68 mm centres.
+    # Mouth at Y=68.78, 1.28 mm beyond the nominal rear wall.
     # Standing at South looking NORTH into upright stacked female ports (plastic tongue UP):
     #   LEFT = WEST (-X) -> Pin 1/5 VBUS (-3.50), Pin 2/6 D- (-1.00), Pin 3/7 D+ (+1.00), Pin 4/8 GND (+3.50) = RIGHT/EAST!
     #   Front shield pegs S1/S2 at ly=0.00, Rear shield pegs S3/S4 at ly=-5.68 (exact 5.68mm span, Ø2.30mm drill)!
@@ -243,8 +245,8 @@ def usba_dual_stack_ra_south(vbus_net, dm_bot, dp_bot, dm_top, dp_top):
         ("6",  -1.00, -5.33, 1.50, 1.50, 0.95, "circle", dm_top),
         ("7",  +1.00, -5.33, 1.50, 1.50, 0.95, "circle", dp_top),
         ("8",  +3.50, -5.33, 1.50, 1.50, 0.95, "circle", "GND"),
-        ("S1", -7.00,  0.00, 3.10, 3.10, 2.10, "circle", "GND"),
-        ("S2", +7.00,  0.00, 3.10, 3.10, 2.10, "circle", "GND"),
+        ("S1", -6.57,  0.00, 3.20, 3.20, 2.30, "circle", "GND"),
+        ("S2", +6.57,  0.00, 3.20, 3.20, 2.30, "circle", "GND"),
         ("S3", -6.57, -5.68, 3.20, 3.20, 2.30, "circle", "GND"),
         ("S4", +6.57, -5.68, 3.20, 3.20, 2.30, "circle", "GND"),
     ]
@@ -268,12 +270,12 @@ add_comp("LED1", "Green", "LED_0805_2012Metric", 5.8, 7.8, 0, smd_2pin(2.0, 1.1,
          (3.6, 1.9), "C2297", "SMT", "3.3V Power Indicator LED (KT-0805G Green, Pin1=Cathode Left)", silk_kind="diode_l")
 
 j1_pads = [
-    ("1",  +2.05, -2.75, 1.20, 0.80, 0.0,  "roundrect", "GND"),
-    ("2",  +2.05, -1.52, 1.20, 0.76, 0.0,  "roundrect", "VBUS_EXT"),
-    ("3",  +2.05, -0.50, 1.20, 0.70, 0.0,  "roundrect", "CC1_PWR"),
-    ("4",  +2.05, +0.50, 1.20, 0.70, 0.0,  "roundrect", "CC2_PWR"),
-    ("5",  +2.05, +1.52, 1.20, 0.76, 0.0,  "roundrect", "VBUS_EXT"),
-    ("6",  +2.05, +2.75, 1.20, 0.80, 0.0,  "roundrect", "GND"),
+    ("1",  +1.93, -2.75, 1.60, 0.90, 0.0,  "roundrect", "GND"),
+    ("2",  +1.93, -1.52, 1.60, 0.80, 0.0,  "roundrect", "VBUS_EXT"),
+    ("3",  +1.93, -0.50, 1.60, 0.70, 0.0,  "roundrect", "CC1_PWR"),
+    ("4",  +1.93, +0.50, 1.60, 0.70, 0.0,  "roundrect", "CC2_PWR"),
+    ("5",  +1.93, +1.52, 1.60, 0.80, 0.0,  "roundrect", "VBUS_EXT"),
+    ("6",  +1.93, +2.75, 1.60, 0.90, 0.0,  "roundrect", "GND"),
     ("S1", +1.75, -4.32, 1.80, 1.10, (1.20, 0.50), "oval", "GND"),
     ("S2", +1.75, +4.32, 1.80, 1.10, (1.20, 0.50), "oval", "GND"),
     ("S3", -2.05, -4.32, 1.80, 1.10, (1.20, 0.50), "oval", "GND"),
@@ -281,31 +283,28 @@ j1_pads = [
 ]
 add_comp("J1", "TYPE-C-31-M-17", "USB_C_Receptacle_6Pin_HRO",
          3.8, 14.2, 0, j1_pads, (7.6, 10.0), "C283540", "SMT",
-         "External 5V 2A Power USB-C Receptacle (Left Wall, C283540 6P+4S)", cpl_offset=270, silk_kind="usbc")
+         "External 5V 3A source USB-C Receptacle (Left Wall, C283540 6P+4S)", cpl_offset=270, silk_kind="usbc")
 
 sw2_pads = [("1", -3.60, 0, 1.80, 1.60, 0.0, "roundrect", "GND"), ("2", +3.60, 0, 1.80, 1.60, 0.0, "roundrect", "SW2_BTN")]
 add_comp("SW2", "BOOT_REC_3x6", "SW_Tactile_SMD_3x6x2.5mm",
          5.4, 22.0, 0, sw2_pads, (9.4, 3.6), "C5116372", "SMT",
-         "Recovery Boot Button 3x6x2.5mm (1.8V Safe GP15 via R23 1k ESD limiter -> GND)", silk_kind="sw_tact")
+         "Recovery Boot Button 3x6x2.5mm (1.8V Safe GP15 via R23 100R -> GND)", silk_kind="sw_tact")
 add_comp("LED2", "Blue", "LED_0805_2012Metric", 5.5, 26.2, 0, smd_2pin(2.0, 1.1, 1.3, "GND", "STAT_LED_A"),
          (3.6, 1.9), "C2293", "SMT", "KVM Activity / Lock Status LED (KT-0805B Blue, Pin1=Cathode Left)", silk_kind="diode_l")
 
 # Power, ESD, ADC & I2C SMDs under elevated U1 (all JLCPCB Basic Parts except F1/D2!)
-add_comp("F1", "SMD1812P260TF", "Fuse_1812_4532Metric", 17.0, 4.2, 0, smd_2pin(4.2, 1.5, 3.1, "VBUS_EXT", "VBUS_5V"),
+add_comp("F1", "SMD1812P260TF", "Fuse_1812_4532Metric", 16.6, 3.35, 0, smd_2pin(4.2, 1.5, 3.1, "VBUS_EXT", "FUSED_IN"),
          (6.2, 3.6), "C519813", "SMT", "1812 Resettable PTC Fuse 2.6A/12V (15mOhm -> <0.05V drop)", silk_kind="box")
-add_comp("C1", "10uF/25V", "C_0805_2012Metric", 24.0, 3.5, 0, smd_2pin(2.0, 1.1, 1.3, "VBUS_5V", "GND"),
-         (3.6, 1.9), "C15850", "SMT", "5V Rail Bulk Cap 10uF", silk_kind="smd2")
-add_comp("C2", "100nF/50V", "C_0603_1608Metric", 24.0, 6.8, 0, smd_2pin(1.6, 0.9, 0.95, "VBUS_5V", "GND"),
-         (3.2, 1.5), "C14663", "SMT", "5V Rail HF Bypass Cap 100nF", silk_kind="smd2")
-add_comp("C3", "10uF/25V", "C_0805_2012Metric", 24.0, 10.2, 0, smd_2pin(2.0, 1.1, 1.3, "VCC_3V3", "GND"),
+power.add_input(add_comp)
+add_comp("C3", "10uF/25V", "C_0805_2012Metric", 25.4, 14.35, 0, smd_2pin(2.0, 1.1, 1.3, "VCC_3V3", "GND"),
          (3.6, 1.9), "C15850", "SMT", "Luckfox 3.3V Bulk Cap 10uF", silk_kind="smd2")
-add_comp("C21", "100nF/50V", "C_0603_1608Metric", 24.2, 13.6, 0, smd_2pin(1.6, 0.9, 0.95, "ADC_SW", "GND"),
+add_comp("C21", "100nF/50V", "C_0603_1608Metric", 25.4, 17.2, 0, smd_2pin(1.6, 0.9, 0.95, "ADC_SW", "GND"),
          (3.2, 1.5), "C14663", "SMT", "Local SARADC_IN1 HF Filter Cap 100nF beside U1.20", silk_kind="smd2")
-add_comp("R23", "1k", "R_0603_1608Metric", 9.2, 25.6, 90, smd_2pin(1.6, 0.9, 0.95, "SW2_BTN", "RECOVERY_1V8"),
-         (3.2, 1.5), "C21190", "SMT", "SW2 BOOT 1k Series ESD Protection Resistor right beside SW2", silk_kind="smd2")
-add_comp("R1", "5.1k", "R_0603_1608Metric", 16.5, 12.2, 0, smd_2pin(1.6, 0.9, 0.95, "CC1_PWR", "GND"),
+add_comp("R23", "100R", "R_0603_1608Metric", 9.2, 25.6, 90, smd_2pin(1.6, 0.9, 0.95, "SW2_BTN", "RECOVERY_1V8"),
+         (3.2, 1.5), "C22775", "SMT", "Mini B recovery switch series resistor", silk_kind="smd2")
+add_comp("R1", "5.1k", "R_0603_1608Metric", 15.0, 15.55, 0, smd_2pin(1.6, 0.9, 0.95, "CC1_PWR", "GND"),
          (3.2, 1.5), "C23186", "SMT", "J1 Power USB-C CC1 5.1k", silk_kind="smd2")
-add_comp("R2", "5.1k", "R_0603_1608Metric", 16.5, 15.0, 0, smd_2pin(1.6, 0.9, 0.95, "CC2_PWR", "GND"),
+add_comp("R2", "5.1k", "R_0603_1608Metric", 19.2, 15.55, 0, smd_2pin(1.6, 0.9, 0.95, "CC2_PWR", "GND"),
          (3.2, 1.5), "C23186", "SMT", "J1 Power USB-C CC2 5.1k", silk_kind="smd2")
 add_comp("D2", "SMBJ5.0A", "D_SMB_DO-214AA", 17.5, 19.2, 0, smd_2pin(4.722, 2.05, 2.19, "VBUS_5V", "GND"),
          (7.0, 3.8), "C320217", "SMT", "5V 600W Unidirectional TVS (Pin1=Cathode Left VBUS_5V, Pin2=Anode GND)", silk_kind="diode_l")
@@ -348,19 +347,16 @@ add_comp("R5", "330R", "R_0603_1608Metric", 16.2, 38.3, 270, smd_2pin(1.6, 0.9, 
 
 # --- 3. J_HOST (Front-Center, 5cm OTG C-to-C jumper -> SL2.1A Hub) ---
 add_comp("J_HOST", "TYPE-C-16P-HOST", "USB_C_Receptacle_16Pin_C2765186",
-         36.0, 4.0, 90, usbc_16pin_2md("", "CC1_HOST", "CC2_HOST", "USB_H_DP", "USB_H_DM"),
+         36.0, 4.0, 90, usbc_16pin_2md("MINI_5V", "CC1_HOST", "CC2_HOST", "USB_H_DP", "USB_H_DM"),
          (7.6, 10.4), "C2765186", "SMT",
-         "USB-C Hub Upstream Input (Front, 5cm passive USB 2.0 C-to-C jumper; VBUS NC)", cpl_offset=270, silk_kind="usbc")
-add_comp("R13", "5.1k", "R_0603_1608Metric", 38.8, 11.2, 0, smd_2pin(1.6, 0.9, 0.95, "CC1_HOST", "GND"),
-         (3.2, 1.5), "C23186", "SMT", "J_HOST CC1 (A5) 5.1k UFP Pull-down", silk_kind="smd2")
-add_comp("R14", "5.1k", "R_0603_1608Metric", 33.5, 11.2, 0, smd_2pin(1.6, 0.9, 0.95, "CC2_HOST", "GND"),
-         (3.2, 1.5), "C23186", "SMT", "J_HOST CC2 (B5) 5.1k UFP Pull-down", silk_kind="smd2")
+         "USB-C Hub Upstream Input (Front, Mini-only 5cm C-to-C jumper; switched VBUS out)", cpl_offset=270, silk_kind="usbc")
+power.add_mini_source(add_comp)
 
-# --- 4. U4: SL2.1A (C192893) 4-Port High-Speed USB 2.0 Hub + 12MHz Crystal (C9002 + 33pF C1663 + 10uF C9!) ---
+# --- 4. U4: SL2.1A (C192893) 4-Port High-Speed USB 2.0 Hub + 12MHz Crystal (C9002, no external load capacitors) ---
 sl21a_nets = [
     "USB_P4_DM", "USB_P4_DP", "USB_P3_DM", "USB_P3_DP",
     "USB_P2_DM", "USB_P2_DP", "USB_P1_DM", "USB_P1_DP",
-    "USB_H_DM", "USB_H_DP", "VBUS_5V", "GND",
+    "USB_H_DM", "USB_H_DP", "HUB_5V", "GND",
     "HUB_3V3", "HUB_1V8", "XOUT_12M", "XIN_12M"
 ]
 add_comp("U4", "SL2.1A", "SOP-16_3.9x9.9mm_P1.27mm",
@@ -376,16 +372,7 @@ x1_pads = [
 add_comp("X1", "12MHz_3225", "Crystal_SMD_3225-4Pin",
          43.8, 17.2, 0, x1_pads, (4.0, 3.2), "C9002", "SMT",
          "12MHz +/-10ppm 20pF Crystal (YXC X322512MSB4SI)", silk_kind="xtal")
-add_comp("C10", "33pF/50V", "C_0603_1608Metric", 43.8, 13.8, 0, smd_2pin(1.6, 0.9, 0.95, "XIN_12M", "GND"),
-         (3.2, 1.5), "C1663", "SMT", "12MHz Crystal Load Cap 33pF C0G (matched to CL=20pF)", silk_kind="smd2")
-add_comp("C11", "33pF/50V", "C_0603_1608Metric", 43.8, 20.5, 0, smd_2pin(1.6, 0.9, 0.95, "XOUT_12M", "GND"),
-         (3.2, 1.5), "C1663", "SMT", "12MHz Crystal Load Cap 33pF C0G (matched to CL=20pF)", silk_kind="smd2")
-add_comp("C9", "10uF/25V", "C_0805_2012Metric", 43.8, 23.4, 0, smd_2pin(2.0, 1.1, 1.3, "HUB_1V8", "GND"),
-         (3.6, 1.9), "C15850", "SMT", "SL2.1A Internal 1.8V Regulator Cap 10uF (datasheet 4.7-10uF)", silk_kind="smd2")
-add_comp("C8", "10uF/25V", "C_0805_2012Metric", 43.8, 26.0, 0, smd_2pin(2.0, 1.1, 1.3, "HUB_3V3", "GND"),
-         (3.6, 1.9), "C15850", "SMT", "SL2.1A Internal 3.3V Regulator Cap 10uF", silk_kind="smd2")
-add_comp("C7", "10uF/25V", "C_0805_2012Metric", 43.8, 28.25, 0, smd_2pin(2.0, 1.1, 1.3, "VBUS_5V", "GND"),
-         (3.6, 1.9), "C15850", "SMT", "SL2.1A VDD5 Input Decoupling Cap 10uF", silk_kind="smd2")
+power.add_hub(add_comp)
 
 # --- 4B. U7: BUILT-IN DUAL-BAND 2.4G/5G WI-FI 5 + BT 4.2 (BL-M8821CU1) + U.FL + THERMAL-COOLED 1A LDO + TANTALUM C17! ---
 add_comp("U7", "BL-M8821CU1", "WIRELM-SMD_BL-M8821CU1_22P",
@@ -494,20 +481,16 @@ add_comp("J3", "OLED_I2C_4P_RA", "PinSocket_1x04_P2.54mm_Horizontal",
          "0.96-inch SSD1306 OLED 90-deg 1x4 Socket (1:GND 2:3V3 3:SCL 4:SDA)", silk_kind="hdr_h")
 
 add_comp("J_EXT1", "USB_A_DUAL_STACK", "USB_A_DualStack_RA_C2761534",
-         41.5, 58.5, 0, usba_dual_stack_ra_south("VBUS_5V", "USB_P2_DM", "USB_P2_DP", "USB_P3_DM", "USB_P3_DP"),
+         41.5, 58.5, 0, usba_dual_stack_ra_south("PORT_5V", "USB_P3_DM", "USB_P3_DP", "USB_P2_DM", "USB_P2_DP"),
          (15.4, 15.2), "C2761534", "THT",
          "Foxconn Dual-Stack 2x USB 2.0 Host Ports (C2761534, polarity & 2.30mm/5.68mm pegs verified!)", silk_kind="usba_s")
-add_comp("C16", "22uF/25V", "C_0805_2012Metric", 51.8, 62.8, 0, smd_2pin(2.0, 1.1, 1.3, "VBUS_5V", "GND"),
-         (3.6, 1.9), "C45783", "SMT", "Rear Dual-Stack USB-A J_EXT1 Local Hot-Plug Bulk Cap 22uF", silk_kind="smd2")
+power.add_ports(add_comp)
 
 # --- 7. REAR-RIGHT SHELF (X=[47..78], Y=[44..65]): J_CAP + SW1 (RO LOCK) + SW3 (4-POS HOST SWITCH) ---
 add_comp("J_CAP", "USB_A_CAPTURE", "USB_A_Female_RA_C2345",
-         60.0, 54.45, 0, usba_female_ra_north("VBUS_5V", "USB_P1_DM", "USB_P1_DP"),
+         60.0, 53.75, 0, usba_female_ra_north("PORT_5V", "USB_P1_DM", "USB_P1_DP"),
          (17.2, 8.4), "C2345", "THT",
          "INTERNAL Capture Bay USB-A Female (C2345, 14mm pitch, 2.10mm holes)", silk_kind="usba_n")
-add_comp("C14", "22uF/25V", "C_0805_2012Metric", 52.8, 59.8, 0, smd_2pin(2.0, 1.1, 1.3, "VBUS_5V", "GND"),
-         (3.6, 1.9), "C45783", "SMT", "Capture Bay USB VBUS Bulk Cap 22uF", silk_kind="smd2")
-
 sw1_pads = [
     ("1", -2.00, 0.0, 1.52, 1.52, 0.91, "circle", "GND"),
     ("2",  0.00, 0.0, 1.52, 1.52, 0.91, "rect",   "RO_SW"),
@@ -518,9 +501,9 @@ sw1_pads = [
 add_comp("SW1", "SK12D07VG4", "SW_Slide_SK12D07VG4_RA_C393937",
          60.0, 63.2, 0, sw1_pads, (9.2, 4.6), "C393937", "THT",
          "Hardware Read-Only Lock 90-deg Side Slide Switch (Active-Low -> GPIO54)", silk_kind="box")
-add_comp("R6", "10k", "R_0603_1608Metric", 67.2, 59.6, 0, smd_2pin(1.6, 0.9, 0.95, "RO_SW", "VCC_3V3"),
+add_comp("R6", "10k", "R_0603_1608Metric", 71.15, 58.3, 0, smd_2pin(1.6, 0.9, 0.95, "RO_SW", "VCC_3V3"),
          (3.2, 1.5), "C25804", "SMT", "RO Switch 10k Pull-up to 3.3V", silk_kind="smd2")
-add_comp("C5", "100nF/50V", "C_0603_1608Metric", 67.2, 62.6, 0, smd_2pin(1.6, 0.9, 0.95, "RO_SW", "GND"),
+add_comp("C5", "100nF/50V", "C_0603_1608Metric", 58.5, 59.7, 0, smd_2pin(1.6, 0.9, 0.95, "RO_SW", "GND"),
          (3.2, 1.5), "C14663", "SMT", "RO Switch Debounce Cap 100nF", silk_kind="smd2")
 
 # C&K SK-14D01-G, catalogue I-86. Four bridges 1-3, 2-4, 3-5, 4-6.
@@ -533,22 +516,22 @@ sw3_pads = [
     ("S2", 0,  7.10, 1.80, 1.80, 1.25, "circle", "GND"),
 ]
 add_comp("SW3", "SK-14D01-G", "SW_SK14D01_6P_14.2mm",
-         75.5, 52.35, 0, sw3_pads, (4.8, 16.1), "", "THT",
+         75.6, 52.45, 0, sw3_pads, (4.6, 16.0), "", "THT",
          "C&K I-86 SK-14D01-G 4mm actuator, 6 contacts + 2 anchors", silk_kind="hdr_v")
 add_comp("R18", "5.1k", "R_0603_1608Metric", 70.3, 47.0, 0, smd_2pin(1.6, 0.9, 0.95, "VCC_1V8", "ADC_SW"),
          (3.2, 1.5), "C23186", "SMT", "SW3 1.8V SARADC_IN1 Ladder Top Pull-up 5.1k", silk_kind="smd2")
 add_comp("C15", "100nF/50V", "C_0603_1608Metric", 70.3, 50.0, 0, smd_2pin(1.6, 0.9, 0.95, "ADC_SW", "GND"),
          (3.2, 1.5), "C14663", "SMT", "SW3 SARADC_IN1 Hardware Debounce Filter Cap 100nF", silk_kind="smd2")
 add_comp("R19", "3.3k", "R_0603_1608Metric", 70.3, 53.0, 0, smd_2pin(1.6, 0.9, 0.95, "SW3_T2", "GND"),
-         (3.2, 1.5), "C22978", "SMT", "SW3 Pos1 (CH1) Pulldown 3.3k -> ADC=402/1023 (276-cnt gap!)", silk_kind="smd2")
+         (3.2, 1.5), "C22978", "SMT", "SW3 Pos1 (CH1) Pulldown 3.3k -> Mini B ADC ~505/1023", silk_kind="smd2")
 add_comp("R20", "10k", "R_0603_1608Metric", 70.3, 56.0, 0, smd_2pin(1.6, 0.9, 0.95, "SW3_T3", "GND"),
-         (3.2, 1.5), "C25804", "SMT", "SW3 Pos2 (CH2) Pulldown 10k -> ADC=678/1023", silk_kind="smd2")
+         (3.2, 1.5), "C25804", "SMT", "SW3 Pos2 (CH2) Pulldown 10k -> Mini B ADC ~764/1023", silk_kind="smd2")
 
 # --- 8. 4x PCB M2.5 MOUNTING HOLES (H1/H2/H4 Grounded PTH_MH; H3 True Unplated NPTH for ATX Isolation!) ---
 for ref, (hx, hy), desc in [
     ("H1", (3.5,  4.0),  "Front-Left Case M2.5 Grounded Mounting Hole"),
     ("H2", (44.0, 4.0),  "Front-Center L-Bay Inner Corner M2.5 Grounded Mounting Hole"),
-    ("H4", (74.8, 62.2), "Rear-Right Case M2.5 Grounded Mounting Hole"),
+    ("H4", (71.0, 62.2), "Rear-Right Case M2.5 Grounded Mounting Hole"),
 ]:
     add_comp(ref, "M2.5_Hole", "MountingHole_2.7mm_M2.5_Pad",
              hx, hy, 0, [("1", 0, 0, 4.2, 4.2, 2.7, "circle", "GND")],
@@ -576,7 +559,7 @@ for c in COMPONENTS:
 
 # Assert J_CAP (opens NORTH): Pin 1 VBUS must be EAST (+X) of Pin 4 GND!
 assert PAD_BY_KEY[("J_CAP", "1")]["wx"] > PAD_BY_KEY[("J_CAP", "4")]["wx"], "J_CAP USB-A POLARITY REVERSED!"
-assert PAD_BY_KEY[("J_CAP", "1")]["net"] == "VBUS_5V" and PAD_BY_KEY[("J_CAP", "4")]["net"] == "GND"
+assert PAD_BY_KEY[("J_CAP", "1")]["net"] == "PORT_5V" and PAD_BY_KEY[("J_CAP", "4")]["net"] == "GND"
 # Assert J_EXT1 (opens SOUTH): Pin 1 & 5 VBUS must be WEST (-X) of Pin 4 & 8 GND!
 assert PAD_BY_KEY[("J_EXT1", "1")]["wx"] < PAD_BY_KEY[("J_EXT1", "4")]["wx"], "J_EXT1 LOWER USB-A POLARITY REVERSED!"
 assert PAD_BY_KEY[("J_EXT1", "5")]["wx"] < PAD_BY_KEY[("J_EXT1", "8")]["wx"], "J_EXT1 UPPER USB-A POLARITY REVERSED!"
@@ -617,7 +600,7 @@ WIFI_3V3_IN2_POLY = Polygon(WIFI_3V3_IN2_PTS)
 ATX_MOAT_POLY = box(0.0, ATX_ISO_Y_MIN - 0.3, ATX_ISO_X_MAX + 0.3, ATX_ISO_Y_MAX + 0.3)
 VBUS_5V_IN2_POLY = L_POLY.buffer(-0.6).difference(ATX_MOAT_POLY).difference(WIFI_3V3_IN2_POLY.buffer(0.45))
 
-# Strict RF / Crystal Keepout Boxes on F.Cu & B.Cu (zero signal traces may cross under U7, J_ANT, or X1!)
+# Strict RF / Crystal Keepout Boxes on F.Cu & B.Cu (A* keepouts; paired B.Cu USB routes run below the inner planes)
 KEEPOUT_U7   = (34.0, 44.0, 33.8, 43.0)  # Center belly of BL-M8821CU1
 KEEPOUT_JANT = (34.8, 39.0, 45.8, 50.6)  # Hirose U.FL keepout & RF_ANT guard corridor
 KEEPOUT_X1   = (41.8, 45.8, 15.4, 19.0)  # 12 MHz crystal body
@@ -664,13 +647,10 @@ commit_via("VBUS_HID", u6_p5_via[0], u6_p5_via[1], 0.60, 0.30)
 FANOUT_TIP[("U6", "5")] = u6_p5_via
 PAD_BY_KEY[("U6", "5")]["layers"] = (0, 1)
 
-# U4.11 (SL2.1A VDD5) inward fanout + direct via into In2.Cu VBUS_5V power plane!
-u4_vdd5 = PAD_BY_KEY[("U4", "11")]
-u4_vdd5_tip = (round(u4_vdd5["wx"] - 1.50, 3), u4_vdd5["wy"])
-commit_poly("VBUS_5V", 0, 0.35, [(u4_vdd5["wx"], u4_vdd5["wy"]), u4_vdd5_tip])
-commit_via("VBUS_5V", u4_vdd5_tip[0], u4_vdd5_tip[1], 0.70, 0.35)
-FANOUT_TIP[("U4", "11")] = u4_vdd5_tip
-PAD_BY_KEY[("U4", "11")]["layers"] = (0, 1)
+power.route_input(commit_poly, commit_via)
+FANOUT_TIP["U12", "3"] = (19.8, 5.05)
+power.route_mini(commit_poly, commit_via, FANOUT_TIP)
+power.route_ports(commit_poly, commit_via)
 
 # U5.15 (CH9329 VBUS_HID) inward fanout + via inside SOP-16 belly!
 u5_vbus = PAD_BY_KEY[("U5", "15")]
@@ -704,19 +684,17 @@ def place_plane_vias(net_name, ref, pnum, offsets, tw=0.50, vsz=0.70, vdr=0.35):
 # VBUS_EXT (J1.2 & J1.5 -> F1.1) via dedicated In2.Cu Priority-1 copper plane (X=[6.4..15.6], Y=[3.4..16.8])!
 place_plane_vias("VBUS_EXT", "J1", "2", [(+1.55, 0.0)], tw=0.55)
 place_plane_vias("VBUS_EXT", "J1", "5", [(+1.55, 0.0)], tw=0.55)
-place_plane_vias("VBUS_EXT", "F1", "1", [(-1.3, -0.5), (-1.3, +0.6)], tw=0.75)
+place_plane_vias("VBUS_EXT", "F1", "1", [(-1.3, +0.5), (-1.3, +1.5)], tw=0.75)
 
-place_plane_vias("VBUS_5V", "F1",  "2", [(+1.4, -0.8), (+1.4, +0.8)], tw=0.80)
 place_plane_vias("VBUS_5V", "D2",  "1", [(+0.0, -1.8)], tw=0.70, vsz=0.75, vdr=0.40)
-place_plane_vias("VBUS_5V", "C1",  "1", [(-1.3, 0.0)], tw=0.50)
-place_plane_vias("VBUS_5V", "C2",  "1", [(-1.3, 0.0)], tw=0.40)
-place_plane_vias("VBUS_5V", "C7",  "1", [(-1.4, 0.0)], tw=0.50)
+place_plane_vias("VBUS_5V", "C27", "1", [(-1.3, 0.0)])
+place_plane_vias("VBUS_5V", "C28", "1", [(-1.3, 0.0)])
+place_plane_vias("VBUS_5V", "C29", "1", [(-0.97, 0.0)], tw=0.35, vsz=0.60, vdr=0.30)
+place_plane_vias("VBUS_5V", "R24", "1", [(1.15, 0.0)], tw=0.4)
+place_plane_vias("VBUS_5V", "C31", "1", [(0.77, -1.5)], tw=0.4)
 place_plane_vias("VBUS_5V", "U8",  "3", [(+0.0, +1.8), (+1.2, +1.8)], tw=0.60)
 place_plane_vias("VBUS_5V", "C19", "1", [(-1.3, 0.0)], tw=0.50)
-place_plane_vias("VBUS_5V", "C16", "1", [(+0.0, -1.3)], tw=0.50)
-place_plane_vias("VBUS_5V", "C14", "1", [(+0.0, -1.3)], tw=0.50)
 
-# WIFI_3V3 plane vias at U7.11, C20.1, C18.1, R21.1 -> all connect straight into In2.Cu WIFI_3V3 plane!
 # Feed the module on L1 so the L4 USB trunks see one continuous L3 plane.
 commit_via("WIFI_3V3", 30.6, 33.6, 0.75, 0.40)
 commit_poly("WIFI_3V3", 0, 0.60, [(30.6,33.6), (43.6,33.6), (44.13,33.07), (44.13,32.3),
@@ -724,10 +702,6 @@ commit_poly("WIFI_3V3", 0, 0.60, [(30.6,33.6), (43.6,33.6), (44.13,33.07), (44.1
 route_high_speed(commit_poly, commit_via, PAD_BY_KEY)
 place_plane_vias("WIFI_3V3", "C18", "1",  [(0.0, -1.3)], tw=0.40)
 place_plane_vias("WIFI_3V3", "R21", "1",  [(0.0, +1.3)], tw=0.35)
-
-# Wide 1.20mm high-current VBUS_EXT trace (J1.2 & J1.5 -> F1.1, handles input before PTC trips!)
-j1_p2, j1_p5, f1_p1 = PAD_BY_KEY[("J1", "2")], PAD_BY_KEY[("J1", "5")], PAD_BY_KEY[("F1", "1")]
-# Route J1.2/J1.5 together via B.Cu/F.Cu cleanly around U1 pins into F1.1 (handled by A* at 0.80mm with double parallel!)
 
 def mark_pad_exact(grid_2d, p, radius_expand):
     hx, hy = p["ww"]/2.0, p["wh"]/2.0
@@ -842,9 +816,11 @@ def simplify_collinear(pts):
 print("Placing low-inductance SMD GND vias into L2 In1.Cu GND plane...")
 gnd_bt, gnd_bv = build_blocked_grids("GND", 0.24, 0.62, min_clr=0.19)
 for p in ALL_PADS:
+    if p["ref"] == "U13" and p["num"] in {"3", "10", "13"}:
+        continue  # Shorted to the grounded exposed pad in route_mini.
     if p["net"] == "GND" and p["drill"] == 0.0:
         px, py = p["wx"], p["wy"]; pgx, pgy = to_grid(px, py)
-        tw_gnd = 0.22 if p["ref"] in ("U6", "U7", "J_ANT") else 0.28
+        tw_gnd = 0.22 if p["ref"] in ("U12", "U13", "U6", "U7", "J_ANT", "J_HOST", "J_HID") else 0.28
         best_via, best_dist = None, 1e18
         for rad in range(3, 24):
             for dx in range(-rad, rad+1):
@@ -952,6 +928,14 @@ def astar_route_pair(net_name, p_start, p_goal, track_w, via_size, via_drill, ex
 # Note: VBUS_5V and WIFI_3V3 are carried by full In2.Cu power planes (already multi-via dropped)!
 # Only signal nets + VBUS_EXT (wide 0.90mm!) + VCC_3V3 (0.45mm) + VBUS_HID (0.30mm) are routed on L1/L4!
 ROUTE_ORDER = [
+
+    ("MAIN_EN", 0.16, 0.6, 0.3, 0.16),
+    ("DFP_REF", 0.16, 0.6, 0.3, 0.16),
+    ("PORT_ILIM", 0.18, 0.6, 0.3, 0.16),
+    ("FUSED_IN", 0.18, 0.6, 0.3, 0.16),
+    ("CC1_OK", 0.18, 0.6, 0.3, 0.16),
+    ("CC2_OK", 0.18, 0.6, 0.3, 0.16),
+    ("HUB_5V", 0.30, 0.6, 0.3, 0.16),
     # 1. Crystal, Local IC Regulator Decoupling & USB HS 2.0 Differential Pairs (0.19mm exact for JLC04161H-7628!)
     ("XIN_12M",      0.20, 0.60, 0.30, 0.18),
     ("XOUT_12M",     0.20, 0.60, 0.30, 0.18),
@@ -977,7 +961,6 @@ ROUTE_ORDER = [
     ("CC1_PWR",      0.20, 0.60, 0.30, 0.18),
     ("CC2_PWR",      0.20, 0.60, 0.30, 0.18),
     ("CC1_HOST",     0.18, 0.60, 0.30, 0.16),
-    ("CC2_HOST",     0.18, 0.60, 0.30, 0.16),
     ("PWR_LED_A",    0.20, 0.60, 0.30, 0.18),
     ("STAT_LED_A",   0.20, 0.60, 0.30, 0.18),
     ("CH_RXD",       0.18, 0.60, 0.30, 0.18),
@@ -1006,7 +989,7 @@ ROUTE_ORDER = [
     ("SW3_T3",       0.18, 0.60, 0.30, 0.16),
 ]
 
-print(f"Routing {len(ROUTE_ORDER)} v3.6.1 4-Layer signal/local-power nets (VBUS_5V & WIFI_3V3 on In2.Cu power plane!)...")
+print(f"Routing {len(ROUTE_ORDER)} v3.6.2 4-Layer signal/local-power nets (VBUS_5V & WIFI_3V3 on In2.Cu power plane!)...")
 for net_name, tw, vsz, vdr, mclr in ROUTE_ORDER:
     pads = NET_PAD_LIST.get(net_name, [])
     if len(pads) < 2: continue
@@ -1194,7 +1177,7 @@ for n in sorted(USB_HS_NETS):
 rf_len = round(sum(math.hypot(b[0]-a[0], b[1]-a[1]) for (sn, _, _, a, b) in COMMITTED_SEGS if sn == "RF_ANT"), 2)
 min_overall = min(min_tt_clr, min_tp_clr, min_via_clr)
 
-print("=== Carrier PCB v3.6.1 (4-Layer JLC04161H-7628 ENIG 78x65mm) Pre-KiCad Summary ===")
+print("=== Carrier PCB v3.6.2 (4-Layer JLC04161H-7628 ENIG 78x65mm) Pre-KiCad Summary ===")
 print(f"Components            : {len(COMPONENTS)} footprints ({len(ALL_PADS)} pads)")
 print(f"Routed Polylines/Vias : {len(TRACKS)} polylines, {len(VIAS)} vias")
 print(f"Min Track-Track Gap   : {min_tt_clr:.3f} mm")
@@ -1224,6 +1207,14 @@ def fp_silk_lines(c):
     def rect_s(x1, y1, x2, y2, w=0.12):
         ln(x1, y1, x2, y1, w); ln(x2, y1, x2, y2, w); ln(x2, y2, x1, y2, w); ln(x1, y2, x1, y1, w)
 
+    if kind == "power_ic":
+        pin = c["pads"][0]
+        circ(pin["lx"], pin["ly"] - pin["h"]/2 - 0.27, 0.12, 0.10)
+        return out
+    if kind == "polymer":
+        ln(-0.42, -0.5, -0.42, 0.5, 0.15)
+        ln(-0.68, 0, -0.16, 0, 0.15)
+        return out
     if kind == "none":
         return out
     elif kind == "smd2":
@@ -1273,11 +1264,11 @@ def fp_silk_lines(c):
         ln(-5.15, -5.55, -5.15, 5.55, 0.12); ln(5.15, -5.55, 5.15, 5.55, 0.12)
         circ(-4.55, -4.17, 0.35)
     elif kind == "xtal":
-        circ(-1.75, +1.45, 0.20)
+        circ(-1.95, +1.65, 0.18)
     elif kind == "usbc":
         ln(-3.6, -4.45, -3.6, 4.45, 0.15)  # Front port opening edge indicator
     elif kind == "usba_n":
-        ln(-6.8, -9.5, 6.8, -9.5, 0.15)
+        ln(-6.8, -9.0, 6.8, -9.0, 0.15)
         circ(+3.50, +3.85, 0.25)  # Pin 1 VBUS dot!
     elif kind == "usba_s":
         ln(-5.0, -7.5, 5.0, -7.5, 0.15)
@@ -1294,21 +1285,21 @@ def fp_silk_lines(c):
         rect_s(-w, -1.27, w, 1.27, 0.12)
         circ(c["pads"][0]["lx"], -1.65, 0.22)
     elif kind == "hdr_v":
-        h = 7.95 if c["ref"] == "SW3" else max(abs(p["ly"]) for p in c["pads"]) + 1.27
+        h = 8.15 if c["ref"] == "SW3" else max(abs(p["ly"]) for p in c["pads"]) + 1.27
         rect_s(-1.27, -h, 1.27, h, 0.12)
         circ(-1.65, c["pads"][0]["ly"], 0.22)
     elif kind == "sw_tact":
         rect_s(-2.45, -1.55, 2.45, 1.55, 0.12)
     elif kind == "box":
         cw, ch = c["cy"][0]/2.0 - 0.15, c["cy"][1]/2.0 - 0.15
-        ln(-cw, -ch, cw, -ch); ln(-cw, ch, cw, ch)
+        ln(-cw, -ch, cw, -ch)
     return out
 
 pcb_lines = [
-    '(kicad_pcb (version 20240108) (generator "luckfox_kvm_cad") (generator_version "3.6.1")',
+    '(kicad_pcb (version 20240108) (generator "luckfox_kvm_cad") (generator_version "3.6.2")',
     '  (general (thickness 1.6) (legacy_teardrops no))',
     '  (paper "A4")',
-    '  (title_block (title "Luckfox Pico Mini B IP KVM Carrier v3.6.1 (4-Layer JLC04161H-7628 ENIG)") (rev "v3.6.1") (company "Luckfox KVM Open-Source") (comment 1 "4-Layer ENIG: L1 Sig/RF | L2 Solid GND | L3 VBUS_5V+WIFI_3V3 Power | L4 Sig/GND"))',
+    '  (title_block (title "Luckfox Pico Mini B IP KVM Carrier v3.6.2 (4-Layer JLC04161H-7628 ENIG)") (rev "v3.6.2") (company "Luckfox KVM Open-Source") (comment 1 "4-Layer ENIG: L1 Sig/RF | L2 Solid GND | L3 VBUS_5V+WIFI_3V3 Power | L4 Sig/GND"))',
     '  (layers',
     '    (0 "F.Cu" signal)',
     '    (1 "In1.Cu" power)',
@@ -1365,17 +1356,17 @@ for (sx, sy), (mx, my), (ex, ey) in [
 
 # Crisp board-level silkscreen legends (all >= 0.80mm height, zero collisions!)
 for txt, tx, ty, sz, lyr in [
-    ("LUCKFOX KVM v3.6.1 4L-ENIG", 20.5, 22.0, 1.30, "B.SilkS"),
-    ("5G WIFI + BT4.2 + 2.4G HID", 20.5, 25.0, 1.00, "B.SilkS"),
-    ("J2:1P- 2P+ 3R- 4R+", 9.2, 27.6, 0.80, "B.SilkS"),
+    ("KVM v3.6.2 4L", 20.5, 22.0, 0.8, "B.SilkS"),
+    ("WIFI + BT + RF", 20.5, 25.0, 0.8, "B.SilkS"),
+    ("J2 P- P+ R- R+", 7.5, 29.4, 0.80, "B.SilkS"),
     ("J3:G 3V C D", 26.5, 59.5, 0.80, "B.SilkS"),
     ("J5:T R G", 14.5, 59.5, 0.80, "B.SilkS"),
-    ("1:GND 2:3V3 ANT->REAR", 24.5, 39.8, 0.80, "F.SilkS"),
+    ("1:G 2:3V3", 24.0, 39.8, 0.80, "F.SilkS"),
     ("BL-M8821CU1", 39.0, 39.4, 0.80, "F.SilkS"),
-    ("CAPTURE BAY", 60.0, 45.4, 0.80, "F.SilkS"),
-    ("W|1|2|3", 73.5, 45.2, 0.80, "F.SilkS"),
-    ("RO LOCK", 60.0, 58.6, 0.80, "F.SilkS"),
-    ("1.8V BOOT", 5.5, 19.3, 0.80, "F.SilkS"),
+    ("CAPTURE BAY", 60.0, 46.0, 0.80, "F.SilkS"),
+    ("W 1 2 3", 70.2, 45.2, 0.80, "F.SilkS"),
+    ("RO LOCK", 60.0, 58.6, 0.80, "B.SilkS"),
+    ("BOOT", 5.5, 19.78, 0.80, "F.SilkS"),
 ]:
     if lyr == "B.SilkS":
         pcb_lines.append(f'  (gr_text "{txt}" (at {tx:.2f} {ty:.2f} 0) (layer "B.SilkS") (uuid "{uid()}") (effects (font (size {sz:.2f} {sz:.2f}) (thickness 0.16)) (justify mirror)))')
@@ -1403,9 +1394,9 @@ REF_WORLD_OVERRIDE = {
     "R23":    (9.2, 28.0),
     "R21":    (30.6, 38.6),
     "J_CAP":  (60.0, 48.0),
-    "SW1":    (60.0, 60.6),
+    "SW1":    (60.0, 61.78),
     "R18":    (68.8, 45.6),
-    "SW3":    (71.4, 58.6),
+    "SW3":    (70.4, 48.5),
     "H3":     (7.5, 43.0),
     "J_EXT1": (41.5, 62.2),
     "C22":    (16.0, 60.2),
@@ -1423,7 +1414,8 @@ for c in COMPONENTS:
     else:
         rlx, rly = 0.0, -c["cy"][1]/2 - 0.9
     pcb_lines.append(f'  (footprint "Luckfox_KVM:{c["fp"]}" (layer "F.Cu") (uuid "{uid()}") (at {c["x"]:.3f} {c["y"]:.3f} {krot})')
-    pcb_lines.append(f'    (property "Reference" "{c["ref"]}" (at {rlx:.2f} {rly:.2f} 0) (layer "F.SilkS") (uuid "{uid()}") (effects (font (size 0.8 0.8) (thickness 0.15))))')
+    ref_layer = "F.SilkS" if c["ref"] in {"U1","J_HOST","U7","J1","J_EXT1","SW1","J_CAP","SW3"} else "F.Fab"
+    pcb_lines.append(f'    (property "Reference" "{c["ref"]}" (at {rlx:.2f} {rly:.2f} 0) (layer "{ref_layer}") (uuid "{uid()}") (effects (font (size 0.8 0.8) (thickness 0.15))))')
     pcb_lines.append(f'    (property "Value" "{c["value"]}" (at 0 {c["cy"][1]/2 + 0.9:.2f} 0) (layer "F.Fab") (uuid "{uid()}") (effects (font (size 0.8 0.8) (thickness 0.14))))')
     pcb_lines.extend(fp_silk_lines(c))
     if c["ref"] == "U1":
@@ -1440,10 +1432,16 @@ for c in COMPONENTS:
         nc = f'(net {nid} "{p["net"]}")' if p["net"] else ""
         if p["drill"] > 0:
             drill = f'oval {p["slot"][0]:.2f} {p["slot"][1]:.2f}' if p["slot"] else f'{p["drill"]:.2f}'
-            zc = " (zone_connect 2)" if (c["ref"] == "J4" and p["num"] == "1") else ""
-            pcb_lines.append(f'    (pad "{p["num"]}" thru_hole {p["shape"]} (at {p["lx"]:.3f} {p["ly"]:.3f}{pad_rot_s}) (size {p["w"]:.2f} {p["h"]:.2f}) (drill {drill}) (layers "*.Cu" "*.Mask") {nc}{zc} (uuid "{uid()}"))')
+            zc = " (zone_connect 2)" if (c["ref"], p["num"]) in {("J4", "1"), ("J_HID", "S2"), ("J_CAP", "S1")} else ""
+            pcb_lines.append(f'    (pad "{p["num"]}" thru_hole {p["shape"]} (at {p["lx"]:.3f} {p["ly"]:.3f}{pad_rot_s}) (size {p["w"]:.3f} {p["h"]:.3f}) (drill {drill}) (layers "*.Cu" "*.Mask") {nc}{zc} (uuid "{uid()}"))')
         else:
-            pcb_lines.append(f'    (pad "{p["num"]}" smd {p["shape"]} (at {p["lx"]:.3f} {p["ly"]:.3f}{pad_rot_s}) (size {p["w"]:.2f} {p["h"]:.2f}) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2) {nc} (uuid "{uid()}"))')
+            # Direct connection at the source controller, with reduced paste on WSON thermal pads.
+            key = c["ref"], p["num"]
+            if key in {("U13", "10"), ("U13", "13"), ("U12", "9")}:
+                nc += " (zone_connect 2)"
+            if key in {("U13", "13"), ("U12", "9")}:
+                nc += " (solder_paste_margin_ratio -0.15)"
+            pcb_lines.append(f'    (pad "{p["num"]}" smd {p["shape"]} (at {p["lx"]:.3f} {p["ly"]:.3f}{pad_rot_s}) (size {p["w"]:.3f} {p["h"]:.3f}) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2) {nc} (uuid "{uid()}"))')
     pcb_lines.append('  )')
 
 for net, layer, width, pts in TRACKS:
@@ -1566,11 +1564,11 @@ for blk in fp_blocks:
     ref = m_ref.group(1)
     rad_k = math.radians(frot)
     ck, sk = math.cos(rad_k), math.sin(rad_k)
+    npth_ids = iter(p["num"] for p in ALL_PADS if p["ref"] == ref and p["npth"])
     for m_p in re.finditer(r'\(pad\s+"([^"]*)"\s+(\S+)\s+\S+\s+\(at\s+([-\d.]+)\s+([-\d.]+)(?:\s+([-\d.]+))?\)\s+\(size\s+([-\d.]+)\s+([-\d.]+)\)', blk):
         pnum, pkind = m_p.group(1), m_p.group(2)
         if pkind == "np_thru_hole":
-            rt_checked += 1
-            continue
+            pnum = next(npth_ids)
         lx, ly, prot = float(m_p.group(3)), float(m_p.group(4)), float(m_p.group(5) or 0.0)
         pw, ph = float(m_p.group(6)), float(m_p.group(7))
         kx = fx + lx * ck + ly * sk
@@ -1586,13 +1584,13 @@ if rt_checked != len(ALL_PADS):
     raise RuntimeError(f"KiCad CCW Round-Trip count mismatch: {rt_checked} vs {len(ALL_PADS)}")
 print(f"KiCad 10 CCW Round-Trip Self-Test: PASSED ({rt_checked}/{len(ALL_PADS)} pads verified, max_err={rt_max_err:.5f} mm!)")
 
-# --- 5.2 Synced v3.6.1 4-Layer Schematic (.kicad_sch) & Preview PNG ---
+# --- 5.2 Synced v3.6.2 4-Layer Schematic (.kicad_sch) & Preview PNG ---
 SCH_BLOCKS = [
     ("1. 5V Power Input, PTC, TVS & 4-Layer Power Plane (In2.Cu)", 14, 16, 160, 122, [
-        ("J1 TYPE-C-31-M-17\n6-Pin 5V 2A Power\n(C283540)", 22, 34, 52, 74),
-        ("F1 1812 PTC 2.6A\nSMD1812P260TF\n(C519813 <0.05V)", 60, 34, 100, 56),
+        ("J1 TYPE-C-31-M-17\n6-Pin 5V 3A source\n(C283540)", 22, 34, 52, 74),
+        ("F1 1812 PTC 2.6A\nSMD1812P260TF\n(C519813)", 60, 34, 100, 56),
         ("D2 SMBJ5.0A TVS\nPost-PTC Clamp\n(C320217)", 60, 62, 100, 82),
-        ("R1/R2 5.1k CC (C23186)\nIn2.Cu VBUS_5V input Plane", 56, 88, 102, 110),
+        ("CC U10/U11 + D3 OR\nU12 soft start", 56, 88, 102, 110),
         ("U8 AMS1117-3.3 (C6186)\nIn2.Cu WIFI_3V3 Thermal\nC17 100uF Tant (C16133)\nC18 100nF | C19/C20 10uF", 108, 34, 154, 110),
     ]),
     ("2. Dual Isolated ATX Optos (4-Layer Moat + NPTH H3)", 14, 130, 160, 208, [
@@ -1603,18 +1601,18 @@ SCH_BLOCKS = [
         ("R5 330R", 116, 180, 150, 194),
     ]),
     ("3. Debug UART2, OLED, RO Lock & 4-Pos Host SW3", 14, 216, 160, 278, [
-        ("J5 UART2 / J3 OLED\nI2C3 R8/R9 4.7k\nSW2+R23 1k ESD", 22, 234, 62, 270),
+        ("J5 UART2 / J3 OLED\nI2C3 R8/R9 4.7k\nSW2+R23 100R", 22, 234, 62, 270),
         ("SW1 SK12D07VG4\nRO Lock (GPIO54)\nLED2 R7 330R", 68, 234, 108, 270),
-        ("SW3 1P4T + Tabs\nR18 5.1k/R19 3.3k\nC15+C21 100nF", 114, 234, 154, 270),
+        ("SW3 6 pins + Tabs\nR18 5.1k R19 3.3k\nR20 10k C15 100nF", 114, 234, 154, 270),
     ]),
-    ("U1: Luckfox Pico Mini B (L2 Solid GND Plane)", 174, 44, 244, 210, []),
+    ("U1: Mini B (pin 1 NC)", 174, 44, 244, 210, []),
     ("6. SI24R1 2.4G Multi-Host HID (Std Bottom-Pin UP)", 174, 218, 244, 278, [
         ("J4 SI24R1 2x4 Fem\nSPI0(GP2-5) C4 10uF\nR17 10k CE->3.3V\n1:GND(NE) ANT->REAR", 180, 234, 238, 272),
     ]),
     ("4. SL2.1A 4-Port Hub (USB HS): Cap + Dual USB-A + Wi-Fi 5", 260, 16, 408, 150, [
-        ("J_HOST 16P USB-C\nC2765186 (R13/14 5.1k)\n5cm Passive C-to-C", 268, 34, 330, 74),
-        ("U4 SL2.1A Hub (C192893)\nX1 12MHz + 33pF (C1663)\nC7/C8/C9 10uF (C15850)", 268, 82, 336, 140),
-        ("P1: J_CAP (C2345) MS2130\nP2+P3: J_EXT1 (C2761534)\n(14 / 13.14 mm pitch)", 344, 34, 402, 80),
+        ("J_HOST 16P USB-C\nTPS25821 U13 to Mini\n5cm Passive C-to-C", 268, 34, 330, 74),
+        ("U4 SL2.1A Hub (C192893)\nX1 12MHz no load caps\nR24 4R7 / C32,C33 100n", 268, 82, 336, 140),
+        ("P1: J_CAP (C2345) MS2130\nP2+P3: J_EXT1 (C2761534)\nU14 shared limit / 200uF", 344, 34, 402, 80),
         ("P4: U7 BL-M8821CU1\n2.4G/5G Wi-Fi 5 + BT 4.2\n0.32mm RF -> U.FL", 344, 86, 402, 140),
     ]),
     ("5. WCH CH9329 Wired HID + TXU0202 + ±15kV ESD", 260, 158, 408, 278, [
@@ -1624,9 +1622,9 @@ SCH_BLOCKS = [
     ]),
 ]
 SCH_WIRES = [
-    ((52, 45), (60, 45), "VBUS_EXT"), ((100, 45), (174, 58), "VBUS_5V (In2)"),
+    ((52, 45), (60, 45), "VBUS_EXT"), ((100, 45), (108, 45), "5V"),
     ((150, 157), (174, 153), "ATX_PWR(56)"), ((150, 187), (174, 165), "ATX_RST(57)"),
-    ((244, 62), (268, 54), "5cm OTG USB-C"), ((300, 74), (300, 82), "USB_H 90R"),
+    ((244, 62), (268, 54), "Mini 5V + USB2"), ((300, 74), (300, 82), "USB_H 90R"),
     ((336, 98), (344, 56), "P1/P2/P3 90R"), ((336, 114), (344, 114), "P4: Wi-Fi5+BT"),
     ((244, 132), (268, 198), "UART4_TX/RX"), ((300, 224), (300, 232), "CH_TXD/RXD"),
     ((336, 250), (344, 225), "USB_HID 90R"),
@@ -1634,9 +1632,9 @@ SCH_WIRES = [
 ]
 
 sch_lines = [
-    '(kicad_sch (version 20231120) (generator "luckfox_kvm_cad") (generator_version "3.6.1")',
+    '(kicad_sch (version 20231120) (generator "luckfox_kvm_cad") (generator_version "3.6.2")',
     f'  (uuid "{uid()}")', '  (paper "A3")',
-    '  (title_block (title "Luckfox Pico Mini B IP KVM Carrier v3.6.1 — 4-Layer JLC04161H-7628 ENIG") (rev "v3.6.1") (company "Luckfox KVM Open-Source"))',
+    '  (title_block (title "Luckfox Pico Mini B IP KVM Carrier v3.6.2 — 4-Layer JLC04161H-7628 ENIG") (rev "v3.6.2") (company "Luckfox KVM Open-Source"))',
     '  (lib_symbols)',
 ]
 for title, x0, y0, x1, y1, subs in SCH_BLOCKS:
@@ -1673,22 +1671,37 @@ for (x1, y1), (x2, y2), lbl in SCH_WIRES:
     lx_off = -2.0 if lbl == "UART4_TX/RX" else 0.0
     sax.text(mx + lx_off, (y1+y2)/2 + ly_off, lbl, color="#fbbf24", fontsize=5.5, ha="center", bbox=dict(boxstyle="round,pad=0.12", fc="#0f172a", ec="none", alpha=0.85))
 sax.set_xlim(5, 418); sax.set_ylim(288, 6); sax.set_aspect("equal"); sax.axis("off")
-sax.set_title("Luckfox Pico Mini B IP KVM Carrier v3.6.1 — 4-Layer JLC04161H-7628 ENIG Architecture", color="#f8fafc", fontsize=10.0, pad=8)
+sax.set_title("Luckfox Pico Mini B IP KVM Carrier v3.6.2 — 4-Layer JLC04161H-7628 ENIG Architecture", color="#f8fafc", fontsize=10.0, pad=8)
 plt.tight_layout()
 plt.savefig(os.path.join(OUT_DIR, "schematic_preview.png"), dpi=170, facecolor=sfig.get_facecolor())
 plt.close()
 
-# --- 5.3 [HW-P1-8 FIXED!] Clean Merged BOM_JLCPCB.csv (Zero Duplicate Extended Fees!) & SMT CPL_JLCPCB.csv ---
+# --- 5.3 [HW-P1-8 FIXED!] Clean Merged BOM_JLCPCB.csv (Grouped by part and assembly type) & SMT CPL_JLCPCB.csv ---
 bom_groups = {}
 for c in COMPONENTS:
     if c["mount"] in ("NPTH", "PTH_MH"): continue
     key = (c["value"], c["fp"], c["lcsc"], c["mount"])
-    bom_groups.setdefault(key, {"refs": [], "desc": c["desc"]})["refs"].append(c["ref"])
-with open(os.path.join(OUT_DIR, "BOM_JLCPCB.csv"), "w", newline="", encoding="utf-8-sig") as f:
-    wcsv = csv.writer(f)
-    wcsv.writerow(["Comment", "Designator", "Footprint", "Quantity", "LCSC Part #", "Mount Type", "Description"])
-    for (val, fp, lcsc, mnt), info in sorted(bom_groups.items(), key=lambda kv: (0 if kv[0][3]=="SMT" else 1, kv[0][2] or "ZZZ", kv[0][0])):
-        wcsv.writerow([val, ",".join(info["refs"]), fp, len(info["refs"]), lcsc, mnt, info["desc"]])
+    group = bom_groups.setdefault(key, {"refs": [], "desc": c["desc"]})
+    group["refs"].append(c["ref"])
+    if group["desc"] != c["desc"]:
+        group["desc"] = f'{c["value"]} / {c["fp"]}'
+def write_bom(filename, *, smt_only):
+    def sort_key(item):
+        value, _, code, mount = item[0]
+        return mount != "SMT", code or "ZZZ", value
+
+    with open(os.path.join(OUT_DIR, filename), "w", newline="", encoding="utf-8-sig") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["Comment", "Designator", "Footprint", "Quantity", "LCSC Part #", "Mount Type", "Description"])
+        for (value, fp, code, mount), info in sorted(bom_groups.items(), key=sort_key):
+            if smt_only and mount != "SMT":
+                continue
+            refs = info["refs"]
+            writer.writerow([value, ",".join(refs), fp, len(refs), code, mount, info["desc"]])
+
+
+write_bom("BOM_JLCPCB.csv", smt_only=False)
+write_bom("BOM_SMT_JLCPCB.csv", smt_only=True)
 
 with open(os.path.join(OUT_DIR, "CPL_JLCPCB.csv"), "w", newline="", encoding="utf-8-sig") as f:
     wcsv = csv.writer(f)
@@ -1704,7 +1717,7 @@ l_pts = [(0,0), (CUT_X,0), (CUT_X,CUT_Y), (BOARD_W,CUT_Y), (BOARD_W,BOARD_H), (0
 ax.add_patch(patches.Polygon(l_pts, closed=True, facecolor="#0d3b2e", edgecolor="#38bdf8", linewidth=1.8, zorder=1))
 ax.add_patch(patches.Rectangle((CUT_X+0.5, 0.5), BOARD_W-CUT_X-1.0, CUT_Y-1.0,
                                facecolor="#172554", edgecolor="#60a5fa", linestyle="--", linewidth=1.3, alpha=0.42, zorder=1))
-ax.text((CUT_X+BOARD_W)/2, 22.0, "OPEN CAPTURE STICK BAY\n(4-Layer JLC04161H-7628 ENIG)\n\nL1: Sig + 50R RF + 90R USB\nL2: Unbroken Solid GND\nL3: VBUS_5V (input) + WIFI_3V3\nL4: Sig + Stitched GND",
+ax.text((CUT_X+BOARD_W)/2, 22.0, "OPEN CAPTURE STICK BAY\n(4-Layer JLC04161H-7628 ENIG)\n\nL1: RF / USB impedance targets\nL2: GND reference\nL3: VBUS_EXT / 5V / WIFI_3V3\nL4: Sig + Stitched GND",
         color="#93c5fd", fontsize=7.6, fontweight="bold", ha="center", va="center", zorder=2)
 ax.add_patch(patches.Polygon(WIFI_3V3_IN2_PTS, closed=True, facecolor="#0ea5e9", edgecolor="#38bdf8", linestyle=":", linewidth=1.0, alpha=0.16, zorder=1))
 ax.add_patch(patches.Rectangle((0.5, ATX_ISO_Y_MIN), ATX_ISO_X_MAX-0.5, ATX_ISO_Y_MAX-ATX_ISO_Y_MIN,
@@ -1712,7 +1725,7 @@ ax.add_patch(patches.Rectangle((0.5, ATX_ISO_Y_MIN), ATX_ISO_X_MAX-0.5, ATX_ISO_
 ax.text(5.2, ATX_ISO_Y_MIN+0.9, "ATX 4L ISO", color="#fda4af", fontsize=5.5, fontweight="bold", ha="center", zorder=3)
 ax.add_patch(patches.Rectangle((LF_X0, LF_Y0), 21.02, 28.16, facecolor="#115e4b", edgecolor="#7dd3fc", linestyle=":", linewidth=1.2, alpha=0.42, zorder=2))
 ax.add_patch(patches.Rectangle((32.5, 32.3), 13.0, 12.2, facecolor="#1e3a5f", edgecolor="#38bdf8", linestyle="-", linewidth=1.4, alpha=0.45, zorder=2))
-ax.text(39.0, 38.4, "U7: BL-M8821CU1\n5G Wi-Fi + BT 4.2\n(Clean L2 GND!)", color="#e0f2fe", fontsize=5.6, fontweight="bold", ha="center", va="center", zorder=10)
+ax.text(39.0, 38.4, "U7: BL-M8821CU1\n5G Wi-Fi + BT 4.2\n(P4)", color="#e0f2fe", fontsize=5.6, fontweight="bold", ha="center", va="center", zorder=10)
 
 for net, layer, width, pts in TRACKS:
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
@@ -1741,7 +1754,13 @@ for c in COMPONENTS:
                              facecolor=col, edgecolor="#0f172a", linewidth=0.35, zorder=8))
             else:
                 ax.add_patch(patches.Circle((p["wx"], p["wy"]), p["w"]/2, facecolor=col, edgecolor="#0f172a", linewidth=0.35, zorder=8))
-            ax.add_patch(patches.Circle((p["wx"], p["wy"]), p["drill"]/2, facecolor="#0b1220", zorder=9))
+            dw, dh = p["slot"] or (p["drill"], p["drill"])
+            if c["rot"] % 180 == 90:
+                dw, dh = dh, dw
+            ax.add_patch(patches.FancyBboxPatch(
+                (p["wx"] - dw/2, p["wy"] - dh/2), dw, dh,
+                boxstyle=f"round,pad=0,rounding_size={p['drill']/2}",
+                linewidth=0, facecolor="#0b1220", zorder=9))
         else:
             ax.add_patch(patches.Rectangle((p["wx"]-p["ww"]/2, p["wy"]-p["wh"]/2), p["ww"], p["wh"], facecolor="#fbbf24", edgecolor="#0f172a", linewidth=0.25, zorder=8))
     if c["ref"] not in ("U1", "U7"):
@@ -1750,7 +1769,7 @@ for c in COMPONENTS:
 
 ax.set_xlim(-2.5, BOARD_W+2.5); ax.set_ylim(BOARD_H+2.5, -2.5); ax.set_aspect("equal")
 ax.set_xlabel("X (mm)", color="#94a3b8"); ax.set_ylabel("Y (mm)", color="#94a3b8"); ax.tick_params(colors="#94a3b8")
-ax.set_title(f"Carrier PCB v3.6.1 — 4-Layer JLC04161H-7628 ENIG (78x65mm | {len(COMPONENTS)} Parts | {len(bom_groups)} Merged BOM Rows | Min Gap: {min_overall:.2f}mm)",
+ax.set_title(f"Carrier PCB v3.6.2 — 4-Layer JLC04161H-7628 ENIG (78x65mm | {len(COMPONENTS)} Parts | {len(bom_groups)} Merged BOM Rows | Min Gap: {min_overall:.2f}mm)",
              color="#f8fafc", fontsize=8.8, pad=10)
 plt.tight_layout()
 plt.savefig(os.path.join(OUT_DIR, "pcb_preview.png"), dpi=180, facecolor=fig.get_facecolor())
@@ -1758,7 +1777,7 @@ plt.close()
 
 with open(os.path.join(OUT_DIR, "carrier_layout.json"), "w", encoding="utf-8") as f:
     json.dump({
-        "version": "3.6.1_4layer_enig_jlc04161h_7628",
+        "version": "3.6.2_4layer_enig_jlc04161h_7628",
         "layers": 4,
         "stackup": "JLC04161H-7628 (L1:F.Cu, L2:In1.Cu Solid GND, L3:In2.Cu VBUS_5V+WIFI_3V3 Power, L4:B.Cu)",
         "board_w": BOARD_W, "board_h": BOARD_H, "cut_x": CUT_X, "cut_y": CUT_Y, "corner_r": CORNER_R,
@@ -1776,4 +1795,4 @@ with open(os.path.join(OUT_DIR, "carrier_layout.json"), "w", encoding="utf-8") a
         "tht_count": sum(1 for c in COMPONENTS if c["mount"] == "THT"),
     }, f, indent=2)
 
-print(f"CARRIER v3.6.1 4-LAYER ENIG PCB + PRO + SCH + MERGED BOM ({len(bom_groups)} rows) + CPL GENERATED SUCCESSFULLY!")
+print(f"CARRIER v3.6.2 4-LAYER ENIG PCB + PRO + SCH + MERGED BOM ({len(bom_groups)} rows) + CPL GENERATED SUCCESSFULLY!")

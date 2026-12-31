@@ -2,6 +2,12 @@
 
 All notable changes to **Luckfox KVM** are documented in this file.
 
+## Hardware v3.6.2 prototype - 2026-12-31
+
+- Feed the Mini B through a switched USB-C jumper and leave the carrier's U1 pin 1 open.
+- Qualify the 5 V input using CC, add controlled startup and group current limiting for the three USB-A sockets, and revise the SL2.1A supply and crystal circuit.
+- Update the enclosure and assembly files. See [hardware checks and outstanding fit tests](hardware/v3.6.2/README.md).
+
 ## [0.7.1] - 2026-12-30
 
 面向真机日常操控稳定性的补丁发行版（22 / 22 自动化测试全绿）：

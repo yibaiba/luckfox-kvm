@@ -12,11 +12,14 @@ from build123d import (
     Compound, Solid, Shape, extrude, fillet, chamfer,
     import_step, export_step, export_stl
 )
-from OCP.BRepCheck import BRepCheck_Analyzer
 
-OUT_DIR = r"C:\luckfox-cad\hardware_v35"
-STEP_IN = r"C:\luckfox-cad\Luckfox_Pico_Mini.step"
-LAYOUT_JSON = os.path.join(OUT_DIR, "carrier_layout.json")
+from pathlib import Path
+
+REVISION = Path(os.environ.get("KVM_CAD_OUTPUT", Path(__file__).resolve().parents[1] / "v3.6.2"))
+OUT_DIR = REVISION / "enclosure"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+STEP_IN = os.environ.get("LUCKFOX_STEP", r"C:\luckfox-cad\Luckfox_Pico_Mini.step")
+LAYOUT_JSON = REVISION / "pcb" / "carrier_layout.json"
 
 with open(LAYOUT_JSON, "r", encoding="utf-8") as f:
     LAYOUT = json.load(f)
@@ -37,13 +40,13 @@ def ky(y_kicad):
     return round(BOARD_H - y_kicad, 3)
 
 # =============================================================================
-# v3.5 Built-In Dual-Band Wi-Fi 5 + BT 4.2 Pocket Enclosure (83.0 x 70.0 x 29.0 mm)
-#   - Same compact 83.0 x 70.0 x 29.0 mm outer dimensions, 100% support-free!
+# v3.6.2 Built-In Dual-Band Wi-Fi 5 + BT 4.2 Pocket Enclosure (83.0 x 70.0 x 29.0 mm)
+#   - Same compact 83.0 x 70.0 x 29.0 mm outer dimensions.
 #   - Models built-in U7 BL-M8821CU1 shielded RF can (13.0 x 12.2 x 1.6 mm),
 #     J_ANT Hirose U.FL socket, U8 AMS1117-3.3 1A LDO, AND internal 32x7mm Dual-Band
 #     2.4G/5G stick-on FPC antenna adhered to the flat RF-transparent Left Inner Wall
 #     (30+mm clear of rear SI24R1 & 48+mm clear of right MS2130 aluminum stick!).
-#   - Full 20-pair Real-Assembly OpenCASCADE B-Rep interference audit!
+#   - Full 20-pair nominal-envelope OpenCASCADE B-Rep interference audit!
 # =============================================================================
 FEM_HDR_H = 8.5
 MALE_HDR_SPACER = 2.5
@@ -52,7 +55,7 @@ LF_SHIFT_X = LF_X0
 LF_SHIFT_Y = BOARD_H - LF_Y0                           # 64.00 mm
 LF_SHIFT_Z = LF_PCB_BOTTOM_Z + 1.0                     # 13.60 mm
 
-H_PCB  = [(3.5, ky(4.0)), (44.0, ky(4.0)), (3.5, ky(43.0)), (74.8, ky(62.2))]
+H_PCB = [(c["x"], ky(c["y"])) for c in LAYOUT["components"] if c["ref"].startswith("H")]
 H_FR   = [(75.8, ky(3.8))]
 ALL_CASE_BOLTS = H_PCB + H_FR
 
@@ -100,7 +103,7 @@ lf_envelope = lf_env_bp.part
 # =============================================================================
 # Step 2: L-Shaped Carrier PCB + Built-In Wi-Fi 5/BT 4.2 + Internal FPC Antenna!
 # =============================================================================
-print("=== Step 2: Building v3.5 Carrier PCB (BL-M8821CU1 + U.FL + FPC Ant + AMS1117 + MS2130) ===")
+print("=== Step 2: Building v3.6.2 Carrier PCB (BL-M8821CU1 + U.FL + FPC Ant + AMS1117 + MS2130) ===")
 cut_y3d = ky(CUT_Y)
 with BuildPart() as pcb_bp:
     with BuildSketch(Plane.XY):
@@ -112,9 +115,12 @@ with BuildPart() as pcb_bp:
             )
         make_face()
     extrude(amount=PCB_T)
+    fillet(pcb_bp.edges().filter_by(Axis.Z), radius=CORNER_R)
     with BuildSketch(Plane.XY):
-        with Locations(*H_PCB):
-            Circle(radius=2.7 / 2.0)
+        for part in LAYOUT["components"]:
+            if part["ref"].startswith("H"):
+                with Locations((part["x"], ky(part["y"]))):
+                    Circle(radius=part["pads"][0]["drill"] / 2)
     extrude(amount=PCB_T, mode=Mode.SUBTRACT)
 pcb_fr4 = pcb_bp.part
 
@@ -131,9 +137,9 @@ j_hid = comp_by_ref["J_HID"];   comp_metal.append(mk_box(3.3, ky(j_hid["y"]), PC
 j_host = comp_by_ref["J_HOST"]; comp_metal.append(mk_box(j_host["x"], BOARD_H - 3.3, PCB_T, 8.94, 7.2, 3.26))
 
 j_cap = comp_by_ref["J_CAP"]
-comp_metal.append(mk_box(j_cap["x"], ky(j_cap["y"]), PCB_T, 13.5, 14.2, 6.8))
+comp_metal.append(mk_box(j_cap["x"], ky(j_cap["y"]) + 3.10, PCB_T, 14.4, 14.10, 7.0))
 j_ext1 = comp_by_ref["J_EXT1"]
-comp_metal.append(mk_box(j_ext1["x"], ky(j_ext1["y"]) - 0.5, PCB_T, 14.2, 16.5, 15.6))
+comp_metal.append(mk_box(j_ext1["x"], ky(j_ext1["y"]) - 1.55, PCB_T, 14.52, 17.46, 16.16))
 
 j2 = comp_by_ref["J2"]
 comp_black.append(mk_box(j2["x"], ky(j2["y"]), PCB_T, 2.54, 10.16, 2.8))
@@ -143,13 +149,15 @@ comp_black.append(mk_box(j5["x"], ky(j5["y"]), PCB_T, 7.62, 2.54, 2.8))
 for dx_p in (-2.54, 0.0, +2.54): comp_metal.append(mk_box(j5["x"] + dx_p, ky(j5["y"]) - 3.2, PCB_T + 1.5, 0.64, 5.2, 0.64))
 j3 = comp_by_ref["J3"]; comp_black.append(mk_box(j3["x"], ky(j3["y"]) - 2.2, PCB_T, 10.16, 7.2, 2.8))
 
-# v3.5 Built-In Dual-Band Wi-Fi 5 + Bluetooth 4.2 Module (U7 BL-M8821CU1 shielded RF can) + U.FL + U8 AMS1117-3.3!
+# v3.6.2 Built-In Dual-Band Wi-Fi 5 + Bluetooth 4.2 Module (U7 BL-M8821CU1 shielded RF can) + U.FL + U8 AMS1117-3.3!
 u7 = comp_by_ref["U7"]
 wifi_mod_can = mk_box(u7["x"], ky(u7["y"]), PCB_T, 13.0, 12.2, 1.65)
 j_ant = comp_by_ref["J_ANT"]
 wifi_ufl = mk_box(j_ant["x"], ky(j_ant["y"]), PCB_T, 3.0, 3.1, 1.95)
 u8 = comp_by_ref["U8"]
-comp_black.append(mk_box(u8["x"], ky(u8["y"]), PCB_T, 3.5, 6.5, 1.8))
+comp_black.append(mk_box(u8["x"], ky(u8["y"]), PCB_T, 6.5, 3.5, 1.8))
+u9 = comp_by_ref["U9"]
+comp_black.append(mk_box(u9["x"], ky(u9["y"]), PCB_T, 2.0, 2.3, 1.1))
 
 # Internal Peel-and-Stick Dual-Band 2.4G/5G FPC Antenna (32 x 7 x 0.45 mm) adhered on flat RF-transparent Left Inner Wall!
 # Sits at X=[-0.42..-0.02] (0.08mm off inner wall X=-0.50 for clean adhesive separation), Y=[26.0..58.0], Z=[12.5..19.5]!
@@ -172,7 +180,7 @@ si24r1_ant = mk_box(j4_x, RF_Y_FRONT - RF_LEN + 3.2, RF_PCB_Z0 + 1.6, 13.0, 5.6,
 si24r1_solids = [si24r1_pcb, si24r1_ic, si24r1_ant]
 
 # 3x Color-Coded CH552G Nano 2.4G Multi-Host Receiver Dongles
-DONGLE_CX = 61.2
+DONGLE_CX = 60.0
 DONGLE_SLOT_W, DONGLE_SLOT_H, DONGLE_SLOT_D = 15.4, 6.8, 17.5
 DONGLE_Z0 = 14.0
 
@@ -191,17 +199,17 @@ ch552g_ch2_solids = [ch2_body, ch2_plug]
 ch552g_ch3_solids = [ch3_body, ch3_plug]
 ch552g_all_solids = ch552g_ch1_solids + ch552g_ch2_solids + ch552g_ch3_solids
 
-# SW1 Rear RO Lock (Factory-verified SK12D07VG4 C393937: 8.7x4.4x4.4mm body + 4mm side knob reaching Y=-3.05!) + SW3 + SW2
+# SW1 Rear RO Lock (Factory-verified SK12D07VG4 C393937: 8.7x4.4x4.4mm body + 4mm side knob reaching Y=-4.40!) + SW3 + SW2
 sw1 = comp_by_ref["SW1"]
 comp_metal.append(mk_box(sw1["x"], ky(sw1["y"]), PCB_T, 8.7, 4.4, 4.4))
-comp_black.append(mk_box(sw1["x"] + 1.0, ky(sw1["y"]) - 3.525, PCB_T + 1.2, 2.0, 2.65, 2.0))
+comp_black.append(mk_box(sw1["x"] + 1.0, ky(sw1["y"]) - 4.2, PCB_T + 1.2, 2.0, 4.0, 2.0))
 
 sw3 = comp_by_ref["SW3"]
 sw3_y3d = ky(sw3["y"])
 comp_metal.append(mk_box(sw3["x"], sw3_y3d, PCB_T, 4.6, 14.5, 4.7))
-sw3_knob_visual  = mk_box(79.8, sw3_y3d + 3.0, PCB_T + 1.2, 4.0, 2.8, 2.3)
-sw3_knob_all_pos = [mk_box(79.8, sw3_y3d + dy, PCB_T + 1.2, 4.0, 2.8, 2.3) for dy in (-3.0, -1.0, +1.0, +3.0)]
-sw3_knob_swept   = mk_box(79.8, sw3_y3d, PCB_T + 1.2, 4.0, 8.8, 2.3)
+sw3_knob_visual  = mk_box(79.9, sw3_y3d + 3.0, PCB_T + 1.2, 4.0, 2.8, 2.3)
+sw3_knob_all_pos = [mk_box(79.9, sw3_y3d + dy, PCB_T + 1.2, 4.0, 2.8, 2.3) for dy in (-3.0, -1.0, +1.0, +3.0)]
+sw3_knob_swept   = mk_box(79.9, sw3_y3d, PCB_T + 1.2, 4.0, 8.8, 2.3)
 comp_smd.append(sw3_knob_visual)
 
 sw2 = comp_by_ref["SW2"]
@@ -214,17 +222,26 @@ for ref in ("U2", "U3"): c = comp_by_ref[ref]; comp_black.append(mk_box(c["x"], 
 x1 = comp_by_ref["X1"]; comp_metal.append(mk_box(x1["x"], ky(x1["y"]), PCB_T, 3.2, 2.5, 0.8))
 f1 = comp_by_ref["F1"]; comp_smd.append(mk_box(f1["x"], ky(f1["y"]), PCB_T, 4.6, 3.3, 1.35))
 d2 = comp_by_ref["D2"]; comp_black.append(mk_box(d2["x"], ky(d2["y"]), PCB_T, 4.7, 3.6, 2.3))
+for ref in ("U10", "U11", "U12", "U13", "U14", "D3"):
+    part = comp_by_ref[ref]
+    height = 0.8 if ref in ("U12", "U13") else 1.45
+    comp_black.append(mk_box(part["x"], ky(part["y"]), PCB_T, part["cy_w"], part["cy_h"], height))
+
 for ref, c in comp_by_ref.items():
     if ref.startswith(("R", "C", "LED")):
         w = 2.0 if "0805" in c["fp"] else 1.6
         d = 1.25 if "0805" in c["fp"] else 0.8
         h = 1.0 if "0805" in c["fp"] else 0.6
+        if "3528" in c["fp"]:
+            w, d, h = 3.5, 2.8, 2.1
+        if c["rot"] % 180 == 90:
+            w, d = d, w
         comp_smd.append(mk_box(c["x"], ky(c["y"]), PCB_T, w, d, h))
 
 CAP_CX = j_cap["x"]
 STICK_W, STICK_D, STICK_H = 24.0, 44.0, 10.6
 STICK_Z0 = 5.0 - STICK_H / 2.0
-STICK_Y0 = 20.8
+STICK_Y0 = ky(j_cap["y"]) + 10.15 + 0.1  # nominal mating gap
 with BuildPart() as stick_bp:
     with BuildSketch(Plane.XY.offset(STICK_Z0)):
         with Locations((CAP_CX, STICK_Y0 + STICK_D / 2.0)):
@@ -245,9 +262,9 @@ pcb_all_solids = [pcb_fr4, wifi_mod_can, wifi_ufl] + comp_black + comp_metal + c
 export_step(Compound(children=pcb_all_solids), os.path.join(OUT_DIR, "carrier_pcb_3d.step"))
 
 # =============================================================================
-# Step 3: Sleek v3.5 Pocket Enclosure (83.0 x 70.0 x 29.0 mm, Support-Free!)
+# Step 3: Sleek v3.6.2 Pocket Enclosure (83.0 x 70.0 x 29.0 mm, Support-Free!)
 # =============================================================================
-print(f"=== Step 3: Building v3.5 Wi-Fi 5 + BT 4.2 Enclosure ({OUT_W:.1f} x {OUT_H:.1f} x {Z_TOP_OUTER-Z_BOT_OUTER:.1f} mm) ===")
+print(f"=== Step 3: Building v3.6.2 Wi-Fi 5 + BT 4.2 Enclosure ({OUT_W:.1f} x {OUT_H:.1f} x {Z_TOP_OUTER-Z_BOT_OUTER:.1f} mm) ===")
 LIP_H, LIP_CLEAR, LIP_Z_CLR = 1.4, 0.20, 0.15
 
 with BuildPart() as bot_bp:
@@ -348,10 +365,20 @@ with BuildPart() as top_bp:
             RectangleRounded(rec_w, rec_h, IN_R + 1.10)
     extrude(amount=LIP_H, mode=Mode.SUBTRACT)
 
+    # Narrow just the tip of H4 next to U14. Keep a concentric 0.85 mm wall.
+    h4 = comp_by_ref["H4"]
+    h4_center = (h4["x"], ky(h4["y"]))
+    tip_height = 2.1
     with BuildSketch(Plane.XY.offset(PCB_T)):
-        with Locations(*H_PCB):
+        with Locations(*[point for point in H_PCB if point != h4_center]):
             Circle(radius=2.45)
+        with Locations(h4_center):
+            Circle(radius=2.25)
     extrude(amount=Z_CEIL - PCB_T + 0.4)
+    with BuildSketch(Plane.XY.offset(PCB_T + tip_height)):
+        with Locations(h4_center):
+            Circle(radius=2.45)
+    extrude(amount=Z_CEIL - PCB_T - tip_height + 0.4)
 
     with BuildSketch(Plane.XY.offset(Z_SPLIT)):
         with Locations(*H_FR):
@@ -398,7 +425,7 @@ with BuildPart() as top_bp:
         Box(WALL_T + 3.0, 30.0, 1.6, mode=Mode.SUBTRACT)
 
     # Upright non-mirrored tactile '3 2 1 W' markings + alignment ticks above SW3
-    for idx_i, ty in enumerate((16.0, 14.0, 12.0, 10.0)):
+    for idx_i, ty in enumerate((sw3_y3d + dy for dy in (3, 1, -1, -3))):
         tick_h = 2.0 if idx_i == 0 else 1.4
         add_right_wall_deboss_bar(ty - 0.32, ty + 0.32, 9.6, 9.6 + tick_h)
 
@@ -447,15 +474,14 @@ with BuildPart() as top_bp:
 case_top = top_bp.part
 
 # =============================================================================
-# Step 4: Full 20-Pair Real-Assembly B-Rep Interference Audit (Incl. Wi-Fi5+BT & FPC Ant!)
+# Step 4: Full 20-Pair nominal-envelope B-Rep Interference Audit (Incl. Wi-Fi5+BT & FPC Ant!)
 # =============================================================================
-print("=== Step 4: Full 20-Pair Real-Assembly B-Rep Interference Audit ===")
+print("=== Step 4: Full 20-Pair nominal-envelope B-Rep Interference Audit ===")
 def inter_vol(a, b):
-    try:
-        res = a.intersect(b)
-        return float(res.volume) if res is not None else 0.0
-    except Exception:
+    res = a.intersect(b)
+    if res is None:
         return 0.0
+    return sum(abs(solid.volume) for solid in res.solids())
 
 def check_list_vol(solid_a, solid_list_b):
     return sum(inter_vol(solid_a, sb) for sb in solid_list_b)
@@ -486,17 +512,19 @@ audit_pairs = {
     "boot_probe_vs_internals":         inter_vol(boot_probe, lf_envelope) + check_list_vol(boot_probe, cap_stick_solids) + check_list_vol(boot_probe, si24r1_solids) + check_list_vol(boot_probe, ch552g_all_solids),
 }
 
-bot_valid = BRepCheck_Analyzer(case_bottom.wrapped).IsValid()
-top_valid = BRepCheck_Analyzer(case_top.wrapped).IsValid()
-pcb_valid = BRepCheck_Analyzer(pcb_fr4.wrapped).IsValid()
-stk_valid = BRepCheck_Analyzer(cap_stick_body.wrapped).IsValid()
-rf_valid  = BRepCheck_Analyzer(si24r1_pcb.wrapped).IsValid()
-wf_valid  = BRepCheck_Analyzer(wifi_mod_can.wrapped).IsValid()
+bot_valid = case_bottom.is_valid
+top_valid = case_top.is_valid
+pcb_valid = pcb_fr4.is_valid
+stk_valid = cap_stick_body.is_valid
+rf_valid  = si24r1_pcb.is_valid
+wf_valid  = wifi_mod_can.is_valid
 print(f"B-Rep Valid      : bottom={bot_valid}, top={top_valid}, pcb={pcb_valid}, stick={stk_valid}, si24r1={rf_valid}, wifi_bt={wf_valid}")
 print(f"Volumes (mm3)    : bottom={case_bottom.volume:.1f}, top={case_top.volume:.1f}")
 for k, v in audit_pairs.items():
     print(f"  [AUDIT] {k:32s} = {v:.4f} mm3")
 
+if not all((bot_valid, top_valid, pcb_valid, stk_valid, rf_valid, wf_valid)):
+    raise ValueError("Invalid B-Rep")
 max_inter = max(audit_pairs.values())
 if max_inter > 1e-3:
     raise RuntimeError(f"REAL-ASSEMBLY INTERFERENCE DETECTED ({max_inter:.4f} mm3)!")
@@ -517,7 +545,7 @@ bot_shells = len(tm_bot.split(only_watertight=False))
 top_shells = len(tm_top.split(only_watertight=False))
 tot_vol_cm3 = (float(case_bottom.volume) + float(case_top.volume)) / 1000.0
 print(f"STL Watertight   : case_bottom={tm_bot.is_watertight} (faces={len(tm_bot.faces)}, shells={bot_shells}), case_top={tm_top.is_watertight} (faces={len(tm_top.faces)}, shells={top_shells})")
-print(f"JLC 3D Free-Print DFM: total_vol={tot_vol_cm3:.2f} cm3 (<=70), bbox={OUT_W:.1f}x{OUT_H:.1f}x{Z_TOP_OUTER-Z_BOT_OUTER:.1f}mm (<=100), min_wall>=0.90mm (>0.8), min_slot>=1.60mm (>1.5), single_shell={bot_shells==1 and top_shells==1}")
+print(f"Nominal geometry: volume={tot_vol_cm3:.2f} cm3, bbox={OUT_W:.1f}x{OUT_H:.1f}x{Z_TOP_OUTER-Z_BOT_OUTER:.1f}mm")
 assert bot_shells == 1 and top_shells == 1 and tm_bot.is_watertight and tm_top.is_watertight and tot_vol_cm3 < 70.0
 
 assy_lite = Compound(children=[case_bottom, case_top, pcb_fr4, lf_envelope, wifi_mod_can, wifi_ufl, wifi_fpc_ant] + comp_black + comp_metal + comp_smd + cap_stick_solids + si24r1_solids + ch552g_all_solids)
@@ -673,7 +701,7 @@ plot_scene(fig.add_subplot(221, projection="3d"), closed_items,    22,   25, "1.
 plot_scene(fig.add_subplot(222, projection="3d"), closed_items,    24, -135, "2. Rear-Left (Internal FPC Ant + Dual FREE USB-A + CH1)")
 plot_scene(fig.add_subplot(223, projection="3d"), exploded_items,  24,   45, "3. Exploded (Built-In Wi-Fi5+BT + Left FPC Ant + 3x Mag)")
 plot_scene(fig.add_subplot(224, projection="3d"), internals_items, 28,   35, "4. Internals (BL-M8821CU1 Shield + U.FL + FPC + SI24R1)")
-fig.suptitle(f"Luckfox KVM v3.5 Built-In Wi-Fi 5 + BT 4.2 ({OUT_W:.1f}x{OUT_H:.1f}x{Z_TOP_OUTER-Z_BOT_OUTER:.1f}mm | 20-Pair = 0.000mm3)",
+fig.suptitle(f"Luckfox KVM v3.6.2 Built-In Wi-Fi 5 + BT 4.2 ({OUT_W:.1f}x{OUT_H:.1f}x{Z_TOP_OUTER-Z_BOT_OUTER:.1f}mm | nominal envelope check)",
              color="#f8fafc", fontsize=10.0, fontweight="bold", y=0.98)
 plt.tight_layout(rect=[0, 0, 1, 0.95])
 plt.savefig(os.path.join(OUT_DIR, "enclosure_views.png"), dpi=170, facecolor=fig.get_facecolor())
@@ -697,7 +725,7 @@ x_cap_items = [
     (to_tris(cut_x_ge(pcb_fr4,     DONGLE_CX), 0.16), C_PCB, 1.0,  Z0),
     (to_tris(cap_stick_body, 0.14), C_STK, 1.0, Z0),
     (to_tris(cap_stick_hdmi, 0.14), C_MTL, 1.0, Z0),
-    (to_tris(mk_box(j_cap["x"], ky(j_cap["y"]), PCB_T, 13.5, 14.2, 6.8), 0.14), C_MTL, 1.0, Z0),
+    (to_tris(mk_box(j_cap["x"], ky(j_cap["y"]) + 3.10, PCB_T, 14.4, 14.10, 7.0), 0.14), C_MTL, 1.0, Z0),
     (to_tris(ch1_body, 0.14), C_CH1, 1.0, Z0),
     (to_tris(ch1_plug, 0.14), C_MTL, 1.0, Z0),
 ]
@@ -709,7 +737,7 @@ x_wf_items = [
     (to_tris(cut_x_ge(pcb_fr4,     u7["x"]), 0.16), C_PCB, 1.0,  Z0),
     (to_tris(wifi_mod_can, 0.14), C_WF,  1.0, Z0),
     (to_tris(wifi_ufl,     0.14), C_ANT, 1.0, Z0),
-    (to_tris(mk_box(j_ext1["x"], ky(j_ext1["y"]) - 0.5, PCB_T, 14.2, 16.5, 15.6), 0.14), C_MTL, 1.0, Z0),
+    (to_tris(mk_box(j_ext1["x"], ky(j_ext1["y"]) - 1.55, PCB_T, 14.52, 17.46, 16.16), 0.14), C_MTL, 1.0, Z0),
 ]
 plot_scene(sfig.add_subplot(132, projection="3d"), x_wf_items, 10, 174, "Cut 2: X=39mm (Built-In BL-M8821CU1 + U.FL + Dual USB-A)")
 
@@ -723,23 +751,24 @@ y_cut_items = [
 ]
 plot_scene(sfig.add_subplot(133, projection="3d"), y_cut_items, 8, -90, "Cut 3: Y=42mm (Left FPC Ant | Luckfox | MS2130 Stick!)")
 
-sfig.suptitle("v3.5 Built-In Wi-Fi 5 + BT 4.2 Cross-Section Audit (BL-M8821CU1 + Left FPC Ant + 3x Mag = 0.000mm3!)",
+sfig.suptitle("v3.6.2 Built-In Wi-Fi 5 + BT 4.2 Cross-Section Audit (BL-M8821CU1 + Left FPC Ant + 3x Mag)",
               color="#f8fafc", fontsize=10.0, fontweight="bold", y=0.97)
 plt.tight_layout(rect=[0, 0, 1, 0.93])
 plt.savefig(os.path.join(OUT_DIR, "enclosure_section.png"), dpi=170, facecolor=sfig.get_facecolor())
 plt.close()
 
 audit_out = {
-    "version": "3.5.1_factory_verified_wifibt",
+    "version": "3.6.2_nominal_envelopes",
     "builtin_wifi_bt": "U7 LB-Link BL-M8821CU1 (LCSC C9900083656, Realtek RTL8821CU Dual-Band 2.4G/5G Wi-Fi 5 + BT 4.2 on SL2.1A Port 4; pin-compatible w/ BL-M8723DU1 C9900025010) + U8 AMS1117-3.3 1A LDO (C6186) + J_ANT U.FL (C88373) + Internal 32x7mm Dual-Band FPC Antenna on RF-clear Left Inner Wall",
-    "capture_sticks_supported": "Any compact ¥20 MS2109 or ¥35 MS2130 mini aluminum HDMI-to-USB stick (up to 25x52x13mm, direct-plug)",
-    "hardware_host_switch": "SW3 SK-14D01-G040 4-Position Right-Wall Slide Switch with upright debossed 3 2 1 W markings (Wired | CH1 | CH2 | CH3 -> SARADC_IN1 1.8V ladder, <20ms instant switch!)",
-    "ro_lock_switch": "SW1 Shou Han SK12D07VG4 (LCSC C393937) 90-deg Right-Angle Side-Actuated Slide Switch (2.0mm pitch + 2x mechanical shell tabs, knob protrudes 0.55mm outside Rear Wall)",
-    "power_and_esd": "F1 1812 2.6A PTC (C519813, <0.05V drop) + post-PTC LGE SMBJ5.0A TVS (C320217) + U8 AMS1117-3.3 1A Wi-Fi LDO (C6186) + C14/C16/C17 22uF bulk caps + U6 USBLC6-2SC6 (C7519) ±15kV HID ESD",
+    "capture_sticks_supported": "Nominal 24 x 44 x 10.6 mm body, 0.1 mm mating gap. Measure actual stick.",
+    "hardware_host_switch": "SW3 C&K SK-14D01-G 4-Position Right-Wall Slide Switch with upright debossed 3 2 1 W markings (Wired | CH1 | CH2 | CH3 -> SARADC_IN1 1.8V ladder)",
+    "ro_lock_switch": "SW1 Shou Han SK12D07VG4 (LCSC C393937) 90-deg Right-Angle Side-Actuated Slide Switch (2.0mm pitch + 2x mechanical shell tabs, knob protrudes 1.9mm outside Rear Wall)",
+    "power_and_esd": "F1 1812 2.6A PTC (C519813) + post-U12 LGE SMBJ5.0A TVS (C320217) + U8 AMS1117-3.3 1A Wi-Fi LDO (C6186) + C14/C16 100uF each, TPS2553 group limit + TPS22975 soft start + TPS25821 to Mini + C17 100uF + U6 USBLC6-2SC6 (C7519) ±15kV HID ESD",
     "fastener_hardware": "4x M2.5x25mm (or M2.5x24mm) SHCS (H_PCB) + 1x M2.5x16mm SHCS (H_FR) + 5x M2.5x4mm OD3.5mm brass heat-set inserts",
     "wired_hid_chip": "WCH CH9329 (C2838834, UART4 -> Driverless USB Keyboard + Absolute/Relative Mouse)",
     "wireless_24g_multihost": "1x SI24R1/NRF24L01+ TX Socket J4 + Built-in 3-Slot CH552G Nano Receiver Magazine (CH1 Rear + CH2/CH3 Right)",
     "usb_hub_chip": "CoreChips SL2.1A (C192893, ALL 4 PORTS ACTIVE: P1=Capture, P2+P3=2x FREE Rear USB-A C2761534, P4=Built-In Wi-Fi 5 + BT 4.2)",
+    "stl_shells": {"case_bottom": bot_shells, "case_top": top_shells},
     "outer_dimensions_mm": [round(OUT_W, 2), round(OUT_H, 2), round(Z_TOP_OUTER - Z_BOT_OUTER, 2)],
     "outer_volume_cm3": round(OUT_W * OUT_H * (Z_TOP_OUTER - Z_BOT_OUTER) / 1000.0, 1),
     "pcb_dimensions_mm": [BOARD_W, BOARD_H, PCB_T],
@@ -753,4 +782,4 @@ audit_out = {
 with open(os.path.join(OUT_DIR, "enclosure_audit.json"), "w", encoding="utf-8") as f:
     json.dump(audit_out, f, indent=2)
 
-print(f"V3.5 BUILT-IN WI-FI 5 + BT 4.2 ENCLOSURE COMPLETE in {audit_out['elapsed_s']}s!")
+print(f"V3.6.2 BUILT-IN WI-FI 5 + BT 4.2 ENCLOSURE COMPLETE in {audit_out['elapsed_s']}s!")
