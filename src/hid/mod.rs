@@ -2,10 +2,13 @@ use std::collections::VecDeque;
 use std::fs::{File, OpenOptions};
 use std::io::{ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+pub mod ch9329;
+pub mod dual;
 pub mod keyboard;
 pub mod keymap;
 pub mod mouse;
@@ -78,6 +81,7 @@ pub struct HidTelemetryEvent {
 
 /// HID 传输抽象层：
 /// - 阶段一：`UsbGadgetTransport`（非阻塞写 `/dev/hidg0` 键盘、`/dev/hidg1` 相对鼠标、`/dev/hidg2` 绝对鼠标）
+/// - v3.0 性价比集成版：`Ch9329Transport`（经 `UART4_M1` `/dev/ttyS4` 驱动 WCH CH9329 免驱复合键鼠）
 /// - 阶段二/三：`Wireless24gTransport`（通过 `/dev/spidev0.0` 发往 SI24R1 -> CH552G）
 pub trait HidTransport: Send + Sync {
     fn backend_name(&self) -> &'static str;
@@ -95,6 +99,154 @@ pub trait HidTransport: Send + Sync {
     }
     fn force_reconnect(&self) -> Result<String, String> {
         Ok("当前传输后端无需重建句柄".to_string())
+    }
+    /// 当前多主机目标通道（0=有线, 1..=3=2.4G CH1~CH3, 4=BLE 蓝牙键鼠）
+    fn active_rf_host(&self) -> u8 {
+        0
+    }
+    /// 切换多主机目标通道（0=有线, 1..=3=2.4G, 4=BLE），返回 `(host, rf_ch, tx_addr)`
+    fn set_rf_host(&self, _host: u8) -> Result<(u8, u8, [u8; 5]), String> {
+        Err("当前 HID 后端不支持多主机切换（请以 --mode dual 或 --mode wireless 启动）".to_string())
+    }
+}
+
+/// 通用 BLE HOGP 蓝牙键鼠叠加路由包装器：
+/// 让任意主后端（USB Gadget / CH9329 / 2.4G / Dual / Mock）均可一键切换至 `host=4`（BLE 蓝牙键鼠直连 iPad/手机/Mac），
+/// 并可无缝切回原主通道，互不干扰！
+pub struct BleSwitchableTransport {
+    primary: Arc<dyn HidTransport>,
+    ble: Arc<dyn HidTransport>,
+    ble_active: AtomicBool,
+}
+
+impl BleSwitchableTransport {
+    pub fn new(primary: Arc<dyn HidTransport>, ble: Arc<dyn HidTransport>, start_ble: bool) -> Self {
+        Self {
+            primary,
+            ble,
+            ble_active: AtomicBool::new(start_ble),
+        }
+    }
+
+    fn is_ble(&self) -> bool {
+        self.ble_active.load(Ordering::Acquire)
+    }
+}
+
+impl HidTransport for BleSwitchableTransport {
+    fn backend_name(&self) -> &'static str {
+        if self.is_ble() {
+            self.ble.backend_name()
+        } else {
+            self.primary.backend_name()
+        }
+    }
+
+    fn keyboard_ready(&self) -> bool {
+        if self.is_ble() {
+            self.ble.keyboard_ready()
+        } else {
+            self.primary.keyboard_ready()
+        }
+    }
+
+    fn rel_mouse_ready(&self) -> bool {
+        if self.is_ble() {
+            self.ble.rel_mouse_ready()
+        } else {
+            self.primary.rel_mouse_ready()
+        }
+    }
+
+    fn abs_mouse_ready(&self) -> bool {
+        if self.is_ble() {
+            self.ble.abs_mouse_ready()
+        } else {
+            self.primary.abs_mouse_ready()
+        }
+    }
+
+    fn send_keyboard_report(&self, report: [u8; 8]) -> Result<DeliveryMode, String> {
+        if self.is_ble() {
+            self.ble.send_keyboard_report(report)
+        } else {
+            self.primary.send_keyboard_report(report)
+        }
+    }
+
+    fn send_rel_mouse_report(&self, report: [u8; 4]) -> Result<DeliveryMode, String> {
+        if self.is_ble() {
+            self.ble.send_rel_mouse_report(report)
+        } else {
+            self.primary.send_rel_mouse_report(report)
+        }
+    }
+
+    fn send_abs_mouse_report(&self, report: [u8; 6]) -> Result<DeliveryMode, String> {
+        if self.is_ble() {
+            self.ble.send_abs_mouse_report(report)
+        } else {
+            self.primary.send_abs_mouse_report(report)
+        }
+    }
+
+    fn read_keyboard_leds(&self) -> KeyboardLeds {
+        if self.is_ble() {
+            KeyboardLeds::default()
+        } else {
+            self.primary.read_keyboard_leds()
+        }
+    }
+
+    fn health(&self) -> HidHealth {
+        if self.is_ble() {
+            self.ble.health()
+        } else {
+            self.primary.health()
+        }
+    }
+
+    fn force_reconnect(&self) -> Result<String, String> {
+        if self.is_ble() {
+            self.ble.force_reconnect()
+        } else {
+            self.primary.force_reconnect()
+        }
+    }
+
+    fn active_rf_host(&self) -> u8 {
+        if self.is_ble() {
+            4
+        } else {
+            self.primary.active_rf_host()
+        }
+    }
+
+    fn set_rf_host(&self, host: u8) -> Result<(u8, u8, [u8; 5]), String> {
+        if host == 4 {
+            self.ble_active.store(true, Ordering::Release);
+            return Ok((4, 0, [0x42, 0x4C, 0x45, 0x48, 0x04]));
+        }
+        match self.primary.set_rf_host(host) {
+            Ok(res) => {
+                self.ble_active.store(false, Ordering::Release);
+                Ok(res)
+            }
+            Err(e) => {
+                // 在单机有线/模拟模式下允许从 BLE (4) 切回有线 (0)
+                if host == 0
+                    && matches!(
+                        self.primary.backend_name(),
+                        "usb-gadget" | "ch9329" | "mock"
+                    )
+                {
+                    self.ble_active.store(false, Ordering::Release);
+                    Ok((0, 0, [0u8; 5]))
+                } else {
+                    Err(e)
+                }
+            }
+        }
     }
 }
 

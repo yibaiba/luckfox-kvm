@@ -1,11 +1,15 @@
+pub mod audio;
 pub mod auth;
+pub mod ble;
 pub mod board;
 pub mod config;
 pub mod deck;
 pub mod hid;
 pub mod json;
 pub mod mcp;
+pub mod mdns;
 pub mod ocr;
+pub mod oled;
 pub mod qr;
 pub mod server;
 pub mod share;

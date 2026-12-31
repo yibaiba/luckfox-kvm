@@ -364,6 +364,190 @@
       gap: 8px;
     }
 
+    /* v3.4 顶栏实时目标主机胶囊（与机身侧面 4 档实体开关 SW3 双向联动：有线 | CH1 | CH2 | CH3） */
+    .host-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 999px;
+      background: var(--glass-dock);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .host-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .host-pill button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      min-inline-size: 30px;
+      min-block-size: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 560;
+      box-shadow: none;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .host-pill button {
+        transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+      }
+    }
+    @media (hover: hover) {
+      .host-pill button:not([aria-disabled="true"]):hover {
+        color: var(--text);
+        background: color-mix(in oklab, var(--text) 8%, transparent);
+      }
+    }
+    .host-pill button[aria-disabled="true"] {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .host-pill button[aria-pressed="true"] {
+      background: linear-gradient(180deg var(--in-oklab), rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.1) 100%);
+      color: var(--text);
+      font-weight: 660;
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px -4px var(--host-glow, var(--accent-glow));
+    }
+    :root[data-theme="light"] .host-pill button[aria-pressed="true"] {
+      background: #ffffff;
+      border-color: color-mix(in oklab, var(--host-color, var(--accent)) 45%, transparent);
+      box-shadow: 0 2px 10px -3px rgba(15, 23, 42, 0.18);
+    }
+    .host-pill .host-label-short { display: none; }
+    .host-pill .host-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--host-color, var(--accent));
+      flex-shrink: 0;
+      opacity: 0.65;
+    }
+    .host-pill button[aria-pressed="true"] .host-dot {
+      opacity: 1;
+      box-shadow: 0 0 8px var(--host-color, var(--accent));
+    }
+    .host-pill button[data-rf-host="0"] { --host-color: #38bdf8; --host-glow: rgba(56, 189, 248, 0.5); }
+    .host-pill button[data-rf-host="1"] { --host-color: #f97316; --host-glow: rgba(249, 115, 22, 0.5); }
+    .host-pill button[data-rf-host="2"] { --host-color: #06b6d4; --host-glow: rgba(6, 182, 212, 0.5); }
+    .host-pill button[data-rf-host="3"] { --host-color: #10b981; --host-glow: rgba(16, 185, 129, 0.5); }
+    .host-pill button[data-rf-host="4"] { --host-color: #a855f7; --host-glow: rgba(168, 85, 247, 0.55); }
+    /* HDMI 音频音量条（按 Modern Web Guidance 原生滑块规范：WebKit/Firefox 分离规则 + progress() 降级） */
+    .audio-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 10px 3px 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--well);
+    }
+    .audio-bar button { min-height: 28px; padding: 3px 10px; border-radius: 999px; font-size: var(--text-sm); border: none; box-shadow: none; background: transparent; }
+    .audio-bar button[aria-pressed="true"] { background: linear-gradient(135deg var(--in-oklch), var(--accent), var(--accent-2)); color: var(--accent-fg); }
+    input[type="range"].audio-vol {
+      --slider-track-size: 5px;
+      --slider-thumb-size: 14px;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: color-mix(in oklab, var(--text) 20%, transparent);
+      --slider-fill-color: var(--accent);
+      --slider-thumb-color: #ffffff;
+      --attr-min: 0;
+      --attr-max: 100;
+      --control-value: 80;
+      --slider-progress: calc(progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%);
+      appearance: none;
+      -webkit-appearance: none;
+      inline-size: 76px;
+      block-size: 28px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"].audio-vol {
+        --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+      }
+    }
+    input[type="range"].audio-vol::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+    }
+    input[type="range"].audio-vol::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border: 2px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    input[type="range"].audio-vol::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+    input[type="range"].audio-vol::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+    input[type="range"].audio-vol::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+    input[type="range"].audio-vol:focus-visible {
+      outline: 2px solid var(--slider-fill-color);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+    .oled-bezel {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #070b14;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: inset 0 0 22px rgba(56, 189, 248, 0.12), 0 8px 24px -10px rgba(0, 0, 0, 0.65);
+      width: fit-content;
+    }
+    .oled-bezel img {
+      width: 256px;
+      height: 128px;
+      display: block;
+      image-rendering: pixelated;
+      border-radius: 6px;
+    }
+    @media (pointer: coarse) {
+      .host-pill button { min-inline-size: 36px; min-block-size: 34px; }
+    }
+    @media (forced-colors: active) {
+      .host-pill { border: 1px solid ButtonText; }
+      .host-pill button[aria-pressed="true"] { outline: 2px solid Highlight; }
+      .host-pill .host-label-short { display: none; }
+    .host-pill .host-dot { forced-color-adjust: none; }
+    }
+
     .top-btn {
       border: 1px solid var(--line);
       background: var(--glass-dock);
@@ -1817,6 +2001,10 @@
       .brand-emblem { width: 30px; height: 30px; border-radius: 9px; }
       .top-btn { padding: 4px 10px; min-height: 34px; font-size: 0.78rem; white-space: nowrap; }
       .top-btn.icon-only { width: 34px; }
+      .host-pill { padding: 2px; }
+      .host-pill button { min-inline-size: 28px; min-block-size: 28px; padding: 0 7px; font-size: 0.72rem; }
+      .host-pill .host-label-long { display: none; }
+      .host-pill .host-label-short { display: inline; }
 
       .spatial-stage { min-height: auto; padding: 10px 10px 84px; gap: 10px; }
       .spatial-grid { flex: none; grid-template-columns: 1fr; gap: 10px; }
@@ -1986,6 +2174,15 @@
       </nav>
 
       <div class="top-actions">
+        <div class="host-pill" id="host-switch-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="目标主机通道切换">
+          <div class="host-pill-group" role="group" aria-label="有线、2.4G 与 BLE 蓝牙多主机通道">
+            <button type="button" data-rf-host="0" aria-pressed="true" title="有线 HID（USB-C / CH9329）"><span class="host-dot" aria-hidden="true"></span><span class="host-label-long">有线</span><span class="host-label-short">W</span></button>
+            <button type="button" data-rf-host="1" aria-pressed="false" aria-disabled="true" title="无线 2.4G CH1（橙色接收器 · 76 MHz）"><span class="host-dot" aria-hidden="true"></span>1</button>
+            <button type="button" data-rf-host="2" aria-pressed="false" aria-disabled="true" title="无线 2.4G CH2（青色接收器 · 80 MHz）"><span class="host-dot" aria-hidden="true"></span>2</button>
+            <button type="button" data-rf-host="3" aria-pressed="false" aria-disabled="true" title="无线 2.4G CH3（绿色接收器 · 84 MHz）"><span class="host-dot" aria-hidden="true"></span>3</button>
+            <button type="button" data-rf-host="4" aria-pressed="false" title="BLE 蓝牙键鼠（HOGP 免接收器直连 iPad/手机/Mac）"><span class="host-dot" aria-hidden="true"></span><span class="host-label-long">BLE</span><span class="host-label-short">B</span></button>
+          </div>
+        </div>
         <button type="button" class="top-btn icon-only" id="btn-theme" aria-label="切换深浅液态玻璃" title="切换深浅液态玻璃">
           <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </button>
@@ -2371,6 +2568,7 @@
             <div class="glass-pill fs-hud" aria-label="全屏沉浸控制条">
               <button type="button" id="btn-fs-capture">键盘捕获: 关</button>
               <button type="button" id="btn-fs-abs">绝对鼠标: 开</button>
+              <button type="button" id="btn-fs-audio">HDMI 音频: 关</button>
               <button type="button" id="btn-fs-release" class="danger">释放卡键</button>
               <button type="button" id="btn-fs-exit">退出全屏</button>
             </div>
@@ -2387,6 +2585,12 @@
               <button type="button" data-vprof="1080p" aria-pressed="false">1080p 清晰</button>
               <button type="button" data-vprof="720p" aria-pressed="true">720p 流畅</button>
               <button type="button" data-vprof="480p" aria-pressed="false">480p 省流</button>
+            </div>
+            <div class="audio-bar" aria-label="HDMI USB 音频实时回传">
+              <button type="button" id="btn-audio-toggle" aria-pressed="false" title="开启目标机 HDMI 实时声音（WebSocket / HTTP PCM）">音频: 关</button>
+              <label for="audio-volume" class="meta-line" style="font-size: 0.72rem;">音量</label>
+              <input id="audio-volume" class="audio-vol" type="range" min="0" max="100" step="1" value="80" aria-valuetext="80%">
+              <button type="button" id="btn-audio-test" title="播放板端合成测试音校验浏览器音频链路">试音</button>
             </div>
             <button type="button" id="btn-fullscreen" class="desktop-only">全屏沉浸</button>
             <button type="button" id="btn-screen-kbd" class="desktop-only" aria-expanded="false" aria-controls="kbd-drawer">75% 软键盘</button>
@@ -2504,13 +2708,52 @@
                     <strong id="board-uptime">--</strong>
                   </div>
                   <div class="metric-cell">
-                    <span class="meta-line">IPv4 网卡</span>
+                    <span class="meta-line">IPv4 网卡 &amp; mDNS 域名</span>
                     <strong id="board-ips" style="font-size: 0.85rem; word-break: break-all;">检测中</strong>
                   </div>
                 </div>
 
                 <div class="storage-grid" id="board-storage">
                   <div class="storage-cell"><span class="meta-line">正在检测分区容量...</span></div>
+                </div>
+
+                <!-- BLE 无网蓝牙配网 + 反向模拟蓝牙键鼠 (BL-M8821CU1) -->
+                <div class="setting-row">
+                  <div class="inline-row" style="justify-content: space-between;">
+                    <div>
+                      <p class="row-title">BLE 蓝牙无线配网 &amp; 反向蓝牙键鼠（0xFFF0 / HOGP 0x1812）</p>
+                      <p class="meta-line" id="ble-status-hint" style="margin-top: 2px;">板载 BL-M8821CU1 蓝牙 4.2：支持手机无网写 Wi-Fi 回传 IP，亦可在顶栏切至 BLE 直连操控 iPad/手机/Mac。</p>
+                    </div>
+                    <div class="inline-row" style="flex-wrap: nowrap;">
+                      <span class="meta-line" id="ble-adv-label">蓝牙广播</span>
+                      <button type="button" class="switch" id="btn-ble-adv" aria-pressed="false" aria-label="切换 BLE 蓝牙配网与键鼠广播"></button>
+                    </div>
+                  </div>
+                  <div class="inline-row">
+                    <input id="ble-wifi-ssid" type="text" placeholder="Wi-Fi 名称 (SSID)" autocomplete="off" list="ble-wifi-datalist">
+                    <datalist id="ble-wifi-datalist"></datalist>
+                    <input id="ble-wifi-psk" type="password" placeholder="Wi-Fi 密码（开放网络留空）" autocomplete="new-password">
+                    <button type="button" id="btn-wifi-scan">扫描</button>
+                    <button type="button" class="primary" id="btn-wifi-provision">写入板端联网</button>
+                    <button type="button" id="btn-ble-web-prov" title="使用浏览器 Web Bluetooth 蓝牙直连无网状态的 Luckfox-KVM 写入 Wi-Fi">蓝牙无网配网</button>
+                  </div>
+                  <p class="meta-line" id="ble-wifi-result">提示：外出无网时，Chrome / Android 可直接点「蓝牙无网配网」连上 Luckfox-KVM 写热点并自动回传 IP。</p>
+                </div>
+
+                <!-- J3 I2C3 SSD1306 0.96" OLED 状态屏实时像素预览 -->
+                <div class="setting-row">
+                  <div class="inline-row" style="justify-content: space-between; align-items: flex-start;">
+                    <div style="flex: 1; min-width: 200px;">
+                      <p class="row-title">J3 0.96" OLED 状态屏（I2C3 SSD1306 128×64）</p>
+                      <p class="meta-line" id="oled-status-line" style="margin-top: 4px;">实时显示 Wi-Fi IP、激活主机、温度、内存、视音频与只读锁状态（每 2 秒自动增量刷新）。</p>
+                      <div class="inline-row" style="margin-top: 10px;">
+                        <button type="button" id="btn-oled-refresh" style="min-height: 32px; padding: 3px 12px;">立即刷新画面</button>
+                      </div>
+                    </div>
+                    <div class="oled-bezel" aria-label="SSD1306 128x64 OLED 像素级实时预览">
+                      <img id="oled-preview-img" src="/api/oled/preview.svg" alt="Luckfox KVM SSD1306 128x64 OLED 实时状态画面">
+                    </div>
+                  </div>
                 </div>
 
                 <div class="setting-row">
@@ -2815,6 +3058,84 @@
     const txtConn = document.getElementById('txt-conn');
     const btnTheme = document.getElementById('btn-theme');
     const btnReadOnly = document.getElementById('btn-readonly');
+    const hostSwitchBar = document.getElementById('host-switch-bar');
+    const hostSwitchBtns = hostSwitchBar ? Array.from(hostSwitchBar.querySelectorAll('button[data-rf-host]')) : [];
+    const HOST_LABELS = { 0: '有线 HID', 1: '2.4G CH1', 2: '2.4G CH2', 3: '2.4G CH3', 4: 'BLE 蓝牙键鼠' };
+    let currentHidMode = 'usb-gadget';
+    let currentRfHost = 0;
+
+    function syncHostPillUi(hidMode, rfHost) {
+      currentHidMode = hidMode || 'usb-gadget';
+      const active = Number.isInteger(rfHost) ? rfHost : (currentHidMode === 'wireless-2.4g' ? 1 : (currentHidMode === 'ble' ? 4 : 0));
+      currentRfHost = active;
+      hostSwitchBtns.forEach((btn) => {
+        const h = Number(btn.dataset.rfHost);
+        const supported = (h === 4)
+          || (currentHidMode === 'dual' && h >= 0 && h <= 3)
+          || (currentHidMode === 'wireless-2.4g' && h >= 1 && h <= 3)
+          || ((currentHidMode === 'usb-gadget' || currentHidMode === 'ch9329' || currentHidMode === 'mock' || currentHidMode === 'ble') && h === 0);
+        btn.setAttribute('aria-pressed', String(h === active));
+        if (supported) {
+          btn.removeAttribute('aria-disabled');
+        } else {
+          btn.setAttribute('aria-disabled', 'true');
+        }
+      });
+    }
+
+    if (hostSwitchBar && hostSwitchBtns.length) {
+      // 仅在不支持原生 focusgroup 的浏览器安装 roving-tabindex 与方向键降级
+      if (!('focusGroup' in HTMLElement.prototype)) {
+        hostSwitchBtns.forEach((b, i) => { b.tabIndex = i === 0 ? 0 : -1; });
+        hostSwitchBar.addEventListener('focusin', (e) => {
+          if (hostSwitchBtns.includes(e.target)) {
+            hostSwitchBtns.forEach((b) => { b.tabIndex = b === e.target ? 0 : -1; });
+          }
+        });
+        hostSwitchBar.addEventListener('keydown', (e) => {
+          const idx = hostSwitchBtns.indexOf(document.activeElement);
+          if (idx < 0) return;
+          const rtl = getComputedStyle(hostSwitchBar).direction === 'rtl';
+          let next = -1;
+          if (e.key === 'ArrowRight') next = (idx + (rtl ? -1 : 1) + hostSwitchBtns.length) % hostSwitchBtns.length;
+          else if (e.key === 'ArrowLeft') next = (idx + (rtl ? 1 : -1) + hostSwitchBtns.length) % hostSwitchBtns.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = hostSwitchBtns.length - 1;
+          if (next >= 0) {
+            e.preventDefault();
+            hostSwitchBtns[next].focus();
+          }
+        });
+      }
+
+      hostSwitchBtns.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (btn.getAttribute('aria-disabled') === 'true') {
+            toast('当前为单机有线模式，启动 --mode dual 或 --mode wireless 可切 2.4G 主机；BLE 蓝牙随时可用');
+            return;
+          }
+          const h = Number(btn.dataset.rfHost);
+          if (h === currentRfHost) return;
+          try {
+            const res = await fetch('/api/rf/host', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ host: h })
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              syncHostPillUi(currentHidMode, data.host);
+              toast(`已切换目标主机：${HOST_LABELS[data.host] || ('CH' + data.host)}`);
+              refreshStatus();
+            } else {
+              toast(data.error || '切换目标主机失败');
+            }
+          } catch (_) {
+            toast('切换目标主机请求失败');
+          }
+        });
+      });
+    }
     const btnCapture = document.getElementById('btn-capture');
     const btnAbsMouse = document.getElementById('btn-abs-mouse');
     const viewport = document.getElementById('viewport');
@@ -2958,7 +3279,7 @@
         document.querySelectorAll('button[data-tool-sub]').forEach((b) => {
           b.setAttribute('aria-selected', String(b.getAttribute('data-tool-sub') === view));
         });
-        if (view === 'board') refreshBoardInfo();
+        if (view === 'board') { refreshBoardInfo(); refreshOledPreview(); }
         else if (view === 'power') refreshMedia();
         else if (view === 'logs') {
           if (activeLogView === 'audit') refreshAudit();
@@ -3734,7 +4055,8 @@
         const b = await res.json();
         document.getElementById('board-host-kernel').textContent = `${b.hostname} · ${b.kernel}`;
         document.getElementById('board-uptime').textContent = formatUptime(b.os_uptime_secs);
-        document.getElementById('board-ips').textContent = (Array.isArray(b.ifaces) && b.ifaces.length) ? b.ifaces.map((x) => `${x.iface}: ${x.ip}`).join(' · ') : '仅本地 ADB / USB';
+        const ipTxt = (Array.isArray(b.ifaces) && b.ifaces.length) ? b.ifaces.map((x) => `${x.iface}: ${x.ip}`).join(' · ') : '仅本地 ADB / USB';
+        document.getElementById('board-ips').textContent = b.mdns_host ? `${b.mdns_host} · ${ipTxt}` : ipTxt;
         const storageEl = document.getElementById('board-storage'); storageEl.innerHTML = '';
         if (Array.isArray(b.storage) && b.storage.length) {
           for (const st of b.storage) {
@@ -3918,7 +4240,14 @@
         txtConn.textContent = meta || (hwOk ? '就绪' : '模拟');
 
         const pulseHidVal = document.getElementById('pulse-hid-val');
-        if (pulseHidVal) pulseHidVal.textContent = d.hid_health !== 'ok' ? '链路异常' : (hwOk ? 'USB 就绪' : '模拟模式');
+        const rfHostNum = typeof d.rf_host === 'number' ? d.rf_host : 0;
+        syncHostPillUi(d.hid_mode, rfHostNum);
+        if (pulseHidVal) {
+          if (d.hid_health !== 'ok') pulseHidVal.textContent = '链路异常';
+          else if (rfHostNum === 4 || d.hid_mode === 'ble') pulseHidVal.textContent = d.ble_connected ? 'BLE 已连' : 'BLE 待配对';
+          else if (d.hid_mode === 'dual' || d.hid_mode === 'wireless-2.4g') pulseHidVal.textContent = HOST_LABELS[rfHostNum] || (hwOk ? '无线就绪' : '模拟模式');
+          else pulseHidVal.textContent = hwOk ? 'USB 就绪' : '模拟模式';
+        }
         const pulseEventsSub = document.getElementById('pulse-events-sub');
         if (pulseEventsSub) pulseEventsSub.textContent = `${d.total_events || 0} 帧报文`;
 
@@ -3954,6 +4283,7 @@
         document.getElementById('metric-mcp').textContent = `v${d.version} · ${d.auth_lockouts || 0} 封禁`;
         if (d.video_profile) syncVideoProfileUi(d.video_profile);
         if (typeof d.lan_url === 'string') boardLanUrl = d.lan_url;
+        if (!boardLanUrl && typeof d.mdns_url === 'string' && d.mdns_url) boardLanUrl = d.mdns_url;
 
         authEnabled = Boolean(d.auth_enabled);
         mcpEnabled = d.mcp_enabled !== false;
@@ -3989,6 +4319,7 @@
         } else if (!d.video_streaming && currentStreamMode !== 'placeholder') {
           currentStreamMode = 'placeholder'; videoImg.src = `/api/video/preview.svg?t=${Date.now()}`;
         }
+        syncBleAndOledFromStatus(d);
       } catch (_) {
         dotConn.className = 'status-dot err';
         txtConn.textContent = '断开';
@@ -4895,6 +5226,330 @@
       }
       renderRecTimeline();
     }, true);
+
+    // =========================================================================
+    // v0.8.0 硬件满配能力：HDMI 实时音频 (WS/HTTP PCM)、BLE 配网/键鼠、SSD1306 OLED
+    // =========================================================================
+    const btnAudioToggle = document.getElementById('btn-audio-toggle');
+    const btnFsAudio = document.getElementById('btn-fs-audio');
+    const audioVolSlider = document.getElementById('audio-volume');
+    const btnAudioTest = document.getElementById('btn-audio-test');
+    let audioPlaying = false, audioCtx = null, audioGain = null, audioWs = null, audioAbort = null;
+    let audioNextTime = 0, audioSampleRate = 48000, audioChannels = 2;
+
+    function syncAudioSliderUi() {
+      if (!audioVolSlider) return;
+      audioVolSlider.style.setProperty('--attr-min', audioVolSlider.min || 0);
+      audioVolSlider.style.setProperty('--attr-max', audioVolSlider.max || 100);
+      audioVolSlider.style.setProperty('--control-value', audioVolSlider.value);
+      audioVolSlider.setAttribute('aria-valuetext', `${audioVolSlider.value}%`);
+      if (audioGain) audioGain.gain.value = Number(audioVolSlider.value) / 100;
+    }
+    if (audioVolSlider) {
+      syncAudioSliderUi();
+      audioVolSlider.addEventListener('input', syncAudioSliderUi);
+    }
+
+    function syncAudioButtons() {
+      if (btnAudioToggle) {
+        btnAudioToggle.setAttribute('aria-pressed', String(audioPlaying));
+        btnAudioToggle.textContent = audioPlaying ? '音频: 开' : '音频: 关';
+      }
+      if (btnFsAudio) btnFsAudio.textContent = audioPlaying ? 'HDMI 音频: 开' : 'HDMI 音频: 关';
+    }
+
+    function schedulePcmBytes(rawBytes) {
+      const bytesPerFrame = audioChannels * 2;
+      if (!audioCtx || !audioGain || !rawBytes || rawBytes.byteLength < bytesPerFrame) return;
+      const frames = Math.floor(rawBytes.byteLength / bytesPerFrame);
+      if (frames <= 0) return;
+      const now = audioCtx.currentTime;
+      // [FW-P1-2 FIXED] 缓冲超 0.65s 时丢弃积压旧帧而非倒拨覆盖正在播放的节点，杜绝 3x 叠加破音
+      if (audioNextTime - now > 0.65) return;
+      if (audioNextTime < now) {
+        audioNextTime = now + 0.035;
+      }
+      const view = new DataView(rawBytes.buffer, rawBytes.byteOffset, frames * bytesPerFrame);
+      const buf = audioCtx.createBuffer(audioChannels, frames, audioSampleRate);
+      for (let ch = 0; ch < audioChannels; ch++) {
+        const dst = buf.getChannelData(ch);
+        for (let i = 0; i < frames; i++) {
+          dst[i] = view.getInt16((i * audioChannels + ch) * 2, true) / 32768;
+        }
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioGain);
+      src.start(audioNextTime);
+      audioNextTime += buf.duration;
+    }
+
+    function stopAudioStream() {
+      audioPlaying = false;
+      if (audioWs) { try { audioWs.close(); } catch (_) {} audioWs = null; }
+      if (audioAbort) { try { audioAbort.abort(); } catch (_) {} audioAbort = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; audioGain = null; }
+      audioNextTime = 0;
+      syncAudioButtons();
+    }
+
+    async function startHttpPcmFallback() {
+      if (!audioPlaying) return;
+      if (audioAbort) { try { audioAbort.abort(); } catch (_) {} audioAbort = null; }
+      audioAbort = new AbortController();
+      try {
+        const res = await fetch('/api/audio/stream', { signal: audioAbort.signal });
+        if (!res.ok || !res.body) throw new Error('HTTP PCM 流不可用');
+        const sr = Number(res.headers.get('X-Audio-Sample-Rate'));
+        const ch = Number(res.headers.get('X-Audio-Channels'));
+        if (sr >= 8000) audioSampleRate = sr;
+        if (ch === 1 || ch === 2) audioChannels = ch;
+        const reader = res.body.getReader();
+        let carry = new Uint8Array(0);
+        const frameAlign = audioChannels * 2;
+        while (audioPlaying) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!value || !value.byteLength) continue;
+          const merged = new Uint8Array(carry.length + value.length);
+          merged.set(carry, 0);
+          merged.set(value, carry.length);
+          const usable = Math.floor(merged.length / frameAlign) * frameAlign;
+          if (usable > 0) schedulePcmBytes(merged.subarray(0, usable));
+          carry = usable < merged.length ? merged.slice(usable) : new Uint8Array(0);
+        }
+      } catch (err) {
+        if (audioPlaying && err.name !== 'AbortError') {
+          toast('HDMI 音频流已断开');
+          stopAudioStream();
+        }
+      }
+    }
+
+    async function startAudioStream() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { toast('当前浏览器不支持 Web Audio API'); return; }
+      stopAudioStream();
+      audioPlaying = true;
+      syncAudioButtons();
+      audioCtx = new AC({ latencyHint: 'interactive' });
+      audioGain = audioCtx.createGain();
+      audioGain.gain.value = audioVolSlider ? (Number(audioVolSlider.value) / 100) : 0.8;
+      audioGain.connect(audioCtx.destination);
+      if (audioCtx.state === 'suspended') { try { await audioCtx.resume(); } catch (_) {} }
+
+      // [FW-P1-4 FIXED] 防止 onerror+onclose 双重回落泄漏并发槽位，且正确处理播放中途断线
+      const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      let wsOpened = false;
+      let fallbackStarted = false;
+      const triggerFallbackOnce = () => {
+        if (fallbackStarted || !audioPlaying) return;
+        fallbackStarted = true;
+        if (audioWs) { try { audioWs.close(); } catch (_) {} audioWs = null; }
+        startHttpPcmFallback();
+      };
+      try {
+        audioWs = new WebSocket(`${wsProto}//${window.location.host}/ws/audio`);
+        audioWs.binaryType = 'arraybuffer';
+        audioWs.onopen = () => { wsOpened = true; toast('HDMI 音频流已连接 (WebSocket)'); };
+        audioWs.onmessage = (ev) => {
+          if (typeof ev.data === 'string') {
+            try {
+              const meta = JSON.parse(ev.data);
+              if (meta.sample_rate) audioSampleRate = meta.sample_rate;
+              if (meta.channels) audioChannels = meta.channels;
+            } catch (_) {}
+          } else if (ev.data instanceof ArrayBuffer) {
+            schedulePcmBytes(new Uint8Array(ev.data));
+          }
+        };
+        audioWs.onerror = () => {
+          if (!wsOpened && audioPlaying) triggerFallbackOnce();
+        };
+        audioWs.onclose = () => {
+          if (!audioPlaying) return;
+          if (!wsOpened) triggerFallbackOnce();
+          else { toast('HDMI 音频连接已断开'); stopAudioStream(); }
+        };
+      } catch (_) {
+        triggerFallbackOnce();
+      }
+    }
+    window.addEventListener('pagehide', stopAudioStream);
+
+    function toggleAudioPlayback() {
+      haptic(8);
+      if (audioPlaying) { stopAudioStream(); toast('已关闭 HDMI 音频'); }
+      else startAudioStream();
+    }
+    if (btnAudioToggle) btnAudioToggle.addEventListener('click', toggleAudioPlayback);
+    if (btnFsAudio) btnFsAudio.addEventListener('click', toggleAudioPlayback);
+    if (btnAudioTest) {
+      btnAudioTest.addEventListener('click', async () => {
+        if (!audioPlaying) await startAudioStream();
+        await new Promise((r) => setTimeout(r, 120));
+        const res = await fetch('/api/audio/test-tone', { method: 'POST', body: 'ms=450' });
+        const d = await res.json();
+        toast(res.ok && d.ok ? '已推送 440Hz/660Hz 双音试听' : (d.error || '测试音推送失败'));
+      });
+    }
+
+    // BLE 蓝牙配网（板端 API + Web Bluetooth 无网直连）与 J3 SSD1306 OLED 实时预览
+    const btnBleAdv = document.getElementById('btn-ble-adv');
+    const bleStatusHint = document.getElementById('ble-status-hint');
+    const bleWifiSsid = document.getElementById('ble-wifi-ssid');
+    const bleWifiPsk = document.getElementById('ble-wifi-psk');
+    const bleWifiDatalist = document.getElementById('ble-wifi-datalist');
+    const bleWifiResult = document.getElementById('ble-wifi-result');
+    const oledPreviewImg = document.getElementById('oled-preview-img');
+    const oledStatusLine = document.getElementById('oled-status-line');
+    let bleAdvertising = false;
+
+    function refreshOledPreview() {
+      if (oledPreviewImg) oledPreviewImg.src = `/api/oled/preview.svg?t=${Date.now()}`;
+      fetch('/api/oled/status').then((r) => r.ok ? r.json() : null).then((o) => {
+        if (!o || !oledStatusLine) return;
+        const hw = o.hardware_ok ? 'I2C3 实屏在线' : (o.device_present ? 'I2C3 就绪待刷新' : '模拟帧缓冲预览（开启 I2C3 即点亮实屏）');
+        oledStatusLine.textContent = `${o.i2c_dev} @ ${o.i2c_addr} · ${hw} · IP ${o.ip} · 主机 ${o.host}`;
+      }).catch(() => {});
+    }
+    const btnOledRefresh = document.getElementById('btn-oled-refresh');
+    if (btnOledRefresh) btnOledRefresh.addEventListener('click', () => { refreshOledPreview(); toast('已刷新 OLED 画面'); });
+
+    function syncBleAndOledFromStatus(d) {
+      bleAdvertising = Boolean(d.ble_advertising);
+      if (btnBleAdv) btnBleAdv.setAttribute('aria-pressed', String(bleAdvertising));
+      if (bleStatusHint) {
+        const hci = d.ble_hci_present ? 'hci0 硬件就绪' : '模拟/等待 BL-M8821CU1 上线';
+        const link = d.ble_connected ? '已连接蓝牙设备' : (bleAdvertising ? '正在广播 Luckfox-KVM' : '未广播');
+        const hogp = d.ble_hogp_subscribed ? ' · HOGP 键鼠活跃' : '';
+        bleStatusHint.textContent = `${hci} · ${link}${hogp}${d.ble_wifi_ip ? ' · IP ' + d.ble_wifi_ip : ''}`;
+      }
+      const boardPaneVisible = settingsWorkspace && settingsWorkspace.getAttribute('data-tool-view') === 'board'
+        && !document.getElementById('tab-tools').hidden;
+      if (boardPaneVisible) refreshOledPreview();
+    }
+
+    if (btnBleAdv) {
+      btnBleAdv.addEventListener('click', async () => {
+        haptic(8);
+        const res = await fetch('/api/ble/advertise', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: !bleAdvertising })
+        });
+        const d = await res.json();
+        if (res.ok && d.ok) {
+          toast(d.advertising ? '已开启 BLE 配网与蓝牙键鼠广播' : '已关闭 BLE 广播');
+          refreshStatus();
+        } else toast(d.error || '切换 BLE 广播失败');
+      });
+    }
+
+    const btnWifiScan = document.getElementById('btn-wifi-scan');
+    if (btnWifiScan) {
+      btnWifiScan.addEventListener('click', async () => {
+        bleWifiResult.textContent = '正在扫描周边 2.4G / 5G Wi-Fi 热点...';
+        try {
+          const res = await fetch('/api/ble/wifi-scan');
+          const list = await res.json();
+          if (bleWifiDatalist) {
+            bleWifiDatalist.innerHTML = '';
+            for (const item of list) {
+              const opt = document.createElement('option');
+              opt.value = item.ssid;
+              opt.label = `${item.ssid} (${item.signal_dbm} dBm · ${item.freq_mhz}MHz)`;
+              bleWifiDatalist.appendChild(opt);
+            }
+          }
+          bleWifiResult.textContent = list.length
+            ? `已扫到 ${list.length} 个热点（点击 SSID 输入框下拉选择）：${list.slice(0, 4).map((x) => x.ssid).join('、')}`
+            : '未扫到 Wi-Fi 热点（请确认 BL-M8821CU1 驱动已加载，或手动输入 SSID）。';
+        } catch (_) { bleWifiResult.textContent = '扫描 Wi-Fi 热点失败'; }
+      });
+    }
+
+    const btnWifiProvision = document.getElementById('btn-wifi-provision');
+    if (btnWifiProvision) {
+      btnWifiProvision.addEventListener('click', async () => {
+        const ssid = (bleWifiSsid.value || '').trim();
+        const psk = bleWifiPsk.value || '';
+        if (!ssid) { toast('请先输入 Wi-Fi 名称 (SSID)'); return; }
+        bleWifiResult.textContent = `正在写入 Wi-Fi「${ssid}」并尝试联网...`;
+        try {
+          const res = await fetch('/api/ble/wifi-provision', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ssid, psk })
+          });
+          const d = await res.json();
+          if (res.ok && d.ok && d.wifi) {
+            bleWifiPsk.value = '';
+            bleWifiResult.textContent = d.wifi.message + (d.wifi.ip ? `（IP: ${d.wifi.ip}）` : '');
+            toast(`Wi-Fi「${ssid}」已写入`);
+            refreshOledPreview();
+            refreshBoardInfo();
+          } else {
+            bleWifiResult.textContent = d.error || '写入 Wi-Fi 配置失败';
+            toast(d.error || '写入失败');
+          }
+        } catch (_) { bleWifiResult.textContent = '请求板端配网接口失败'; }
+      });
+    }
+
+    // 真正的浏览器 Web Bluetooth 蓝牙无网配网（确保 try/finally 释放单槽位 BLE 连接 + 订阅 0xFFF2 通知）
+    const btnBleWebProv = document.getElementById('btn-ble-web-prov');
+    if (btnBleWebProv) {
+      btnBleWebProv.addEventListener('click', async () => {
+        if (!navigator.bluetooth) {
+          toast('Web Bluetooth 需在 HTTPS 或 localhost 下的 Chrome / Edge / Bluefy 中使用，也可直接点「写入板端联网」');
+          return;
+        }
+        const ssid = (bleWifiSsid.value || '').trim();
+        const psk = bleWifiPsk.value || '';
+        if (!ssid) { toast('请先在左侧填入目标 Wi-Fi 名称 (SSID) 与密码'); bleWifiSsid.focus(); return; }
+        let dev = null;
+        try {
+          bleWifiResult.textContent = '正在搜索蓝牙设备 Luckfox-KVM (0xFFF0)...';
+          dev = await navigator.bluetooth.requestDevice({
+            filters: [{ services: [0xFFF0] }],
+            optionalServices: [0xFFF0]
+          });
+          const server = await dev.gatt.connect();
+          const svc = await server.getPrimaryService(0xFFF0);
+          const cfgChar = await svc.getCharacteristic(0xFFF1);
+          const stChar = await svc.getCharacteristic(0xFFF2);
+          const enc = new TextEncoder();
+          const dec = new TextDecoder();
+          let notifyInfo = null;
+          try {
+            await stChar.startNotifications();
+            stChar.addEventListener('characteristicvaluechanged', (ev) => {
+              try { notifyInfo = JSON.parse(dec.decode(ev.target.value)); } catch (_) {}
+            });
+          } catch (_) {}
+          const payload = enc.encode(JSON.stringify({ ssid, psk }));
+          if (cfgChar.writeValueWithResponse) await cfgChar.writeValueWithResponse(payload);
+          else await cfgChar.writeValue(payload);
+          bleWifiPsk.value = '';
+          bleWifiResult.textContent = `已通过 BLE 蓝牙将「${ssid}」写入 ${dev.name || 'Luckfox-KVM'}，等待板端回传 IP...`;
+          for (let i = 0; i < 8 && !(notifyInfo && notifyInfo.ip); i++) {
+            await new Promise((r) => setTimeout(r, 400));
+          }
+          const info = notifyInfo || JSON.parse(dec.decode(await stChar.readValue()));
+          bleWifiResult.textContent = info.url
+            ? `BLE 配网成功！板子已回传地址：${info.url}（${info.state}）`
+            : `BLE 配网状态：${info.message || info.state}`;
+          toast('BLE 蓝牙配网写入完成');
+        } catch (err) {
+          bleWifiResult.textContent = `BLE 蓝牙配网取消或失败：${err.message || err}`;
+        } finally {
+          if (dev && dev.gatt && dev.gatt.connected) {
+            try { dev.gatt.disconnect(); } catch (_) {}
+          }
+        }
+      });
+    }
 
     sendLocalDesktopOsHint().finally(() => {
       loadDeck();

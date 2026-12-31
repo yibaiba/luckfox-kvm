@@ -1768,3 +1768,284 @@ fn test_mouse_stuck_button_watchdog() {
     let reports = transport.rel_mouse_reports.lock().unwrap();
     assert_eq!(reports.last().copied(), Some([0, 0, 0, 0]));
 }
+
+#[test]
+fn test_v08_audio_ble_provisioning_hogp_and_oled_endpoints() {
+    use luckfox_kvm::server::{handle_audio_http_stream_with_limit, handle_audio_ws_stream};
+
+    let tmp_dir = std::env::temp_dir().join(format!("luckfox_v08_hw_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+    std::fs::create_dir_all(&tmp_dir).unwrap();
+
+    let server = Server::http("127.0.0.1:0").expect("bind v08 test server");
+    let addr = server.server_addr().to_ip().unwrap().to_string();
+
+    let mut cfg = Config::default();
+    cfg.hid_mode = HidMode::Mock;
+    cfg.deck_file = tmp_dir.join("deck.json");
+    cfg.settings_file = tmp_dir.join("settings.json");
+    cfg.wpa_conf = tmp_dir.join("wpa_supplicant.conf");
+    let state = AppState::from_config(cfg);
+    let srv_state = Arc::clone(&state);
+
+    let worker = thread::spawn(move || {
+        for _ in 0..11 {
+            if let Ok(req) = server.recv() {
+                let p = req.url().split('?').next().unwrap_or("");
+                if p == "/api/audio/stream" {
+                    let st2 = Arc::clone(&srv_state);
+                    thread::spawn(move || handle_audio_http_stream_with_limit(&st2, req, Some(1)));
+                } else if p == "/ws/audio" {
+                    let st2 = Arc::clone(&srv_state);
+                    thread::spawn(move || handle_audio_ws_stream(&st2, req));
+                } else {
+                    handle_request(&srv_state, req);
+                }
+            }
+        }
+    });
+
+    // 1. 先建立 /api/audio/stream 实时监听，再推送内置测试音（验证 v0.8.1 跳过陈旧缓存仅推实时 PCM）
+    let mut stream_sock = std::net::TcpStream::connect(&addr).unwrap();
+    stream_sock
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    stream_sock
+        .write_all(b"GET /api/audio/stream HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+        .unwrap();
+    for _ in 0..40 {
+        if state.audio.status().active_listeners >= 1 {
+            break;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    let tone = send_raw_http(
+        &addr,
+        "POST /api/audio/test-tone HTTP/1.1\r\nHost: localhost\r\nContent-Length: 6\r\nConnection: close\r\n\r\nms=120",
+    );
+    assert!(tone.contains("\"ok\":true"));
+
+    let mut audio_raw = Vec::new();
+    let _ = stream_sock.read_to_end(&mut audio_raw);
+    let hdr_end = audio_raw
+        .windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .expect("http audio header");
+    let hdr_str = String::from_utf8_lossy(&audio_raw[..hdr_end]);
+    assert!(hdr_str.contains("audio/L16; rate=48000; channels=2"));
+    assert_eq!(audio_raw.len() - (hdr_end + 4), 3840);
+
+    // 2. 验证 RFC 6455 /ws/audio 握手与初始音频元数据文本帧
+    let mut ws_sock = std::net::TcpStream::connect(&addr).unwrap();
+    ws_sock
+        .set_read_timeout(Some(Duration::from_secs(2)))
+        .unwrap();
+    ws_sock
+        .write_all(
+            b"GET /ws/audio HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n",
+        )
+        .unwrap();
+    let mut ws_buf = [0u8; 512];
+    let n = ws_sock.read(&mut ws_buf).unwrap();
+    let ws_head = String::from_utf8_lossy(&ws_buf[..n]);
+    assert!(ws_head.starts_with("HTTP/1.1 101 Switching Protocols"));
+    assert!(ws_head.contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo="));
+    drop(ws_sock);
+
+    // 3. BLE 广播开关与无网 Wi-Fi 配网写入 wpa_supplicant.conf
+    let adv = send_raw_http(
+        &addr,
+        "POST /api/ble/advertise HTTP/1.1\r\nHost: localhost\r\nContent-Length: 16\r\nConnection: close\r\n\r\n{\"enabled\":true}",
+    );
+    assert!(adv.contains("\"advertising\":true"));
+
+    let wifi_body = r#"{"ssid":"Lab5G_AP","psk":"luckfox2026"}"#;
+    let prov = send_raw_http(
+        &addr,
+        &format!(
+            "POST /api/ble/wifi-provision HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            wifi_body.len(),
+            wifi_body
+        ),
+    );
+    assert!(prov.contains("\"ok\":true"));
+    assert!(prov.contains("\"ssid\":\"Lab5G_AP\""));
+    let saved_wpa = std::fs::read_to_string(tmp_dir.join("wpa_supplicant.conf")).unwrap();
+    assert!(saved_wpa.contains("ssid=\"Lab5G_AP\""));
+    assert!(saved_wpa.contains("psk=\"luckfox2026\""));
+
+    // 4. 切换目标主机至 host=4 (BLE HOGP 蓝牙键鼠) 发送键盘按键，再切回 host=0 (有线)
+    let sw_ble = send_raw_http(
+        &addr,
+        "POST /api/rf/host HTTP/1.1\r\nHost: localhost\r\nContent-Length: 10\r\nConnection: close\r\n\r\n{\"host\":4}",
+    );
+    assert!(sw_ble.contains("\"host\":4"));
+
+    let ble_key = send_raw_http(
+        &addr,
+        "POST /api/key HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\nConnection: close\r\n\r\nenter",
+    );
+    assert!(ble_key.starts_with("HTTP/1.1 200"));
+    assert!(state.ble.status().reports_sent >= 2);
+
+    // 5. 验证 J3 OLED 状态与 128x64 SVG 预览实时反映 BLE-HID 主机
+    let oled_st = send_raw_http(
+        &addr,
+        "GET /api/oled/status HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+    );
+    assert!(oled_st.contains("\"host\":\"BLE-HID\""));
+
+    let oled_svg = send_raw_http(
+        &addr,
+        "GET /api/oled/preview.svg HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+    );
+    assert!(oled_svg.contains("image/svg+xml"));
+    assert!(oled_svg.contains("<svg"));
+
+    // 6. 切回有线 host=0，确认 /api/status 暴露音频/BLE/OLED 全量字段
+    let sw_wired = send_raw_http(
+        &addr,
+        "POST /api/rf/host HTTP/1.1\r\nHost: localhost\r\nContent-Length: 10\r\nConnection: close\r\n\r\n{\"host\":0}",
+    );
+    assert!(sw_wired.contains("\"host\":0"));
+
+    let st_resp = send_raw_http(
+        &addr,
+        "GET /api/status HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+    );
+    assert!(st_resp.contains("\"audio_rate\":48000"));
+    assert!(st_resp.contains("\"ble_advertising\":true"));
+    assert!(st_resp.contains("\"oled_ready\":"));
+    assert!(st_resp.contains("\"mdns_host\":\"luckfox-kvm.local\""));
+    assert!(st_resp.contains("\"mdns_url\":\"http://luckfox-kvm.local:8080\""));
+
+    worker.join().unwrap();
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+}
+
+#[test]
+fn test_v081_csrf_origin_guard_and_readonly_locks_all_hw_endpoints() {
+    let tmp_dir = std::env::temp_dir().join(format!("luckfox_v081_sec_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+    std::fs::create_dir_all(&tmp_dir).unwrap();
+
+    let server = Server::http("127.0.0.1:0").expect("bind v081 sec test server");
+    let addr = server.server_addr().to_ip().unwrap().to_string();
+
+    let mut cfg = Config::default();
+    cfg.hid_mode = HidMode::Mock;
+    cfg.deck_file = tmp_dir.join("deck.json");
+    cfg.settings_file = tmp_dir.join("settings.json");
+    cfg.wpa_conf = tmp_dir.join("wpa_supplicant.conf");
+    let state = AppState::from_config(cfg);
+    let srv_state = Arc::clone(&state);
+
+    let worker = thread::spawn(move || {
+        for _ in 0..8 {
+            if let Ok(req) = server.recv() {
+                handle_request(&srv_state, req);
+            }
+        }
+    });
+
+    // 1. Cross-origin POST must be rejected with 403 CSRF
+    let csrf_bad = send_raw_http(
+        &addr,
+        &format!(
+            "POST /api/audio/test-tone HTTP/1.1\r\nHost: {addr}\r\nOrigin: http://evil.attacker\r\nContent-Length: 6\r\nConnection: close\r\n\r\nms=120"
+        ),
+    );
+    assert!(
+        csrf_bad.starts_with("HTTP/1.1 403"),
+        "expected 403 for cross-origin POST, got: {csrf_bad}"
+    );
+
+    // 2. Same-origin POST succeeds
+    let csrf_ok = send_raw_http(
+        &addr,
+        &format!(
+            "POST /api/audio/test-tone HTTP/1.1\r\nHost: {addr}\r\nOrigin: http://{addr}\r\nContent-Length: 6\r\nConnection: close\r\n\r\nms=120"
+        ),
+    );
+    assert!(
+        csrf_ok.starts_with("HTTP/1.1 200"),
+        "expected 200 for same-origin POST, got: {csrf_ok}"
+    );
+
+    // 3. Enable software read-only lock and verify hardware control endpoints return 423
+    let ro_on = send_raw_http(
+        &addr,
+        &format!(
+            "POST /api/readonly HTTP/1.1\r\nHost: {addr}\r\nContent-Length: 8\r\nConnection: close\r\n\r\nlocked=1"
+        ),
+    );
+    assert!(ro_on.starts_with("HTTP/1.1 200"));
+    state.ble.set_read_only_locked(true);
+
+    let ro_rf = send_raw_http(
+        &addr,
+        &format!(
+            "POST /api/rf/host HTTP/1.1\r\nHost: {addr}\r\nContent-Length: 10\r\nConnection: close\r\n\r\n{{\"host\":1}}"
+        ),
+    );
+    assert!(
+        ro_rf.starts_with("HTTP/1.1 403") && ro_rf.contains("只读保护"),
+        "rf/host under RO: {ro_rf}"
+    );
+
+    let ro_ble = send_raw_http(
+        &addr,
+        &format!(
+            "POST /api/ble/advertise HTTP/1.1\r\nHost: {addr}\r\nContent-Length: 16\r\nConnection: close\r\n\r\n{{\"enabled\":true}}"
+        ),
+    );
+    assert!(
+        ro_ble.starts_with("HTTP/1.1 403") && ro_ble.contains("只读保护"),
+        "ble/advertise under RO: {ro_ble}"
+    );
+
+    let ro_aud = send_raw_http(
+        &addr,
+        &format!(
+            "POST /api/audio/toggle HTTP/1.1\r\nHost: {addr}\r\nContent-Length: 17\r\nConnection: close\r\n\r\n{{\"enabled\":false}}"
+        ),
+    );
+    assert!(
+        ro_aud.starts_with("HTTP/1.1 403") && ro_aud.contains("只读保护"),
+        "audio/toggle under RO: {ro_aud}"
+    );
+
+    let ro_tone = send_raw_http(
+        &addr,
+        &format!(
+            "POST /api/audio/test-tone HTTP/1.1\r\nHost: {addr}\r\nContent-Length: 6\r\nConnection: close\r\n\r\nms=120"
+        ),
+    );
+    assert!(
+        ro_tone.starts_with("HTTP/1.1 403") && ro_tone.contains("只读保护"),
+        "audio/test-tone under RO: {ro_tone}"
+    );
+
+    // 4. BLE GATT 0xFFF1 write under read-only lock must return ATT Error Response (0x01)
+    let mut wr_wifi = vec![0x12u8]; // ATT_OP_WRITE_REQ
+    wr_wifi.extend_from_slice(&0x0042u16.to_le_bytes()); // HANDLE_WIFI_CFG_VAL
+    wr_wifi.extend_from_slice(br#"{"ssid":"RogueAP","psk":"12345678"}"#);
+    let rsp = state.ble.handle_att_pdu_bytes(&wr_wifi).expect("att error rsp");
+    assert_eq!(rsp[0], 0x01, "expected ATT_OP_ERROR_RSP under RO lock");
+    assert!(
+        !tmp_dir.join("wpa_supplicant.conf").exists(),
+        "wpa_supplicant.conf must not be written under RO lock"
+    );
+
+    // 5. Unlock RO and confirm /api/rf/host succeeds again
+    let ro_off = send_raw_http(
+        &addr,
+        &format!(
+            "POST /api/readonly HTTP/1.1\r\nHost: {addr}\r\nContent-Length: 8\r\nConnection: close\r\n\r\nlocked=0"
+        ),
+    );
+    assert!(ro_off.starts_with("HTTP/1.1 200"));
+
+    worker.join().unwrap();
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+}

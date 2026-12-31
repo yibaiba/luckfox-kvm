@@ -1,0 +1,39 @@
+﻿Comment,Designator,Footprint,Quantity,LCSC Part #,Mount Type,Description
+100nF/50V,"C2,C21,C18,C12,C13,C5,C15",C_0603_1608Metric,7,C14663,SMT,5V Rail HF Bypass Cap 100nF
+10uF/25V,"C1,C3,C9,C8,C7,C19,C20,C22,C4",C_0805_2012Metric,9,C15850,SMT,5V Rail Bulk Cap 10uF
+100uF/6.3V_Tant,C17,CP_EIA-3528-21_Kemet-B,1,C16133,SMT,"AMS1117-3.3 Output Stability & Wi-Fi TX Burst Tantalum Cap 100uF/6.3V Case-B (Pin1=+ Left, JLCPCB Basic)"
+33pF/50V,"C10,C11",C_0603_1608Metric,2,C1663,SMT,12MHz Crystal Load Cap 33pF C0G (matched to CL=20pF)
+SL2.1A,U4,SOP-16_3.9x9.9mm_P1.27mm,1,C192893,SMT,CoreChips SL2.1A 4-Port High-Speed USB 2.0 Hub
+1k,"R23,R3",R_0603_1608Metric,2,C21190,SMT,SW2 BOOT 1k Series ESD Protection Resistor right beside SW2
+Blue,LED2,LED_0805_2012Metric,1,C2293,SMT,"KVM Activity / Lock Status LED (KT-0805B Blue, Pin1=Cathode Left)"
+Green,LED1,LED_0805_2012Metric,1,C2297,SMT,"3.3V Power Indicator LED (KT-0805G Green, Pin1=Cathode Left)"
+3.3k,R19,R_0603_1608Metric,1,C22978,SMT,SW3 Pos1 (CH1) Pulldown 3.3k -> ADC=402/1023 (276-cnt gap!)
+330R,"R7,R4,R5",R_0603_1608Metric,3,C23138,SMT,LED2 Blue Status Current Limit 330R (~2mA bright @ 3.3V)
+4.7k,"R8,R9",R_0603_1608Metric,2,C23162,SMT,I2C3 OLED SCL Pull-up 4.7k
+5.1k,"R1,R2,R13,R14,R15,R16,R18",R_0603_1608Metric,7,C23186,SMT,J1 Power USB-C CC1 5.1k
+6.8k,R11,R_0603_1608Metric,1,C23212,SMT,CH9329 TXD 5V->3.12V (@5.25V max) Divider Top 6.8k (JLCPCB Basic)
+10k,"R21,R22,R12,R17,R6,R20",R_0603_1608Metric,6,C25804,SMT,BL-M8821CU1 Enable Pull-up 10k (CHIP_EN + WL_DIS + BT_DIS)
+TYPE-C-16P-HID,J_HID,USB_C_Receptacle_16Pin_C2765186,1,C2765186,SMT,"Target PC Keyboard/Mouse HID USB-C Output (Left-Rear Wall, isolated 5V domain)"
+TYPE-C-16P-HOST,J_HOST,USB_C_Receptacle_16Pin_C2765186,1,C2765186,SMT,"USB-C Hub Upstream Input (Front, 5cm passive USB 2.0 C-to-C jumper; VBUS NC)"
+TYPE-C-31-M-17,J1,USB_C_Receptacle_6Pin_HRO,1,C283540,SMT,"External 5V 2A Power USB-C Receptacle (Left Wall, C283540 6P+4S)"
+CH9329,U5,SOP-16_3.9x9.9mm_P1.27mm,1,C2838834,SMT,WCH CH9329 UART4-to-USB Driverless Keyboard + Abs/Rel Mouse HID (SOP-16)
+EL357N_SOP4,"U2,U3",Opto_EL357N_SOP4,2,C29981,SMT,ATX Power Optocoupler (EL357N SOP-4)
+SMBJ5.0A,D2,D_SMB_DO-214AA,1,C320217,SMT,"5V 600W Unidirectional TVS (Pin1=Cathode Left VBUS_5V, Pin2=Anode GND)"
+22uF/25V,"C16,C14",C_0805_2012Metric,2,C45783,SMT,Rear Dual-Stack USB-A J_EXT1 Local Hot-Plug Bulk Cap 22uF
+BOOT_REC_3x6,SW2,SW_Tactile_SMD_3x6x2.5mm,1,C5116372,SMT,Recovery Boot Button 3x6x2.5mm (1.8V Safe GP15 via R23 1k ESD limiter -> GND)
+SMD1812P260TF,F1,Fuse_1812_4532Metric,1,C519813,SMT,1812 Resettable PTC Fuse 2.6A/12V (15mOhm -> <0.05V drop)
+AMS1117-3.3,U8,SOT-223-3_AMS1117,1,C6186,SMT,Dedicated 3.3V 1A LDO for Wi-Fi/BT (4-Layer WIFI_3V3 thermal plane + 6 thermal vias + C17 Tantalum)
+USBLC6-2SC6,U6,SOT-23-6,1,C7519,SMT,Target PC J_HID +/-15kV Low-Cap (2.5pF) USB 2.0 ESD Protection Array
+B5819W,D1,D_SOD-123,1,C8598,SMT,"Anti-Backfeed Schottky Diode UART4_TX(K)<-CH_RXD(A) (B5819W SOD-123, Pin1=Cathode Left, JLCPCB Basic)"
+U.FL-R-SMT-1,J_ANT,ANT-SMD_UFL-R-SMT-1-10,1,C88373,SMT,Hirose U.FL / IPEX-1 50-Ohm RF Coaxial Socket (F.Cu center keepout enforced!)
+12MHz_3225,X1,Crystal_SMD_3225-4Pin,1,C9002,SMT,12MHz +/-10ppm 20pF Crystal (YXC X322512MSB4SI)
+BL-M8821CU1,U7,WIRELM-SMD_BL-M8821CU1_22P,1,C9900083656,SMT,Built-In Dual-Band 2.4G/5G Wi-Fi 5 + BT 4.2 USB 2.0 Module (BL-M8821CU1 / RTL8821CU; compat BL-M8723DU1)
+USB_A_CAPTURE,J_CAP,USB_A_Female_RA_C2345,1,C2345,THT,"INTERNAL Capture Bay USB-A Female (C2345, polarity & 2.30mm pegs verified!)"
+USB_A_DUAL_STACK,J_EXT1,USB_A_DualStack_RA_C2761534,1,C2761534,THT,"Foxconn Dual-Stack 2x USB 2.0 Host Ports (C2761534, polarity & 2.30mm/5.68mm pegs verified!)"
+SK12D07VG4,SW1,SW_Slide_SK12D07VG4_RA_C393937,1,C393937,THT,Hardware Read-Only Lock 90-deg Side Slide Switch (Active-Low -> GPIO54)
+ATX_4P_RA,J2,PinHeader_1x04_P2.54mm_Horizontal,1,,THT,ATX Motherboard 90-deg Right-Angle 1x4 Header (1:PWR- 2:PWR+ 3:RST- 4:RST+)
+Luckfox_Pico_Mini_B,U1,Socket_Luckfox_Pico_Mini_2x11_17.78mm,1,,THT,"Luckfox Pico Mini B Dual 1x11 2.54mm Female Header (H=8.5mm, x2 hand solder)"
+OLED_I2C_4P_RA,J3,PinSocket_1x04_P2.54mm_Horizontal,1,,THT,0.96-inch SSD1306 OLED 90-deg 1x4 Socket (1:GND 2:3V3 3:SCL 4:SDA)
+SI24R1_2x4_FEM,J4,PinSocket_2x04_P2.54mm_Vertical,1,,THT,"SI24R1/NRF24L01+ 2x4 8.5mm Female Socket (Standard bottom-pin module, components UP, ANT->REAR)"
+SK-14D01-G040,SW3,SW_Slide_SK14D01_1P4T_RA,1,,THT,4-Position Hardware Host Switch (SK-14D01-G040 1P4T + 2x shell tabs; verify Pin1=COM)
+UART2_3P_RA,J5,PinHeader_1x03_P2.54mm_Horizontal,1,,THT,Debug UART2 90-deg Right-Angle 1x3 Header (1:TX 2:RX 3:GND)

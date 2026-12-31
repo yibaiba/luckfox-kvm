@@ -5,7 +5,11 @@ use std::time::{Duration, Instant};
 
 use tiny_http::{Header, Method, Request, Response, Server, StatusCode};
 
+use crate::audio::{
+    build_ws_binary_frame, build_ws_text_frame, write_ws_handshake, AudioManager, MAX_AUDIO_CLIENTS,
+};
 use crate::auth::{AuditLog, AuthRateLimiter, BasicAuth};
+use crate::ble::{wifi_scan_to_json, wifi_status_to_json, BleManager};
 use crate::board::{
     apply_ota_firmware, collect_usb_diagnostics, probe_vision_worker, read_hostname,
     read_ipv4_interfaces, read_kernel_release, read_log_tail, read_os_uptime_secs,
@@ -14,12 +18,18 @@ use crate::board::{
 };
 use crate::config::{Config, HidMode};
 use crate::deck::{DeckStore, TargetOs, MAX_DECK_BYTES};
+use crate::hid::ch9329::Ch9329Transport;
+use crate::hid::dual::{AdcSwitchDebouncer, DualModeTransport};
 use crate::hid::keyboard::KeyboardController;
 use crate::hid::mouse::MouseController;
-use crate::hid::{HidTelemetryEvent, HidTransport, TelemetryLog, UsbGadgetTransport};
+use crate::hid::{
+    BleSwitchableTransport, HidTelemetryEvent, HidTransport, TelemetryLog, UsbGadgetTransport,
+};
 use crate::json::parse_json;
 use crate::mcp::{execute_macro_steps, handle_mcp_jsonrpc, McpControl, McpProfile};
+use crate::mdns::MdnsResponder;
 use crate::ocr::{ImageAnnotator, OcrRunner};
+use crate::oled::{OledManager, OledSnapshot};
 use crate::qr::render_qr_svg;
 use crate::share::{
     build_hid_inject_command, percent_encode_filename, write_stream_pipe_response, ClipboardHub,
@@ -57,6 +67,10 @@ pub struct AppState {
     pub keyboard: KeyboardController,
     pub mouse: MouseController,
     pub video: Arc<VideoManager>,
+    pub audio: Arc<AudioManager>,
+    pub ble: Arc<BleManager>,
+    pub oled: Arc<OledManager>,
+    pub mdns: Arc<MdnsResponder>,
     pub read_only: ReadOnlyGuard,
     pub atx: AtxController,
     pub media: VirtualMediaManager,
@@ -87,11 +101,31 @@ impl AppState {
                 .map(|pw| BasicAuth::new(&init_s.auth_user, pw)),
         );
 
-        let transport: Arc<dyn HidTransport> = match config.hid_mode {
+        let http_port = config
+            .bind_addr
+            .rsplit_once(':')
+            .and_then(|(_, p)| p.parse::<u16>().ok())
+            .unwrap_or(8080);
+        let is_mock = config.hid_mode == HidMode::Mock;
+        let ble = BleManager::new(
+            config.ble_name.clone(),
+            config.ble_hci.clone(),
+            config.wpa_conf.clone(),
+            config.wifi_iface.clone(),
+            http_port,
+            is_mock,
+        );
+
+        let primary_transport: Arc<dyn HidTransport> = match config.hid_mode {
             HidMode::UsbGadget => Arc::new(UsbGadgetTransport::new(
                 config.hid_keyboard_dev.clone(),
                 config.hid_rel_mouse_dev.clone(),
                 config.hid_abs_mouse_dev.clone(),
+                false,
+            )),
+            HidMode::Ch9329 => Arc::new(Ch9329Transport::new(
+                config.uart_dev.clone(),
+                config.uart_baud,
                 false,
             )),
             HidMode::Mock => Arc::new(UsbGadgetTransport::new(
@@ -100,8 +134,25 @@ impl AppState {
                 config.hid_abs_mouse_dev.clone(),
                 true,
             )),
+            HidMode::Ble => Arc::new(UsbGadgetTransport::new(
+                config.hid_keyboard_dev.clone(),
+                config.hid_rel_mouse_dev.clone(),
+                config.hid_abs_mouse_dev.clone(),
+                false,
+            )),
             HidMode::Wireless24g => Arc::new(Wireless24gTransport::new(config.spi_dev.clone())),
+            HidMode::Dual => Arc::new(DualModeTransport::new(
+                config.uart_dev.clone(),
+                config.uart_baud,
+                config.spi_dev.clone(),
+                false,
+            )),
         };
+        let transport: Arc<dyn HidTransport> = Arc::new(BleSwitchableTransport::new(
+            primary_transport,
+            Arc::clone(&ble) as Arc<dyn HidTransport>,
+            config.hid_mode == HidMode::Ble,
+        ));
 
         let telemetry = Arc::new(TelemetryLog::new(config.max_telemetry_events));
         let keyboard = KeyboardController::new(
@@ -115,6 +166,24 @@ impl AppState {
         if let Some(vp) = VideoProfile::parse(&init_s.video_profile) {
             let _ = video.set_profile(vp, false);
         }
+        let audio = AudioManager::new(
+            config.audio_dev.clone(),
+            config.audio_cmd.clone(),
+            config.audio_rate,
+            config.audio_channels,
+            MAX_AUDIO_CLIENTS,
+        );
+        let oled = Arc::new(OledManager::new(
+            config.oled_i2c_dev.clone(),
+            config.oled_addr,
+            is_mock,
+        ));
+        let mdns = MdnsResponder::new(
+            &config.mdns_host,
+            http_port,
+            config.wifi_iface.clone(),
+            is_mock,
+        );
         let read_only = ReadOnlyGuard::new(config.ro_gpio_path.clone(), config.ro_active_low);
         let atx = AtxController::new(config.atx_pwr_gpio.clone(), config.atx_rst_gpio.clone());
         let media =
@@ -136,7 +205,7 @@ impl AppState {
         let rate_limiter = AuthRateLimiter::default();
         let audit = AuditLog::new(120);
 
-        Arc::new(Self {
+        let state = Arc::new(Self {
             config,
             settings,
             auth,
@@ -147,6 +216,10 @@ impl AppState {
             keyboard,
             mouse,
             video,
+            audio,
+            ble,
+            oled,
+            mdns,
             read_only,
             atx,
             media,
@@ -159,7 +232,60 @@ impl AppState {
             pipe,
             usbdrive,
             started_at: Instant::now(),
-        })
+        });
+        state.refresh_oled_now();
+        state
+    }
+
+    /// 采集整机实时状态并刷新 J3 I2C3 SSD1306 OLED 与网页 SVG 预览
+    pub fn refresh_oled_now(&self) {
+        let ifaces = read_ipv4_interfaces();
+        self.refresh_oled_with_ifaces(&ifaces);
+    }
+
+    pub fn refresh_oled_with_ifaces(&self, ifaces: &[crate::board::NetIface]) {
+        let best_net = ifaces
+            .iter()
+            .find(|i| i.iface == self.config.wifi_iface)
+            .or_else(|| ifaces.iter().find(|i| i.iface.starts_with("wl")))
+            .or_else(|| ifaces.iter().find(|i| i.iface.starts_with("eth")))
+            .or_else(|| ifaces.first());
+        let (ip_addr, iface_name) = match best_net {
+            Some(n) => (n.ip.clone(), n.iface.clone()),
+            None => ("NO IP".to_string(), String::new()),
+        };
+
+        let host_label = match self.transport.active_rf_host() {
+            0 => "WIRED".to_string(),
+            1 => "RF-CH1".to_string(),
+            2 => "RF-CH2".to_string(),
+            3 => "RF-CH3".to_string(),
+            4 => "BLE-HID".to_string(),
+            other => format!("HOST-{other}"),
+        };
+        let metrics = read_system_metrics();
+        let vid = self.video.status();
+        let video_label = if vid.stream_active || vid.device_present {
+            vid.profile.to_ascii_uppercase()
+        } else {
+            "IDLE".to_string()
+        };
+        let aud = self.audio.status();
+        let ble = self.ble.status();
+
+        self.oled.update(OledSnapshot {
+            ip_addr,
+            iface_name,
+            host_label,
+            cpu_temp_c: metrics.cpu_temp_c,
+            mem_avail_mb: metrics.mem_avail_kb.map(|k| k as f64 / 1024.0),
+            video_label,
+            audio_on: aud.capture_active || aud.active_listeners > 0,
+            read_only: self.read_only.is_locked(),
+            ble_connected: ble.connected,
+            ble_advertising: ble.advertising,
+            uptime_sec: self.started_at.elapsed().as_secs(),
+        });
     }
 
     pub fn auth_enabled(&self) -> bool {
@@ -256,17 +382,52 @@ pub fn run_server(state: Arc<AppState>) -> Result<(), String> {
     if let Some(ref pipe_path) = state.config.video_pipe {
         state.video.spawn_pipe_ingestor(pipe_path.clone());
     }
+    state.ble.spawn_background_daemon();
+    state.mdns.spawn();
 
-    // 合并防卡键看门狗、Mouse Jiggler 与 USB RNDIS 目标系统探测到单个后台线程，极致节省 RAM
+    // 合并防卡键看门狗、Mouse Jiggler、USB RNDIS 探测与 v3.3 实体 4 档开关 ADC 轮询到单个后台线程，极致节省 RAM
     let hk_state = Arc::clone(&state);
     let stuck_timeout = Duration::from_secs(state.config.stuck_key_timeout_secs);
+    let switch_adc_path = state.config.switch_adc_path.clone();
     let _ = thread::Builder::new()
         .name("kvm-housekeeper".to_string())
         .spawn(move || {
             let mut ticks = 0u64;
+            let mut adc_deb = AdcSwitchDebouncer::new();
+            let fast_poll = switch_adc_path.is_some();
+            let step_ms: u64 = if fast_poll { 20 } else { 2000 };
+            let ticks_per_2s: u64 = (2000 / step_ms).max(1);
+            let mut slow_ticks = 0u64;
             loop {
-                thread::sleep(Duration::from_secs(2));
+                thread::sleep(Duration::from_millis(step_ms));
                 ticks += 1;
+                // v3.3 实体 4 档硬件主机开关（SARADC_IN1 20ms 快速轮询 + 2 次消抖，切换前自动释放卡键！）
+                if let Some(ref adc_path) = switch_adc_path {
+                    if let Some(new_target) = adc_deb.poll_file(adc_path) {
+                        let prev_host = hk_state.transport.active_rf_host();
+                        if prev_host != new_target.code() {
+                            let _ = hk_state.keyboard.release_all();
+                            let _ = hk_state.mouse.release_all();
+                            if let Ok((h, ch, _)) = hk_state.transport.set_rf_host(new_target.code()) {
+                                println!(
+                                    "[HW-Switch SW3] 实体 4 档开关切换 -> {} (host={h}, RF_CH={ch})",
+                                    new_target.label()
+                                );
+                                hk_state.audit.record(
+                                    "hw-switch",
+                                    "hid",
+                                    "hw_switch_host",
+                                    true,
+                                    format!("SW3 实体拨动开关切至 {} (host={h})", new_target.label()),
+                                );
+                            }
+                        }
+                    }
+                }
+                if ticks % ticks_per_2s != 0 {
+                    continue;
+                }
+                slow_ticks += 1;
                 if !stuck_timeout.is_zero() && hk_state.keyboard.check_stuck_keys(stuck_timeout) {
                     println!(
                         "[Watchdog] 检测到按键持续按住超 {} 秒无后续事件，已自动释放防止卡键",
@@ -279,11 +440,17 @@ pub fn run_server(state: Arc<AppState>) -> Result<(), String> {
                         stuck_timeout.as_secs()
                     );
                 }
-                if !hk_state.read_only.is_locked() {
+                let ro_locked = hk_state.read_only.is_locked();
+                hk_state.ble.set_read_only_locked(ro_locked);
+                if !ro_locked {
                     let _ = hk_state.mouse.tick_jiggler();
                 }
+                // [FW-P1-12 FIXED] 单次采集网卡 IPv4 共享给 BLE 配网与 OLED 刷新，避免每 2 秒重复 fork `ip`
+                let ifaces = read_ipv4_interfaces();
+                hk_state.ble.refresh_ip_from_ifaces(&ifaces);
+                hk_state.refresh_oled_with_ifaces(&ifaces);
                 // 每 10 秒探测一次 USB RNDIS 对端 TTL（自动区分 Windows / Linux 主机）
-                if ticks == 1 || ticks % 5 == 0 {
+                if slow_ticks == 1 || slow_ticks % 5 == 0 {
                     let _ = hk_state.deck.refresh_usb_os_probe();
                 }
             }
@@ -304,17 +471,68 @@ pub fn run_server(state: Arc<AppState>) -> Result<(), String> {
                 while let Ok(req) = srv.recv() {
                     let req_path = req.url().split('?').next().unwrap_or("");
                     if *req.method() == Method::Get && req_path == "/api/stream" {
+                        // [FW-P1-5 FIXED] 先在 HTTP worker 校验鉴权，禁止未鉴权请求触发无限建线程 OOM！
+                        match st.check_auth(&req) {
+                            AuthDecision::Allowed => {}
+                            AuthDecision::Unauthorized => {
+                                let _ = req.respond(unauthorized_response());
+                                continue;
+                            }
+                            AuthDecision::RateLimited(secs) => {
+                                let _ = req.respond(rate_limited_response(secs));
+                                continue;
+                            }
+                        }
                         let stream_state = Arc::clone(&st);
                         let _ = thread::Builder::new()
                             .name("kvm-mjpeg-client".to_string())
+                            .stack_size(192 * 1024)
                             .spawn(move || handle_mjpeg_stream(&stream_state, req));
+                    } else if *req.method() == Method::Get
+                        && (req_path == "/api/audio/stream" || req_path == "/ws/audio")
+                    {
+                        match st.check_auth(&req) {
+                            AuthDecision::Allowed => {}
+                            AuthDecision::Unauthorized => {
+                                let _ = req.respond(unauthorized_response());
+                                continue;
+                            }
+                            AuthDecision::RateLimited(secs) => {
+                                let _ = req.respond(rate_limited_response(secs));
+                                continue;
+                            }
+                        }
+                        let audio_state = Arc::clone(&st);
+                        let is_ws = req_path == "/ws/audio";
+                        let _ = thread::Builder::new()
+                            .name("kvm-audio-client".to_string())
+                            .stack_size(192 * 1024)
+                            .spawn(move || {
+                                if is_ws {
+                                    handle_audio_ws_stream(&audio_state, req);
+                                } else {
+                                    handle_audio_http_stream(&audio_state, req);
+                                }
+                            });
                     } else if matches!(
                         req_path,
                         "/api/share/pipe" | "/api/share/upload" | "/api/share/download"
                     ) {
+                        match st.check_auth(&req) {
+                            AuthDecision::Allowed => {}
+                            AuthDecision::Unauthorized => {
+                                let _ = req.respond(unauthorized_response());
+                                continue;
+                            }
+                            AuthDecision::RateLimited(secs) => {
+                                let _ = req.respond(rate_limited_response(secs));
+                                continue;
+                            }
+                        }
                         let io_state = Arc::clone(&st);
                         let _ = thread::Builder::new()
                             .name("kvm-share-io".to_string())
+                            .stack_size(256 * 1024)
                             .spawn(move || handle_request(&io_state, req));
                     } else {
                         handle_request(&st, req);
@@ -412,6 +630,202 @@ pub fn handle_mjpeg_stream_with_timeout(
     }
 }
 
+/// 实时 HTTP PCM 音频流端点 (`audio/L16`，低延迟兼容全浏览器与反向代理)
+pub fn handle_audio_http_stream(state: &AppState, req: Request) {
+    handle_audio_http_stream_with_limit(state, req, None);
+}
+
+pub fn handle_audio_http_stream_with_limit(
+    state: &AppState,
+    req: Request,
+    max_chunks: Option<usize>,
+) {
+    match state.check_auth(&req) {
+        AuthDecision::Allowed => {}
+        AuthDecision::Unauthorized => {
+            let _ = req.respond(unauthorized_response());
+            return;
+        }
+        AuthDecision::RateLimited(secs) => {
+            let _ = req.respond(rate_limited_response(secs));
+            return;
+        }
+    }
+
+    let Some(_guard) = state.audio.try_acquire_listener() else {
+        let _ = req.respond(text_response(
+            503,
+            "音频流未启用或已达最大并发收听上限".to_string(),
+        ));
+        return;
+    };
+
+    let rate = state.audio.sample_rate();
+    let ch = state.audio.channels();
+    let mut writer = req.into_writer();
+    let header = format!(
+        "HTTP/1.1 200 OK\r\n\
+         Content-Type: audio/L16; rate={rate}; channels={ch}\r\n\
+         X-Audio-Sample-Rate: {rate}\r\n\
+         X-Audio-Channels: {ch}\r\n\
+         X-Audio-Format: s16le\r\n\
+         Cache-Control: no-store, no-cache\r\n\
+         Connection: close\r\n\r\n"
+    );
+    if writer.write_all(header.as_bytes()).is_err() || writer.flush().is_err() {
+        return;
+    }
+
+    let mut last_seq = state.audio.latest_seq();
+    let silent_keepalive = vec![0u8; (ch as usize).max(1) * 2];
+    let mut sent_chunks = 0usize;
+    loop {
+        if let Some(lim) = max_chunks {
+            if sent_chunks >= lim {
+                break;
+            }
+        }
+        match state.audio.wait_next_chunk(last_seq, Duration::from_millis(800)) {
+            Some((seq, pcm)) => {
+                last_seq = seq;
+                if writer.write_all(&pcm).is_err() || writer.flush().is_err() {
+                    break;
+                }
+                sent_chunks += 1;
+            }
+            None => {
+                if !state.audio.is_enabled() {
+                    break;
+                }
+                // [FW-P0-7 FIXED] 发送 1 采样帧静音保活以触发真实 TCP 写探测，客户端断开立即回收线程与并发名额！
+                if writer.write_all(&silent_keepalive).is_err() || writer.flush().is_err() {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+/// 实时 RFC 6455 WebSocket 二进制 PCM 音频流端点 (`/ws/audio`)
+pub fn handle_audio_ws_stream(state: &AppState, req: Request) {
+    match state.check_auth(&req) {
+        AuthDecision::Allowed => {}
+        AuthDecision::Unauthorized => {
+            let _ = req.respond(unauthorized_response());
+            return;
+        }
+        AuthDecision::RateLimited(secs) => {
+            let _ = req.respond(rate_limited_response(secs));
+            return;
+        }
+    }
+
+    let ws_key = req
+        .headers()
+        .iter()
+        .find(|h| h.field.equiv("Sec-WebSocket-Key"))
+        .map(|h| h.value.as_str().to_string());
+    let Some(client_key) = ws_key else {
+        let _ = req.respond(text_response(
+            400,
+            "缺少 Sec-WebSocket-Key 请求头（请使用 WebSocket 协议连接 /ws/audio）".to_string(),
+        ));
+        return;
+    };
+
+    let Some(_guard) = state.audio.try_acquire_listener() else {
+        let _ = req.respond(text_response(
+            503,
+            "音频流未启用或已达最大并发收听上限".to_string(),
+        ));
+        return;
+    };
+
+    let rate = state.audio.sample_rate();
+    let ch = state.audio.channels();
+    let mut writer = req.into_writer();
+    if write_ws_handshake(&mut writer, &client_key).is_err() {
+        return;
+    }
+
+    let meta = build_ws_text_frame(&format!(
+        r#"{{"type":"audio_meta","format":"s16le","sample_rate":{rate},"channels":{ch}}}"#
+    ));
+    if writer.write_all(&meta).is_err() || writer.flush().is_err() {
+        return;
+    }
+
+    let mut last_seq = state.audio.latest_seq();
+    let mut last_ping = Instant::now();
+    loop {
+        match state.audio.wait_next_chunk(last_seq, Duration::from_millis(500)) {
+            Some((seq, pcm)) => {
+                last_seq = seq;
+                let frame = build_ws_binary_frame(&pcm);
+                if writer.write_all(&frame).is_err() || writer.flush().is_err() {
+                    break;
+                }
+            }
+            None => {
+                if !state.audio.is_enabled() {
+                    break;
+                }
+                // [FW-P1-3 FIXED] 5 秒低频 Ping 保活，避免每 400ms 产生过量 Pong 堆积
+                if last_ping.elapsed() >= Duration::from_secs(5) {
+                    last_ping = Instant::now();
+                    if writer.write_all(&[0x89, 0x00]).is_err() || writer.flush().is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// [FW-P0-5 FIXED] 同源 CSRF 校验：拦截来自外部恶意网页的跨站 POST/DELETE（保留 CLI/curl/MCP 无 Origin 调用）
+fn check_same_origin_csrf(req: &Request, path: &str) -> bool {
+    if path == "/mcp" || !matches!(req.method(), Method::Post | Method::Put | Method::Delete) {
+        return true;
+    }
+    let sec_fetch = req
+        .headers()
+        .iter()
+        .find(|h| h.field.equiv("Sec-Fetch-Site"))
+        .map(|h| h.value.as_str().trim().to_ascii_lowercase());
+    if matches!(sec_fetch.as_deref(), Some("cross-site")) {
+        return false;
+    }
+    let origin = req
+        .headers()
+        .iter()
+        .find(|h| h.field.equiv("Origin"))
+        .map(|h| h.value.as_str().trim().to_string());
+    if let Some(orig) = origin {
+        if orig.eq_ignore_ascii_case("null") {
+            return false;
+        }
+        let host = req
+            .headers()
+            .iter()
+            .find(|h| h.field.equiv("Host"))
+            .map(|h| h.value.as_str().trim().to_ascii_lowercase());
+        let orig_host = orig
+            .strip_prefix("http://")
+            .or_else(|| orig.strip_prefix("https://"))
+            .unwrap_or(&orig)
+            .split('/')
+            .next()
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if let Some(h) = host {
+            if !orig_host.is_empty() && orig_host != h {
+                return false;
+            }
+        }
+    }
+    true
+}
+
 pub fn handle_request(state: &AppState, mut req: Request) {
     match state.check_auth(&req) {
         AuthDecision::Allowed => {}
@@ -432,6 +846,14 @@ pub fn handle_request(state: &AppState, mut req: Request) {
         None => (raw_url.as_str(), ""),
     };
     let method = req.method().clone();
+
+    if !check_same_origin_csrf(&req, path) {
+        let _ = req.respond(json_response(
+            403,
+            r#"{"ok":false,"error":"拒绝跨站写入请求 (CSRF Origin 校验未通过)"}"#.to_string(),
+        ));
+        return;
+    }
 
     match (method, path) {
         (Method::Get, "/") => {
@@ -551,14 +973,19 @@ pub fn handle_request(state: &AppState, mut req: Request) {
             let exe_path = std::env::current_exe()
                 .map(|p| p.display().to_string())
                 .unwrap_or_default();
+            let mdns_st = state.mdns.status();
             let body = format!(
-                r#"{{"hostname":"{}","kernel":"{}","os_uptime_secs":{},"service_uptime_secs":{},"ifaces":{},"storage":{},"vision_worker":"{}","lan_url":"{}","mcp_profile":"{}","video_profile":"{}","auth_enabled":{},"auth_user":"{}","exe_path":"{}","settings_file":"{}","deck_file":"{}","log_file":"{}","hid_devices":{{"kbd":{},"rel":{},"abs":{}}}}}"#,
+                r#"{{"hostname":"{}","kernel":"{}","os_uptime_secs":{},"service_uptime_secs":{},"ifaces":{},"storage":{},"mdns_host":"{}","mdns_url":"{}","mdns_running":{},"mdns_queries":{},"vision_worker":"{}","lan_url":"{}","mcp_profile":"{}","video_profile":"{}","auth_enabled":{},"auth_user":"{}","exe_path":"{}","settings_file":"{}","deck_file":"{}","log_file":"{}","hid_devices":{{"kbd":{},"rel":{},"abs":{}}}}}"#,
                 escape_json(&hostname),
                 escape_json(&kernel),
                 os_uptime,
                 state.started_at.elapsed().as_secs(),
                 serialize_ifaces_json(&ifaces),
                 serialize_storage_json(&storage),
+                escape_json(&mdns_st.fqdn),
+                escape_json(&mdns_st.url),
+                mdns_st.running,
+                mdns_st.queries_answered,
                 escape_json(s.vision_worker.as_deref().unwrap_or("")),
                 escape_json(s.lan_url.as_deref().unwrap_or("")),
                 escape_json(&s.mcp_profile),
@@ -1352,6 +1779,221 @@ pub fn handle_request(state: &AppState, mut req: Request) {
                 }
             }
         }
+        // HDMI USB UAC 音频控制与测试音 API
+        (Method::Get, "/api/audio/status") => {
+            let _ = req.respond(json_response(200, state.audio.status_json()));
+        }
+        (Method::Post, "/api/audio/toggle") => {
+            if state.read_only.is_locked() {
+                let _ = req.respond(read_only_rejected());
+                return;
+            }
+            let body = read_body_limited(&mut req, 128).unwrap_or_default();
+            let pairs = parse_kv(&body);
+            let enabled = pairs
+                .iter()
+                .find(|(k, _)| k == "enabled")
+                .map(|(_, v)| v == "true" || v == "1")
+                .unwrap_or(!state.audio.is_enabled());
+            state.audio.set_enabled(enabled);
+            let _ = req.respond(json_response(200, state.audio.status_json()));
+        }
+        (Method::Post, "/api/audio/ingest") => {
+            if state.read_only.is_locked() {
+                let _ = req.respond(read_only_rejected());
+                return;
+            }
+            let bytes = match read_bytes_limited(&mut req, 64 * 1024) {
+                Ok(b) => b,
+                Err(msg) => {
+                    let _ = req.respond(text_response(413, msg));
+                    return;
+                }
+            };
+            match state.audio.publish_pcm(bytes) {
+                Ok(seq) => {
+                    let _ = req.respond(json_response(200, format!(r#"{{"ok":true,"seq":{seq}}}"#)));
+                }
+                Err(e) => {
+                    let _ = req.respond(json_response(
+                        400,
+                        format!(r#"{{"ok":false,"error":"{}"}}"#, escape_json(&e)),
+                    ));
+                }
+            }
+        }
+        (Method::Post, "/api/audio/test-tone") => {
+            if state.read_only.is_locked() {
+                let _ = req.respond(read_only_rejected());
+                return;
+            }
+            let body = read_body_limited(&mut req, 128).unwrap_or_default();
+            let dur = parse_kv(&body)
+                .iter()
+                .find(|(k, _)| k == "ms")
+                .and_then(|(_, v)| v.parse::<u32>().ok())
+                .unwrap_or(450);
+            match state.audio.emit_test_tone(dur) {
+                Ok((chunks, actual_ms)) => {
+                    let _ = req.respond(json_response(
+                        200,
+                        format!(r#"{{"ok":true,"chunks":{chunks},"duration_ms":{actual_ms}}}"#),
+                    ));
+                }
+                Err(e) => {
+                    let _ = req.respond(json_response(
+                        400,
+                        format!(r#"{{"ok":false,"error":"{}"}}"#, escape_json(&e)),
+                    ));
+                }
+            }
+        }
+        // BLE 蓝牙配网与 BLE HOGP 蓝牙键鼠 API
+        (Method::Get, "/api/ble/status") => {
+            let _ = req.respond(json_response(200, state.ble.status_json()));
+        }
+        (Method::Post, "/api/ble/advertise") => {
+            if state.read_only.is_locked() {
+                let _ = req.respond(read_only_rejected());
+                return;
+            }
+            let body = read_body_limited(&mut req, 128).unwrap_or_default();
+            let enabled = if body.trim_start().starts_with('{') {
+                parse_json(&body)
+                    .ok()
+                    .and_then(|v| v.get("enabled").and_then(|b| b.as_bool()))
+                    .unwrap_or(!state.ble.status().advertising)
+            } else {
+                parse_kv(&body)
+                    .iter()
+                    .find(|(k, _)| k == "enabled")
+                    .map(|(_, v)| v == "true" || v == "1")
+                    .unwrap_or(!state.ble.status().advertising)
+            };
+            match state.ble.set_advertising(enabled) {
+                Ok(on) => {
+                    state.refresh_oled_now();
+                    state.audit.record(
+                        &client_ip,
+                        "web",
+                        "ble_advertise",
+                        true,
+                        if on { "开启 BLE 配网/键鼠广播" } else { "关闭 BLE 广播" },
+                    );
+                    let _ = req.respond(json_response(
+                        200,
+                        format!(r#"{{"ok":true,"advertising":{on},"ble":{}}}"#, state.ble.status_json()),
+                    ));
+                }
+                Err(e) => {
+                    let _ = req.respond(json_response(
+                        500,
+                        format!(r#"{{"ok":false,"error":"{}"}}"#, escape_json(&e)),
+                    ));
+                }
+            }
+        }
+        (Method::Get, "/api/ble/wifi-scan") => {
+            let list = state.ble.scan_wifi();
+            let _ = req.respond(json_response(200, wifi_scan_to_json(&list)));
+        }
+        (Method::Post, "/api/ble/wifi-provision") => {
+            if state.read_only.is_locked() {
+                let _ = req.respond(read_only_rejected());
+                return;
+            }
+            let body = match read_body_limited(&mut req, 1024) {
+                Ok(b) => b,
+                Err(msg) => {
+                    let _ = req.respond(json_response(
+                        400,
+                        format!(r#"{{"ok":false,"error":"{}"}}"#, escape_json(&msg)),
+                    ));
+                    return;
+                }
+            };
+            let (ssid, psk) = if body.trim_start().starts_with('{') {
+                let Ok(v) = parse_json(&body) else {
+                    let _ = req.respond(json_response(
+                        400,
+                        r#"{"ok":false,"error":"JSON 格式无效"}"#.to_string(),
+                    ));
+                    return;
+                };
+                (
+                    v.get("ssid").and_then(|s| s.as_str()).unwrap_or("").to_string(),
+                    v.get("psk")
+                        .or_else(|| v.get("password"))
+                        .and_then(|s| s.as_str())
+                        .unwrap_or("")
+                        .to_string(),
+                )
+            } else {
+                let pairs = parse_kv(&body);
+                (
+                    pairs.iter().find(|(k, _)| k == "ssid").map(|(_, v)| v.clone()).unwrap_or_default(),
+                    pairs
+                        .iter()
+                        .find(|(k, _)| k == "psk" || k == "password")
+                        .map(|(_, v)| v.clone())
+                        .unwrap_or_default(),
+                )
+            };
+            match state.ble.provision_wifi(&ssid, &psk) {
+                Ok(res) => {
+                    state.mdns.announce_now();
+                    state.refresh_oled_now();
+                    state.audit.record(
+                        &client_ip,
+                        "web",
+                        "wifi_provision",
+                        true,
+                        format!("ssid={}", res.ssid),
+                    );
+                    let _ = req.respond(json_response(
+                        200,
+                        format!(r#"{{"ok":true,"wifi":{}}}"#, wifi_status_to_json(&res)),
+                    ));
+                }
+                Err(e) => {
+                    let _ = req.respond(json_response(
+                        400,
+                        format!(r#"{{"ok":false,"error":"{}"}}"#, escape_json(&e)),
+                    ));
+                }
+            }
+        }
+        // 局域网零配置 mDNS 自动发现状态与手动触发宣告
+        (Method::Get, "/api/mdns/status") => {
+            let st = state.mdns.status();
+            let _ = req.respond(json_response(
+                200,
+                format!(
+                    r#"{{"hostname":"{}","fqdn":"{}","url":"{}","port":{},"active_ip":"{}","running":{},"multicast_joined":{},"queries_answered":{},"announcements_sent":{},"last_error":"{}"}}"#,
+                    escape_json(&st.hostname),
+                    escape_json(&st.fqdn),
+                    escape_json(&st.url),
+                    st.port,
+                    escape_json(&st.active_ip),
+                    st.running,
+                    st.multicast_joined,
+                    st.queries_answered,
+                    st.announcements_sent,
+                    escape_json(&st.last_error),
+                ),
+            ));
+        }
+        // J3 I2C3 SSD1306 OLED 状态与实时像素预览 SVG（直接读取缓存帧，不阻塞 2 线程 HTTP 池）
+        (Method::Get, "/api/oled/status") => {
+            let _ = req.respond(json_response(200, state.oled.status_json()));
+        }
+        (Method::Get, "/api/oled/preview.svg") => {
+            let svg = state.oled.preview_svg();
+            let resp = Response::from_string(svg)
+                .with_header(content_type("image/svg+xml; charset=utf-8"))
+                .with_header(no_cache_header());
+            let _ = req.respond(resp);
+        }
         // 切换软件只读锁（硬件只读 GPIO 优先级更高）
         (Method::Post, "/api/readonly") => {
             let body = match read_body_limited(&mut req, 128) {
@@ -1368,6 +2010,7 @@ pub fn handle_request(state: &AppState, mut req: Request) {
                 .map(|(_, v)| v == "true" || v == "1")
                 .unwrap_or(!state.read_only.software_locked());
             state.read_only.set_software_lock(locked);
+            state.ble.set_read_only_locked(state.read_only.is_locked());
             state.audit.record(
                 &client_ip,
                 "web",
@@ -1409,6 +2052,73 @@ pub fn handle_request(state: &AppState, mut req: Request) {
                     st.enabled, st.interval_secs, st.count
                 ),
             ));
+        }
+        // 2.4G 一对多多主机目标切换（Host 1..3=2.4G, 4=BLE，受只读锁保护）
+        (Method::Post, "/api/rf/host") => {
+            if state.read_only.is_locked() {
+                let _ = req.respond(read_only_rejected());
+                return;
+            }
+            let body = match read_body_limited(&mut req, 128) {
+                Ok(b) => b,
+                Err(msg) => {
+                    let _ = req.respond(text_response(400, msg));
+                    return;
+                }
+            };
+            let host_opt = if body.trim_start().starts_with('{') {
+                parse_json(&body)
+                    .ok()
+                    .and_then(|v| v.get("host").and_then(|h| h.as_i64()))
+                    .and_then(|n| u8::try_from(n).ok())
+            } else {
+                parse_kv(&body)
+                    .iter()
+                    .find(|(k, _)| k == "host")
+                    .and_then(|(_, v)| v.parse::<u8>().ok())
+            };
+            let Some(host) = host_opt else {
+                let _ = req.respond(text_response(400, "缺少 host 参数 (0=有线, 1..3=2.4G, 4=BLE蓝牙)".to_string()));
+                return;
+            };
+            // 切换目标主机前释放旧主机按住的按键与鼠标键，防止卡键
+            let _ = state.keyboard.release_all();
+            let _ = state.mouse.release_all();
+            match state.transport.set_rf_host(host) {
+                Ok((h, ch, addr)) => {
+                    let addr_hex = format!(
+                        "{:02X}:{:02X}:{:02X}:{:02X}:{:02X}",
+                        addr[0], addr[1], addr[2], addr[3], addr[4]
+                    );
+                    let detail = if h == 0 {
+                        "切换目标主机 -> 有线 HID (Wired)".to_string()
+                    } else if h == 4 {
+                        "切换目标主机 -> BLE 蓝牙键鼠 (HOGP 直连 iPad/手机/Mac)".to_string()
+                    } else {
+                        format!("切换 2.4G 目标主机 -> CH{h} (RF_CH={ch}, ADDR={addr_hex})")
+                    };
+                    state.refresh_oled_now();
+                    state.audit.record(
+                        &client_ip,
+                        "hid",
+                        "rf_host_switch",
+                        true,
+                        detail,
+                    );
+                    let _ = req.respond(json_response(
+                        200,
+                        format!(
+                            r#"{{"ok":true,"host":{h},"rf_channel":{ch},"tx_addr":"{addr_hex}"}}"#
+                        ),
+                    ));
+                }
+                Err(err) => {
+                    let _ = req.respond(json_response(
+                        400,
+                        format!(r#"{{"ok":false,"error":"{}"}}"#, escape_json(&err)),
+                    ));
+                }
+            }
         }
         // Wake-on-LAN 远程开机魔法包
         (Method::Post, "/api/wol") => {
@@ -2395,9 +3105,13 @@ pub fn build_status_json(state: &AppState) -> String {
         .current_mounted()
         .map(|m| format!("\"{}\"", escape_json(&m)))
         .unwrap_or_else(|| "null".to_string());
+    let aud = state.audio.status();
+    let ble = state.ble.status();
+    let oled_ready = state.oled.device_present();
+    let mdns = state.mdns.status();
 
     format!(
-        r#"{{"name":"luckfox-kvm","version":"{}","stage":"v0.7","target_os":"{}","target_os_label":"{}","target_os_mode":"{}","target_os_source":"{}","target_os_detail":"{}","lan_url":"{}","mcp_endpoint":"/mcp","mcp_enabled":{},"mcp_profile":"{}","mcp_tool_count":{},"mcp_calls":{},"mcp_last_tool":"{}","ocr_ready":{},"vision_worker":"{}","auth_enabled":{},"auth_lockouts":{},"hid_mode":"{}","backend":"{}","keyboard_ready":{},"mouse_ready":{},"abs_mouse_ready":{},"hid_health":"{}","hid_eagain":{},"hid_disconnects":{},"hid_last_error":"{}","leds":{{"num":{},"caps":{},"scroll":{}}},"held_keys":{},"read_only":{},"sw_read_only":{},"hw_read_only":{},"jiggler":{{"enabled":{},"interval_secs":{},"count":{}}},"atx_ready":{},"atx_busy":{},"media_ready":{},"media_mounted":{},"mem_total_mb":{},"mem_avail_mb":{},"cpu_temp_c":{},"video_ready":{},"video_streaming":{},"video_state":"{}","video_profile":"{}","video_profile_label":"{}","video_target_fps":{},"video_device":"{}","video_frames":{},"video_corrupt_dropped":{},"video_viewers":{},"video_max_viewers":{},"spi_ready":{},"uptime_sec":{},"total_events":{}}}"#,
+        r#"{{"name":"luckfox-kvm","version":"{}","stage":"v0.8","target_os":"{}","target_os_label":"{}","target_os_mode":"{}","target_os_source":"{}","target_os_detail":"{}","lan_url":"{}","mdns_host":"{}","mdns_url":"{}","mdns_running":{},"mdns_queries":{},"mcp_endpoint":"/mcp","mcp_enabled":{},"mcp_profile":"{}","mcp_tool_count":{},"mcp_calls":{},"mcp_last_tool":"{}","ocr_ready":{},"vision_worker":"{}","auth_enabled":{},"auth_lockouts":{},"hid_mode":"{}","backend":"{}","rf_host":{},"keyboard_ready":{},"mouse_ready":{},"abs_mouse_ready":{},"hid_health":"{}","hid_eagain":{},"hid_disconnects":{},"hid_last_error":"{}","leds":{{"num":{},"caps":{},"scroll":{}}},"held_keys":{},"read_only":{},"sw_read_only":{},"hw_read_only":{},"jiggler":{{"enabled":{},"interval_secs":{},"count":{}}},"atx_ready":{},"atx_busy":{},"media_ready":{},"media_mounted":{},"mem_total_mb":{},"mem_avail_mb":{},"cpu_temp_c":{},"video_ready":{},"video_streaming":{},"video_state":"{}","video_profile":"{}","video_profile_label":"{}","video_target_fps":{},"video_device":"{}","video_frames":{},"video_corrupt_dropped":{},"video_viewers":{},"video_max_viewers":{},"audio_present":{},"audio_active":{},"audio_listeners":{},"audio_rate":{},"audio_channels":{},"audio_device":"{}","ble_hci_present":{},"ble_advertising":{},"ble_connected":{},"ble_hogp_subscribed":{},"ble_wifi_state":"{}","ble_wifi_ip":"{}","oled_ready":{},"spi_ready":{},"uptime_sec":{},"total_events":{}}}"#,
         env!("CARGO_PKG_VERSION"),
         os_snap.os.as_str(),
         os_snap.os.label(),
@@ -2405,6 +3119,10 @@ pub fn build_status_json(state: &AppState) -> String {
         escape_json(&os_snap.source),
         escape_json(&os_snap.detail),
         escape_json(state.settings.snapshot().lan_url.as_deref().unwrap_or("")),
+        escape_json(&mdns.fqdn),
+        escape_json(&mdns.url),
+        mdns.running,
+        mdns.queries_answered,
         state.mcp.is_enabled(),
         state.mcp.profile().as_str(),
         state.mcp.profile().tool_count(),
@@ -2416,6 +3134,7 @@ pub fn build_status_json(state: &AppState) -> String {
         state.rate_limiter.active_lockouts(),
         state.config.hid_mode.as_str(),
         state.transport.backend_name(),
+        state.transport.active_rf_host(),
         kbd_ready,
         rel_mouse_ready,
         abs_mouse_ready,
@@ -2451,6 +3170,19 @@ pub fn build_status_json(state: &AppState) -> String {
         video.frames_dropped_corrupt,
         video.active_viewers,
         video.max_viewers,
+        aud.device_present,
+        aud.capture_active,
+        aud.active_listeners,
+        aud.sample_rate,
+        aud.channels,
+        escape_json(&aud.device_name),
+        ble.hci_present,
+        ble.advertising,
+        ble.connected,
+        ble.hogp_subscribed,
+        escape_json(&ble.wifi_state),
+        escape_json(&ble.wifi_ip),
+        oled_ready,
         spi_ready,
         uptime_sec,
         total_events,

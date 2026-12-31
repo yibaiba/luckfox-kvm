@@ -1,4 +1,4 @@
-# Luckfox Pico Mini B IP KVM — 纯 Rust 固件与空间玻璃控制台 (`v0.7.1`)
+# Luckfox Pico Mini B IP KVM — 纯 Rust 固件与空间玻璃控制台 (`v0.8.1`)
 
 [![CI](https://github.com/yibaiba/luckfox-kvm/actions/workflows/ci.yml/badge.svg)](https://github.com/yibaiba/luckfox-kvm/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -41,11 +41,16 @@
 ## 1. 快速上手（本地模拟 / 测试）
 
 ```bash
-# 运行全部 21 项单元测试与端到端集成测试
+# 运行全部单元测试与端到端集成测试（含 CH9329 UART HID 协议校验）
 cargo test
 
 # 本地模拟模式启动（无需开发板即可体验全部界面与 MCP 接口）
 cargo run -- --bind 127.0.0.1:8080 --mock
+
+# v3.6 4 层沉金板载双频 Wi-Fi 5 + 蓝牙 4.2 满配版（侧面实体 4 档开关：有线 CH9329 | 2.4G CH1 | CH2 | CH3）
+cargo run -- --mode dual --uart /dev/ttyS4 --spi /dev/spidev0.0 \
+  --switch-adc /sys/bus/iio/devices/iio:device0/in_voltage1_raw --video /dev/video0 \
+  --ro-gpio /sys/class/gpio/gpio54/value --atx-pwr-gpio /sys/class/gpio/gpio56/value --atx-rst-gpio /sys/class/gpio/gpio57/value
 ```
 
 ---
@@ -103,13 +108,13 @@ python3 scripts/vision_worker.py --port 9090 --engine paddleocr
 
 ---
 
-## 5. 硬件清单（分阶段按需扩展）
+## 5. 硬件清单与开源底板 / 3D 外壳（[`hardware/`](hardware/README.md)）
 
-| 阶段 | 硬件 | 作用 |
+| 方案 / 阶段 | 硬件 | 作用 |
 | :--- | :--- | :--- |
-| **阶段一（最简启动）** | Luckfox Pico Mini B + 一根 Type-C 数据线 | 完整 USB 键鼠 HID、多系统宏面板、宏录制、剪贴板/极速直传、5 工具 MCP |
-| **阶段二（看屏与大容量）** | MS2109 HDMI 采集棒 + 任意旧 MicroSD/TF 卡 | 实时 MJPEG 画面、全屏沉浸、AI 视觉按字点击、虚拟光驱 ISO、大容量虚拟 U 盘 |
-| **阶段三（无人值守）** | 光耦继电器模块 + 物理拨码开关（GPIO） | ATX 远程开关机/硬重启、硬件只读物理锁 |
+| **阶段一（零成本起步）** | Luckfox Pico Mini B + 一根 Type-C 数据线 | 完整 USB 键鼠 HID、多系统宏面板、宏录制、剪贴板/极速直传、5 工具 MCP |
+| **v3.6 4 层沉金板载双频 Wi-Fi 5 + 蓝牙 4.2 满配版（推荐，嘉立创免费券可打板+3D外壳）** | L 型 **4 层沉金 `JLC04161H-7628`** 底板（L2 实心完整 GND 地平面 + L3 三路电源平面 + **板载 `BL-M8821CU1` 2.4G/5G Wi-Fi 5 + BT 4.2 + 独立 1A LDO & 100µF 钽电容 + 50 Ω `U.FL` 内置 FPC 天线** + `D1` 肖特基防反灌 + `F1` 2.6A PTC + `U6` ±15kV ESD + 侧面 **4 档实体主机开关 `SW3`** + 4 口 `SL2.1A` + **后置双层 2× USB-A 全空余** + `CH9329` 有线 + `J4 SI24R1` 1 对多 2.4G + 双光耦 ATX + `H3` 真 NPTH 隔离 + 侧拨只读锁）+ 直插 ¥20 `MS2109` / ¥35 `MS2130` 采集棒 + `83×70×29mm` 外壳（**`3 2 1 W` 触感刻字 + 3 槽 `CH552G` 弹匣**） | **零外凸内置 5G Wi-Fi + 蓝牙、mDNS `luckfox-kvm.local` 免记 IP、USB 音频回传、OLED 状态屏、BLE 无网配网与蓝牙键鼠、盲操 20ms 硬件秒切 `有线/CH1/CH2/CH3`**，完整 4 层 Gerber/BOM/CPL/STL/STEP 见 [hardware/README.md](hardware/README.md) |
+| **散件自由组合** | 外接 MS2109 采集棒 + MicroSD 卡 + 光耦/拨码开关 | 实时 MJPEG 画面、AI 视觉按字点击、ATX 开关机与硬件只读物理锁 |
 
 ---
 

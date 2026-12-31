@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: MIT
+/*
+ * Luckfox Pico Mini B (RV1103G) + Carrier Board v2.3 + TC358743 (Waveshare 19137 / C790)
+ * HDMI-to-MIPI-CSI-2 Device Tree Fragment (Verified Against Live Luckfox Pico Mini B DTB!)
+ *
+ * Verified against official Luckfox-Pico-Mini.pdf & live /proc/device-tree:
+ *   - MIPI CSI-2 2-Lane RX: D0 (H1 Pin 4/5), CLK (Pin 7/8), D1 (Pin 10/11)
+ *   - I2C Control Bus     : &i2c4 (i2c4m2_xfer -> GPIO3_C7 SCL, GPIO3_D0 SDA, 1.8V -> BSS138 -> 3.3V)
+ *   - Bridge Reset GPIO   : GPIO3_C5 (H1 Pin 16, 1.8V -> BSS138 -> 3.3V CAM_IO0)
+ *   - Reference Clock     : Onboard 27 MHz oscillator on Waveshare 19137 / Geekworm C790
+ *
+ * Kernel Config Requirements (Luckfox Pico SDK / Linux 5.10 — stock image does NOT include tc358743):
+ *   CONFIG_VIDEO_TC358743=y
+ *   CONFIG_VIDEO_V4L2_SUBDEV_API=y
+ *   CONFIG_MEDIA_CONTROLLER=y
+ *   CONFIG_VIDEO_ROCKCHIP_CIF=y
+ *
+ * Integration:
+ *   Include this .dtsi at the bottom of your Luckfox Pico Mini B board DTS
+ *   (sysdrv/source/kernel/arch/arm/boot/dts/rv1103g-luckfox-pico-mini-b.dts).
+ *   It disables all 3 stock camera sensor nodes present on live i2c@ff470000
+ *   (sc3336@30, sc4336@30, sc530ai@30) and overrides csi_dphy_input0 cleanly.
+ */
+
+/ {
+	tc358743_refclk: tc358743-refclk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <27000000>;
+	};
+};
+
+/* Disable all 3 stock camera sensor nodes present on Luckfox Pico Mini B i2c4 */
+&sc3336 {
+	status = "disabled";
+};
+
+&sc4336 {
+	status = "disabled";
+};
+
+&sc530ai {
+	status = "disabled";
+};
+
+/* Enable OLED I2C3_M1 on H2 Pin 14 (GPIO1_D2 SDA) & Pin 15 (GPIO1_D3 SCL) */
+&i2c3 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c3m1_xfer>;
+	clock-frequency = <400000>;
+};
+
+&i2c4 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c4m2_xfer>;
+	clock-frequency = <400000>;
+
+	tc358743: tc358743@0f {
+		compatible = "toshiba,tc358743";
+		reg = <0x0f>;
+		clocks = <&tc358743_refclk>;
+		clock-names = "refclk";
+
+		/* H1 Pin 16 -> GPIO3_C5 (active-low reset via Q3 BSS138 1.8V<->3.3V level shifter) */
+		reset-gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_LOW>;
+
+		port {
+			tc358743_out: endpoint {
+				remote-endpoint = <&csi_dphy_input0>;
+				clock-lanes = <0>;
+				data-lanes = <1 2>;
+				clock-noncontinuous;
+				/* 2-lane CSI-2 up to 1080p30/60 RGB888/UYVY (594 Mbps/lane -> 297 MHz DDR clock) */
+				link-frequencies = /bits/ 64 <297000000>;
+			};
+		};
+	};
+};
+
+&csi2_dphy0 {
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* Override stock endpoint@0 (sc3336) cleanly to point to tc358743_out */
+			csi_dphy_input0: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&tc358743_out>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&mipi0_csi2 {
+	status = "okay";
+};
+
+&rkcif_mipi_lvds {
+	status = "okay";
+};

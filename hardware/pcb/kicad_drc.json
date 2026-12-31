@@ -1,0 +1,2459 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-31T13:56:07",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.9",
+    "schematic_parity": [],
+    "source": "luckfox_kvm_carrier.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 X1",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 17.2
+                    },
+                    "uuid": "0056a0eb-fd75-4dd5-afb4-e7c094877342"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_ANT",
+                    "pos": {
+                        "x": 36.83,
+                        "y": 47.9
+                    },
+                    "uuid": "06c8f619-2425-42b3-ab5f-04fe2f4f0036"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U4",
+                    "pos": {
+                        "x": 36.5,
+                        "y": 24.0
+                    },
+                    "uuid": "085fc904-c55f-467b-84fb-92571ce49f3e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C2",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 6.8
+                    },
+                    "uuid": "08cf94f7-383f-472f-a761-7e40431240f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J4",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 35.8
+                    },
+                    "uuid": "0d13ade8-233f-415d-a86c-596c57614ef8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C12",
+                    "pos": {
+                        "x": 16.0,
+                        "y": 55.6
+                    },
+                    "uuid": "131bd133-fbc4-43bc-9ef8-bc1ea5ad4cf7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_HID",
+                    "pos": {
+                        "x": 3.8,
+                        "y": 52.0
+                    },
+                    "uuid": "18672d1d-6c35-45d6-9647-0141110a23e7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U5",
+                    "pos": {
+                        "x": 18.4,
+                        "y": 48.0
+                    },
+                    "uuid": "1dc09995-399b-4e98-9c0c-8aadb795b432"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 H1",
+                    "pos": {
+                        "x": 3.5,
+                        "y": 4.0
+                    },
+                    "uuid": "204befab-5f59-4562-8d39-57495de87df5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R16",
+                    "pos": {
+                        "x": 11.8,
+                        "y": 56.4
+                    },
+                    "uuid": "2138805f-89bd-4dbe-98b8-6d0a50504202"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C9",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 23.4
+                    },
+                    "uuid": "273ea23b-f044-4b35-b6d1-03475e6142c6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C16",
+                    "pos": {
+                        "x": 51.8,
+                        "y": 62.8
+                    },
+                    "uuid": "298a5850-72a8-4cb5-ac9e-516b2fdc89af"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R18",
+                    "pos": {
+                        "x": 70.3,
+                        "y": 47.0
+                    },
+                    "uuid": "2d2fa56d-a30e-4e15-abb8-4dc00e1c31e6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J1",
+                    "pos": {
+                        "x": 3.8,
+                        "y": 14.2
+                    },
+                    "uuid": "2f48580d-b4da-48cb-9298-135868b2c182"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 D1",
+                    "pos": {
+                        "x": 25.4,
+                        "y": 40.8
+                    },
+                    "uuid": "31fd86d4-9a8d-4b4c-8e84-96dbe1ccdbc1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R21",
+                    "pos": {
+                        "x": 30.6,
+                        "y": 40.8
+                    },
+                    "uuid": "3b90232e-9f78-4c1f-8bb2-496344fb20a9"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R14",
+                    "pos": {
+                        "x": 33.5,
+                        "y": 11.2
+                    },
+                    "uuid": "3e0d1464-d027-43d3-8d5b-bef242a634f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 H2",
+                    "pos": {
+                        "x": 44.0,
+                        "y": 4.0
+                    },
+                    "uuid": "3fec1e12-f5ad-42eb-a9c4-1d707666600c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R6",
+                    "pos": {
+                        "x": 67.2,
+                        "y": 59.6
+                    },
+                    "uuid": "40121c25-3f5e-4e3b-ae1f-6c63a60dd54e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U6",
+                    "pos": {
+                        "x": 11.8,
+                        "y": 49.4
+                    },
+                    "uuid": "40336678-e51f-4d9d-8ddd-2592dd3d7fac"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C22",
+                    "pos": {
+                        "x": 16.0,
+                        "y": 58.6
+                    },
+                    "uuid": "42f895a4-f08a-4b53-975e-0ff5843f2404"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 SW1",
+                    "pos": {
+                        "x": 60.0,
+                        "y": 63.2
+                    },
+                    "uuid": "4664668a-d44a-4e6b-9016-ae401820cfd6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R11",
+                    "pos": {
+                        "x": 25.2,
+                        "y": 46.2
+                    },
+                    "uuid": "4698df8b-f8e2-4859-9e16-da9e2d87fe5b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 F1",
+                    "pos": {
+                        "x": 17.0,
+                        "y": 4.2
+                    },
+                    "uuid": "4c85907e-f6f5-4c71-a9f9-753ccb0b4268"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_HOST",
+                    "pos": {
+                        "x": 36.0,
+                        "y": 4.0
+                    },
+                    "uuid": "50fa681f-0c07-4b27-b0fe-892e22e87e98"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C4",
+                    "pos": {
+                        "x": 28.6,
+                        "y": 30.2
+                    },
+                    "uuid": "5b421514-0608-447a-bc7f-5eaad81d39ca"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C8",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 26.2
+                    },
+                    "uuid": "6594143b-438c-4d3a-bfbc-884e663ad4f6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R8",
+                    "pos": {
+                        "x": 24.2,
+                        "y": 22.5
+                    },
+                    "uuid": "6630478e-bfc9-4b26-8728-947319054925"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U2",
+                    "pos": {
+                        "x": 10.2,
+                        "y": 32.3
+                    },
+                    "uuid": "6b241da8-17b0-4721-8342-a3994b3fc54e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 H3",
+                    "pos": {
+                        "x": 3.5,
+                        "y": 43.0
+                    },
+                    "uuid": "6e45325d-c610-4d98-b745-51cba164387d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C5",
+                    "pos": {
+                        "x": 67.2,
+                        "y": 62.6
+                    },
+                    "uuid": "76469a4e-ca39-4966-8c7b-faa1160367d7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R5",
+                    "pos": {
+                        "x": 16.2,
+                        "y": 38.3
+                    },
+                    "uuid": "79f56a9d-b9f6-4208-9473-79502156a949"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C19",
+                    "pos": {
+                        "x": 23.5,
+                        "y": 57.6
+                    },
+                    "uuid": "7ca12b8e-adb8-48f3-9d70-8a26c3b4021f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R17",
+                    "pos": {
+                        "x": 22.6,
+                        "y": 30.2
+                    },
+                    "uuid": "7e92dc51-f1e7-423b-bdb9-08a3cc7ae76a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R1",
+                    "pos": {
+                        "x": 16.5,
+                        "y": 12.2
+                    },
+                    "uuid": "829da44b-ba93-42e5-afa6-f1f995b96ba8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_CAP",
+                    "pos": {
+                        "x": 60.0,
+                        "y": 51.5
+                    },
+                    "uuid": "84a1072c-2da3-4695-893d-3aedf05ad375"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U7",
+                    "pos": {
+                        "x": 39.0,
+                        "y": 38.4
+                    },
+                    "uuid": "8566e439-3760-45c3-b3d0-c7254c25ad39"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R23",
+                    "pos": {
+                        "x": 9.2,
+                        "y": 25.6
+                    },
+                    "uuid": "857b27c6-4cb1-4afe-87bf-129e69a43038"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_EXT1",
+                    "pos": {
+                        "x": 41.5,
+                        "y": 58.5
+                    },
+                    "uuid": "87d85a4e-ec55-496e-b993-5601b483eb07"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R15",
+                    "pos": {
+                        "x": 11.8,
+                        "y": 44.5
+                    },
+                    "uuid": "88495bea-885b-4827-9f81-cfbd79dfd6e8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R9",
+                    "pos": {
+                        "x": 24.2,
+                        "y": 25.6
+                    },
+                    "uuid": "8a293901-86fd-4a0b-933b-95562aa76751"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C21",
+                    "pos": {
+                        "x": 24.2,
+                        "y": 13.6
+                    },
+                    "uuid": "8f6e3763-9d0e-4ff6-a301-90dc60e36fa9"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C14",
+                    "pos": {
+                        "x": 52.8,
+                        "y": 59.8
+                    },
+                    "uuid": "96f52b6c-a525-424f-80e7-fe0d1e24e820"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 SW2",
+                    "pos": {
+                        "x": 5.4,
+                        "y": 22.0
+                    },
+                    "uuid": "982ed2b8-f35d-469a-80b2-695d4a0de177"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C17",
+                    "pos": {
+                        "x": 30.4,
+                        "y": 47.6
+                    },
+                    "uuid": "99b7cd55-0e12-402f-8db2-7d3e8f233c7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U8",
+                    "pos": {
+                        "x": 29.0,
+                        "y": 54.4
+                    },
+                    "uuid": "9cf5b12e-60f6-4a14-82b9-e16d962d677e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C10",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 13.8
+                    },
+                    "uuid": "a4b253bf-506f-42f0-bf6b-bb89e7545a36"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C13",
+                    "pos": {
+                        "x": 19.8,
+                        "y": 55.6
+                    },
+                    "uuid": "abafc1f9-e538-4a5f-b041-27b31c0667cd"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R7",
+                    "pos": {
+                        "x": 16.5,
+                        "y": 26.6
+                    },
+                    "uuid": "af2df2dc-5956-4960-8a0a-910b84b276e0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C1",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 3.5
+                    },
+                    "uuid": "af636245-7985-4f6d-9087-642873a749d2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 D2",
+                    "pos": {
+                        "x": 17.5,
+                        "y": 19.2
+                    },
+                    "uuid": "b18e533b-dc52-4d3f-897f-4048e8909174"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R22",
+                    "pos": {
+                        "x": 25.2,
+                        "y": 43.5
+                    },
+                    "uuid": "b3f942c1-f2fe-479c-b556-ff45ec926f87"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 SW3",
+                    "pos": {
+                        "x": 75.5,
+                        "y": 52.0
+                    },
+                    "uuid": "b4344e52-3943-490c-8869-e3a5b1ef2019"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R3",
+                    "pos": {
+                        "x": 16.5,
+                        "y": 23.6
+                    },
+                    "uuid": "b4593145-8780-4aeb-925e-2b96deea3042"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J2",
+                    "pos": {
+                        "x": 3.5,
+                        "y": 35.0
+                    },
+                    "uuid": "b7a4a83f-447c-4c10-ab8d-1cfa0eb77636"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 LED2",
+                    "pos": {
+                        "x": 5.5,
+                        "y": 26.2
+                    },
+                    "uuid": "bdb4cf22-58cd-404a-847c-722197801dea"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C11",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 20.5
+                    },
+                    "uuid": "c1c1e17f-c48e-4efd-8a2f-0eb1a8a0a197"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C20",
+                    "pos": {
+                        "x": 43.2,
+                        "y": 48.0
+                    },
+                    "uuid": "c551d51a-cbd9-4944-8caf-c7498dc039a8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C3",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 10.2
+                    },
+                    "uuid": "c5978664-1567-4bd6-b2b4-49f579fb41d5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R13",
+                    "pos": {
+                        "x": 38.8,
+                        "y": 11.2
+                    },
+                    "uuid": "cc897a4f-0123-46cd-95cd-900cca4a25b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R2",
+                    "pos": {
+                        "x": 16.5,
+                        "y": 15.0
+                    },
+                    "uuid": "d197cb81-8be9-455b-97a8-88a599d03b21"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U1",
+                    "pos": {
+                        "x": 20.49,
+                        "y": 15.09
+                    },
+                    "uuid": "d6088643-bc08-4165-9cb4-87b24e8dceae"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U3",
+                    "pos": {
+                        "x": 10.2,
+                        "y": 38.3
+                    },
+                    "uuid": "d74f324f-e230-450f-a7b8-4cb5ae6d8a83"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 LED1",
+                    "pos": {
+                        "x": 5.8,
+                        "y": 7.8
+                    },
+                    "uuid": "d88aa586-9db2-49de-b1c6-0b08eafd2d82"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R12",
+                    "pos": {
+                        "x": 25.2,
+                        "y": 48.9
+                    },
+                    "uuid": "db6cf6a8-9b8d-4abf-8398-5c667c289065"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J5",
+                    "pos": {
+                        "x": 14.5,
+                        "y": 62.5
+                    },
+                    "uuid": "e079929c-2a43-420e-9170-914fb4dd48cc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C15",
+                    "pos": {
+                        "x": 70.3,
+                        "y": 50.0
+                    },
+                    "uuid": "e30789ff-5e37-4380-89d5-c0ab6834844d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R4",
+                    "pos": {
+                        "x": 16.2,
+                        "y": 32.3
+                    },
+                    "uuid": "e9a6d1bd-5145-4fbb-a234-23802acf9e03"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C7",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 29.2
+                    },
+                    "uuid": "eae2e45c-5d2d-4740-b668-0b1848de3b0a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R19",
+                    "pos": {
+                        "x": 70.3,
+                        "y": 53.0
+                    },
+                    "uuid": "eb193e62-935f-4927-830f-85a92fe4ead8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 H4",
+                    "pos": {
+                        "x": 74.8,
+                        "y": 62.2
+                    },
+                    "uuid": "ec6e33c4-9c61-4561-a1d9-b00232909ce5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C18",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 53.0
+                    },
+                    "uuid": "ee47cfeb-86a0-47fb-a75a-7471549c7e88"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J3",
+                    "pos": {
+                        "x": 26.5,
+                        "y": 62.5
+                    },
+                    "uuid": "f68db3df-161b-4a24-bbd5-4d6f51a900ec"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R20",
+                    "pos": {
+                        "x": 70.3,
+                        "y": 56.0
+                    },
+                    "uuid": "ff100506-caaa-41fe-a0fe-9bdec6b48d15"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "D1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 23.05,
+                        "y": 39.95
+                    },
+                    "uuid": "2a319147-654e-4ec8-b0ca-40ddfd3a80b7"
+                },
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '1:GND 2:3V3 ANT->REAR'",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 39.8
+                    },
+                    "uuid": "3df02119-59e0-4d31-9731-addb8b526b45"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '1:GND 2:3V3 ANT->REAR'",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 39.8
+                    },
+                    "uuid": "3df02119-59e0-4d31-9731-addb8b526b45"
+                },
+                {
+                    "description": "D1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 23.05,
+                        "y": 39.95
+                    },
+                    "uuid": "639f0c2f-0b8e-4eab-af45-6af683bf7a8c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '1:GND 2:3V3 ANT->REAR'",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 39.8
+                    },
+                    "uuid": "3df02119-59e0-4d31-9731-addb8b526b45"
+                },
+                {
+                    "description": "D1 的参考字段",
+                    "pos": {
+                        "x": 25.4,
+                        "y": 40.0
+                    },
+                    "uuid": "51b35964-c2dd-49eb-8e80-2010fbdc549d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R22 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 24.85,
+                        "y": 44.155
+                    },
+                    "uuid": "2b1ab282-b553-4b91-b63f-d294cf8f2136"
+                },
+                {
+                    "description": "R11 的参考字段",
+                    "pos": {
+                        "x": 25.2,
+                        "y": 44.7
+                    },
+                    "uuid": "c2eb701f-16b5-434d-9665-09600d3dcc6b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R22 的参考字段",
+                    "pos": {
+                        "x": 25.2,
+                        "y": 42.5
+                    },
+                    "uuid": "19c46308-fe78-4a06-a448-dd5fc3e5af44"
+                },
+                {
+                    "description": "R22 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 24.85,
+                        "y": 42.845
+                    },
+                    "uuid": "a1d4d278-91b0-48ef-bfdb-ee6e4dfa5231"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "SW1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 55.55,
+                        "y": 61.05
+                    },
+                    "uuid": "b8e11c09-9a14-4a80-906c-63eb136e3b31"
+                },
+                {
+                    "description": "SW1 的参考字段",
+                    "pos": {
+                        "x": 60.0,
+                        "y": 60.6
+                    },
+                    "uuid": "f28ab145-1b22-41b5-b44b-6cd88cd7b6ee"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R12 的参考字段",
+                    "pos": {
+                        "x": 25.2,
+                        "y": 49.6
+                    },
+                    "uuid": "12744c82-5cd6-4c88-91cd-dc2d6fee6f30"
+                },
+                {
+                    "description": "R12 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 24.85,
+                        "y": 49.555
+                    },
+                    "uuid": "64c235ef-e46d-4f24-be61-79534237bc1d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "C16 的参考字段",
+                    "pos": {
+                        "x": 51.8,
+                        "y": 60.95
+                    },
+                    "uuid": "9ddeb560-7598-498c-a521-fd85f970d548"
+                },
+                {
+                    "description": "C14 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 52.45,
+                        "y": 60.63
+                    },
+                    "uuid": "f8bc4e2a-5052-495d-b5f6-b3979c628112"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "SW3 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 74.23,
+                        "y": 59.67
+                    },
+                    "uuid": "40daa0ed-1c5b-4899-b87c-23c07f46f817"
+                },
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'W|1|2|3'",
+                    "pos": {
+                        "x": 73.5,
+                        "y": 45.2
+                    },
+                    "uuid": "6b9203c6-2dd4-4cdd-adbf-f71423385d7d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "SW3 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 74.23,
+                        "y": 59.67
+                    },
+                    "uuid": "40daa0ed-1c5b-4899-b87c-23c07f46f817"
+                },
+                {
+                    "description": "H4 的参考字段",
+                    "pos": {
+                        "x": 74.8,
+                        "y": 59.05
+                    },
+                    "uuid": "a63c7b5e-7f0b-4c3c-a55b-c35f86f94996"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "J4 的参考字段",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 33.4
+                    },
+                    "uuid": "0a2f0e2c-49f9-4765-baea-e10863d752eb"
+                },
+                {
+                    "description": "J4 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 19.42,
+                        "y": 33.26
+                    },
+                    "uuid": "85376bf1-c987-4276-9a6b-33a19dc08fd5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R21 的参考字段",
+                    "pos": {
+                        "x": 30.6,
+                        "y": 38.6
+                    },
+                    "uuid": "74ed0082-6dee-4a3a-8a4e-8b627c1bebc1"
+                },
+                {
+                    "description": "J4 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 29.58,
+                        "y": 38.34
+                    },
+                    "uuid": "d9be4a75-b5e4-4b55-8cd1-912bfdb9551e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "J4 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 29.58,
+                        "y": 33.26
+                    },
+                    "uuid": "713732a8-78f1-4fd8-a276-60261fa6a372"
+                },
+                {
+                    "description": "R21 的参考字段",
+                    "pos": {
+                        "x": 30.6,
+                        "y": 38.6
+                    },
+                    "uuid": "74ed0082-6dee-4a3a-8a4e-8b627c1bebc1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "U1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 10.34,
+                        "y": 29.04
+                    },
+                    "uuid": "ea08e76c-a8a5-4a5a-ac1d-5c2c2f919d8a"
+                },
+                {
+                    "description": "R23 的参考字段",
+                    "pos": {
+                        "x": 9.2,
+                        "y": 28.0
+                    },
+                    "uuid": "ecc6f131-9439-4fb0-8fb8-e3a5c6b8a041"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "C22 的参考字段",
+                    "pos": {
+                        "x": 16.0,
+                        "y": 60.2
+                    },
+                    "uuid": "9fcbaef9-ac49-45a8-a39b-84f4be179cb1"
+                },
+                {
+                    "description": "J5 的参考字段",
+                    "pos": {
+                        "x": 14.5,
+                        "y": 60.2
+                    },
+                    "uuid": "bf003fd4-644f-4582-bd85-9082431f3585"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 16.15,
+                        "y": 12.855
+                    },
+                    "uuid": "1341117c-c964-4f6d-8d16-7b2b176b9b30"
+                },
+                {
+                    "description": "R2 的参考字段",
+                    "pos": {
+                        "x": 16.5,
+                        "y": 13.35
+                    },
+                    "uuid": "af81e86d-e412-4d90-b38e-5a2617ab8ee7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "C11 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 43.45,
+                        "y": 21.155
+                    },
+                    "uuid": "42f45393-faa3-40ad-bc3d-bbf82926d2bf"
+                },
+                {
+                    "description": "C9 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 21.55
+                    },
+                    "uuid": "7b04dc59-e0e3-4109-8bf3-ea1deeeecb2c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "C9 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 43.45,
+                        "y": 24.23
+                    },
+                    "uuid": "35932432-3fc6-4500-b708-85ad2840ab46"
+                },
+                {
+                    "description": "C8 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 24.35
+                    },
+                    "uuid": "42b4f61e-6a41-453e-8a94-46017d8dd00f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "C10 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 43.45,
+                        "y": 14.455
+                    },
+                    "uuid": "65eace23-3576-400e-a144-5ec20b65a208"
+                },
+                {
+                    "description": "X1 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 14.7
+                    },
+                    "uuid": "72d71a63-6e46-4b7d-8786-7dc3b9ccc6bd"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "C7 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 27.35
+                    },
+                    "uuid": "17151447-93dd-4ced-b519-c29a838b7276"
+                },
+                {
+                    "description": "C8 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 43.45,
+                        "y": 27.03
+                    },
+                    "uuid": "b19e8a7a-39f5-4254-838f-4f74b150931d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "C4 的参考字段",
+                    "pos": {
+                        "x": 28.6,
+                        "y": 28.35
+                    },
+                    "uuid": "dafa6310-f1af-4890-b21b-068558342055"
+                },
+                {
+                    "description": "U1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 28.14,
+                        "y": 29.04
+                    },
+                    "uuid": "fe140be7-1c41-4027-8b2a-1ad8ea5e2cf5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "J_HOST 的参考字段",
+                    "pos": {
+                        "x": 36.0,
+                        "y": 8.8
+                    },
+                    "uuid": "84eb3302-9c66-45bd-baaa-6afb365d7eb4"
+                },
+                {
+                    "description": "R14 的参考字段",
+                    "pos": {
+                        "x": 33.5,
+                        "y": 9.55
+                    },
+                    "uuid": "fd293033-1931-464a-b3e7-be45b44c0848"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R13 的参考字段",
+                    "pos": {
+                        "x": 38.8,
+                        "y": 9.55
+                    },
+                    "uuid": "07a300ff-2811-412e-888d-2002474b84ca"
+                },
+                {
+                    "description": "J_HOST 的参考字段",
+                    "pos": {
+                        "x": 36.0,
+                        "y": 8.8
+                    },
+                    "uuid": "84eb3302-9c66-45bd-baaa-6afb365d7eb4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '1:GND 2:3V3 ANT->REAR'",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 39.8
+                    },
+                    "uuid": "3df02119-59e0-4d31-9731-addb8b526b45"
+                },
+                {
+                    "description": "F.Cu 上 D1 的焊盘 1 [UART4_TX]",
+                    "pos": {
+                        "x": 23.75,
+                        "y": 40.8
+                    },
+                    "uuid": "f3e43c2c-e5e4-4a35-828d-c0b45c49bce9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '1:GND 2:3V3 ANT->REAR'",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 39.8
+                    },
+                    "uuid": "3df02119-59e0-4d31-9731-addb8b526b45"
+                },
+                {
+                    "description": "F.Cu 上 D1 的焊盘 2 [CH_RXD]",
+                    "pos": {
+                        "x": 27.05,
+                        "y": 40.8
+                    },
+                    "uuid": "56586ec3-216a-40f4-975a-41c355777b7c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '1:GND 2:3V3 ANT->REAR'",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 39.8
+                    },
+                    "uuid": "3df02119-59e0-4d31-9731-addb8b526b45"
+                },
+                {
+                    "description": "F.Cu 上 R21 的焊盘 2 [WIFI_EN]",
+                    "pos": {
+                        "x": 30.6,
+                        "y": 40.0
+                    },
+                    "uuid": "d01dcd30-25af-4a84-a912-c59ddbca2b8d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '1:GND 2:3V3 ANT->REAR'",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 39.8
+                    },
+                    "uuid": "3df02119-59e0-4d31-9731-addb8b526b45"
+                },
+                {
+                    "description": "F.Cu 上 U7 的焊盘 19 [<no net>]",
+                    "pos": {
+                        "x": 32.5,
+                        "y": 39.83
+                    },
+                    "uuid": "b8f09742-324e-4e07-992e-0a7dc7fb67c8"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "J_EXT1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 34.7,
+                        "y": 51.7
+                    },
+                    "uuid": "73c59127-266d-484a-83a2-7157a1065b6d"
+                },
+                {
+                    "description": "J_EXT1 的PTH 焊盘 S4 [GND]",
+                    "pos": {
+                        "x": 48.07,
+                        "y": 52.82
+                    },
+                    "uuid": "f10881c6-ab61-4a9c-a195-f521225a3345"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "J_EXT1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 34.7,
+                        "y": 51.7
+                    },
+                    "uuid": "73c59127-266d-484a-83a2-7157a1065b6d"
+                },
+                {
+                    "description": "J_EXT1 的PTH 焊盘 S3 [GND]",
+                    "pos": {
+                        "x": 34.93,
+                        "y": 52.82
+                    },
+                    "uuid": "a4f050de-ba6c-45f9-9a3d-e1fbf717ff59"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "R12 的参考字段",
+                    "pos": {
+                        "x": 25.2,
+                        "y": 49.6
+                    },
+                    "uuid": "12744c82-5cd6-4c88-91cd-dc2d6fee6f30"
+                },
+                {
+                    "description": "F.Cu 上 R12 的焊盘 1 [UART4_RX]",
+                    "pos": {
+                        "x": 24.4,
+                        "y": 48.9
+                    },
+                    "uuid": "ea110be7-ba39-4c41-a701-73ae1ad6f498"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "R12 的参考字段",
+                    "pos": {
+                        "x": 25.2,
+                        "y": 49.6
+                    },
+                    "uuid": "12744c82-5cd6-4c88-91cd-dc2d6fee6f30"
+                },
+                {
+                    "description": "F.Cu 上 R12 的焊盘 2 [GND]",
+                    "pos": {
+                        "x": 26.0,
+                        "y": 48.9
+                    },
+                    "uuid": "96f321ac-dc10-4005-a9a6-769dc4fb4076"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "J_EXT1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 34.7,
+                        "y": 64.3
+                    },
+                    "uuid": "75ff2fa9-6902-4fee-852d-48e782e5496c"
+                },
+                {
+                    "description": "J_EXT1 的PTH 焊盘 S3 [GND]",
+                    "pos": {
+                        "x": 34.93,
+                        "y": 52.82
+                    },
+                    "uuid": "a4f050de-ba6c-45f9-9a3d-e1fbf717ff59"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "J_EXT1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 34.7,
+                        "y": 64.3
+                    },
+                    "uuid": "75ff2fa9-6902-4fee-852d-48e782e5496c"
+                },
+                {
+                    "description": "J_EXT1 的PTH 焊盘 S1 [GND]",
+                    "pos": {
+                        "x": 34.93,
+                        "y": 58.5
+                    },
+                    "uuid": "2cfc7ada-fe2a-4779-8b05-18b9d39bcc61"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "J_EXT1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 48.3,
+                        "y": 51.7
+                    },
+                    "uuid": "587dbe95-54f6-4c40-baa7-da3554288c63"
+                },
+                {
+                    "description": "J_EXT1 的PTH 焊盘 S2 [GND]",
+                    "pos": {
+                        "x": 48.07,
+                        "y": 58.5
+                    },
+                    "uuid": "33728b96-fdd7-49fd-a5b7-e9dad0560610"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "J_EXT1 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 48.3,
+                        "y": 51.7
+                    },
+                    "uuid": "587dbe95-54f6-4c40-baa7-da3554288c63"
+                },
+                {
+                    "description": "J_EXT1 的PTH 焊盘 S4 [GND]",
+                    "pos": {
+                        "x": 48.07,
+                        "y": 52.82
+                    },
+                    "uuid": "f10881c6-ab61-4a9c-a195-f521225a3345"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "C16 的参考字段",
+                    "pos": {
+                        "x": 51.8,
+                        "y": 60.95
+                    },
+                    "uuid": "9ddeb560-7598-498c-a521-fd85f970d548"
+                },
+                {
+                    "description": "F.Cu 上 C14 的焊盘 1 [VBUS_5V]",
+                    "pos": {
+                        "x": 51.8,
+                        "y": 59.8
+                    },
+                    "uuid": "d2325b25-b879-4e69-a3fe-785702368350"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "J_CAP 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 53.2,
+                        "y": 55.7
+                    },
+                    "uuid": "91e0d5bd-5751-411e-94cc-10cdf15cd35c"
+                },
+                {
+                    "description": "J_CAP 的PTH 焊盘 S1 [GND]",
+                    "pos": {
+                        "x": 53.43,
+                        "y": 51.5
+                    },
+                    "uuid": "aad43a9e-c21e-420f-838a-c886ef211119"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "J_CAP 的 线段, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 66.8,
+                        "y": 46.3
+                    },
+                    "uuid": "237664e0-72c1-46c0-9c4a-5a5330ca18f6"
+                },
+                {
+                    "description": "J_CAP 的PTH 焊盘 S2 [GND]",
+                    "pos": {
+                        "x": 66.57,
+                        "y": 51.5
+                    },
+                    "uuid": "b220980e-74b8-42f6-8063-5de9fcfbb150"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'W|1|2|3'",
+                    "pos": {
+                        "x": 73.5,
+                        "y": 45.2
+                    },
+                    "uuid": "6b9203c6-2dd4-4cdd-adbf-f71423385d7d"
+                },
+                {
+                    "description": "SW3 的PTH 焊盘 S1 [GND]",
+                    "pos": {
+                        "x": 75.5,
+                        "y": 45.6
+                    },
+                    "uuid": "6dd1fe27-7e80-4687-9cc4-56d6978aa492"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "H4 的参考字段",
+                    "pos": {
+                        "x": 74.8,
+                        "y": 59.05
+                    },
+                    "uuid": "a63c7b5e-7f0b-4c3c-a55b-c35f86f94996"
+                },
+                {
+                    "description": "SW3 的PTH 焊盘 S2 [GND]",
+                    "pos": {
+                        "x": 75.5,
+                        "y": 58.4
+                    },
+                    "uuid": "3ede7467-33bd-4b3e-99f0-57fad666e796"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "C18 的参考字段",
+                    "pos": {
+                        "x": 22.2,
+                        "y": 53.0
+                    },
+                    "uuid": "93a0bebd-4017-49bf-9a40-38d1a72f8cfd"
+                },
+                {
+                    "description": "F.Cu 上 U5 的焊盘 1 [<no net>]",
+                    "pos": {
+                        "x": 21.1,
+                        "y": 52.445
+                    },
+                    "uuid": "de9865df-f51e-4ea2-b865-ca5b3ce4fec6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '1.8V BOOT'",
+                    "pos": {
+                        "x": 5.5,
+                        "y": 19.3
+                    },
+                    "uuid": "70a67dca-b790-4531-93d0-f78e9ffab672"
+                },
+                {
+                    "description": "J1 的PTH 焊盘 S2 [GND]",
+                    "pos": {
+                        "x": 5.55,
+                        "y": 18.52
+                    },
+                    "uuid": "d3a628a6-74dc-4fe1-8980-12cbfb1132b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "LED1 的参考字段",
+                    "pos": {
+                        "x": 5.8,
+                        "y": 5.95
+                    },
+                    "uuid": "ab8a37f0-3815-413c-8158-fa4d5b85f5c8"
+                },
+                {
+                    "description": "H1 的PTH 焊盘 1 [GND]",
+                    "pos": {
+                        "x": 3.5,
+                        "y": 4.0
+                    },
+                    "uuid": "b32fcafa-b8f3-4739-ac8a-6646165b48af"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "C8 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 24.35
+                    },
+                    "uuid": "42b4f61e-6a41-453e-8a94-46017d8dd00f"
+                },
+                {
+                    "description": "F.Cu 上 C9 的焊盘 1 [HUB_1V8]",
+                    "pos": {
+                        "x": 42.8,
+                        "y": 23.4
+                    },
+                    "uuid": "15b8646d-7d1f-4ed1-a56f-b9490dcf39b3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "C8 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 24.35
+                    },
+                    "uuid": "42b4f61e-6a41-453e-8a94-46017d8dd00f"
+                },
+                {
+                    "description": "F.Cu 上 C9 的焊盘 2 [GND]",
+                    "pos": {
+                        "x": 44.8,
+                        "y": 23.4
+                    },
+                    "uuid": "0b32782f-d01b-42bd-8cfb-ad7c13866589"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "X1 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 14.7
+                    },
+                    "uuid": "72d71a63-6e46-4b7d-8786-7dc3b9ccc6bd"
+                },
+                {
+                    "description": "F.Cu 上 C10 的焊盘 1 [XIN_12M]",
+                    "pos": {
+                        "x": 43.0,
+                        "y": 13.8
+                    },
+                    "uuid": "6b10b89c-222d-49e7-baa5-ed760c5f4bd9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "X1 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 14.7
+                    },
+                    "uuid": "72d71a63-6e46-4b7d-8786-7dc3b9ccc6bd"
+                },
+                {
+                    "description": "F.Cu 上 C10 的焊盘 2 [GND]",
+                    "pos": {
+                        "x": 44.6,
+                        "y": 13.8
+                    },
+                    "uuid": "f0503246-efc9-48e5-a7b1-2db8c5b97301"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "C11 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 18.85
+                    },
+                    "uuid": "6dc31472-ac22-4b9e-af21-2baf086cec48"
+                },
+                {
+                    "description": "F.Cu 上 X1 的焊盘 1 [XIN_12M]",
+                    "pos": {
+                        "x": 42.7,
+                        "y": 18.05
+                    },
+                    "uuid": "2b3c598b-5efc-416a-a2c1-9086f4906c1f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "X1 的 圆形, 位于 F.Silkscreen",
+                    "pos": {
+                        "x": 42.05,
+                        "y": 18.65
+                    },
+                    "uuid": "f400540c-c936-4c78-ab42-7195577f127a"
+                },
+                {
+                    "description": "F.Cu 上 X1 的焊盘 1 [XIN_12M]",
+                    "pos": {
+                        "x": 42.7,
+                        "y": 18.05
+                    },
+                    "uuid": "2b3c598b-5efc-416a-a2c1-9086f4906c1f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "C11 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 18.85
+                    },
+                    "uuid": "6dc31472-ac22-4b9e-af21-2baf086cec48"
+                },
+                {
+                    "description": "F.Cu 上 X1 的焊盘 2 [GND]",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 18.05
+                    },
+                    "uuid": "0b46d300-dc9c-4413-ac4d-66278a771d86"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "C7 的参考字段",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 27.35
+                    },
+                    "uuid": "17151447-93dd-4ced-b519-c29a838b7276"
+                },
+                {
+                    "description": "F.Cu 上 C8 的焊盘 2 [GND]",
+                    "pos": {
+                        "x": 44.8,
+                        "y": 26.2
+                    },
+                    "uuid": "be86917e-6cf6-4c81-abc6-c4dc8f39b8b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "C4 的参考字段",
+                    "pos": {
+                        "x": 28.6,
+                        "y": 28.35
+                    },
+                    "uuid": "dafa6310-f1af-4890-b21b-068558342055"
+                },
+                {
+                    "description": "U1 的PTH 焊盘 12 [ATX_PWR]",
+                    "pos": {
+                        "x": 29.38,
+                        "y": 27.79
+                    },
+                    "uuid": "b179746a-5f55-4672-a034-87431b1204f1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "B.Silkscreen 上的 PCB 文本 'J2:1P- 2P+ 3R- 4R+'",
+                    "pos": {
+                        "x": 9.2,
+                        "y": 27.6
+                    },
+                    "uuid": "5ad6eb60-1fe3-42c1-b003-b6c7d96c5c86"
+                },
+                {
+                    "description": "U1 的PTH 焊盘 11 [UART4_TX]",
+                    "pos": {
+                        "x": 11.6,
+                        "y": 27.79
+                    },
+                    "uuid": "4798fe6e-90f8-47ec-88c1-b6f5ba9c7f78"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "B.Silkscreen 上的 PCB 文本 '5G WIFI + BT4.2 + 2.4G HID'",
+                    "pos": {
+                        "x": 20.5,
+                        "y": 25.0
+                    },
+                    "uuid": "f03abf5b-8f5e-4087-a127-a28b427bf067"
+                },
+                {
+                    "description": "U1 的PTH 焊盘 10 [UART4_RX]",
+                    "pos": {
+                        "x": 11.6,
+                        "y": 25.25
+                    },
+                    "uuid": "9bc0e370-a87d-4d09-a92d-29f4765e0a19"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "B.Silkscreen 上的 PCB 文本 'LUCKFOX KVM v3.6 4L-ENIG'",
+                    "pos": {
+                        "x": 20.5,
+                        "y": 22.0
+                    },
+                    "uuid": "36806ae2-9d50-491d-8816-ec1d816a1688"
+                },
+                {
+                    "description": "U1 的PTH 焊盘 9 [SPI0_MISO]",
+                    "pos": {
+                        "x": 11.6,
+                        "y": 22.71
+                    },
+                    "uuid": "d6161cdd-dd2d-4856-8885-7fcec57788f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "B.Silkscreen 上的 PCB 文本 '5G WIFI + BT4.2 + 2.4G HID'",
+                    "pos": {
+                        "x": 20.5,
+                        "y": 25.0
+                    },
+                    "uuid": "f03abf5b-8f5e-4087-a127-a28b427bf067"
+                },
+                {
+                    "description": "U1 的PTH 焊盘 13 [ATX_RST]",
+                    "pos": {
+                        "x": 29.38,
+                        "y": 25.25
+                    },
+                    "uuid": "cbbc1f8e-9479-44ee-9022-94ca5bcd968b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "B.Silkscreen 上的 PCB 文本 'LUCKFOX KVM v3.6 4L-ENIG'",
+                    "pos": {
+                        "x": 20.5,
+                        "y": 22.0
+                    },
+                    "uuid": "36806ae2-9d50-491d-8816-ec1d816a1688"
+                },
+                {
+                    "description": "U1 的PTH 焊盘 14 [I2C3_SDA]",
+                    "pos": {
+                        "x": 29.38,
+                        "y": 22.71
+                    },
+                    "uuid": "a1110329-03f1-4e62-96db-ce89360c7bea"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 544" width="1120" height="544">
+<title>v3.6 采集口卡脚孔距及 USB_P1 参考平面</title>
+<rect width="1120" height="544" fill="#f5f7fa"/>
+<g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#162638">
+<rect x="16" y="16" width="528" height="512" rx="12" fill="white"/>
+<rect x="560" y="16" width="544" height="512" rx="12" fill="white"/>
+<g font-size="21" font-weight="bold">
+<text x="40" y="59">J_CAP  ·  屏蔽脚孔距偏小</text>
+<text x="584" y="59">USB_P1  ·  跨越电源平面分界</text>
+</g>
+<g font-size="15" fill="#46566b">
+<text x="40" y="89">俯视，插口朝上。两种孔位按插座中心对齐。</text>
+<text x="584" y="89">俯视，L4 差分线叠加 L3 分区，省略过孔避让。</text>
+</g>
+<g transform="translate(280 221) scale(28)" fill="none">
+<g stroke="#087e78" stroke-width=".09">
+<circle cx="-7" r="1.05"/><circle cx="7" r="1.05"/>
+<path d="M-7 -1.3V-3.1M7 -1.3V-3.1M-7 -2.85H7"/>
+</g>
+<g stroke="#b44319" stroke-width=".09" stroke-dasharray=".21 .1">
+<circle cx="-6.57" r="1.15"/><circle cx="6.57" r="1.15"/>
+<path d="M-6.57 1.45V4.4M6.57 1.45V4.4M-6.57 4.15H6.57"/>
+</g>
+<g stroke="#57677d" stroke-width=".08" fill="#edf1f6">
+<rect x="3.025" y="2.235" width=".95" height=".95"/><circle cx="1" cy="2.71" r=".475"/>
+<circle cx="-1" cy="2.71" r=".475"/><circle cx="-3.5" cy="2.71" r=".475"/>
+</g></g>
+<g text-anchor="middle" font-size="16" font-weight="bold">
+<text x="280" y="129" fill="#087e78">C2345 图纸  14.00 mm</text>
+<text x="280" y="367" fill="#b44319">v3.6 钻孔  13.14 mm</text>
+</g>
+<g font-size="13" text-anchor="middle" fill="#46566b">
+<text x="182" y="276">GND</text><text x="252" y="276">D+</text>
+<text x="308" y="276">D−</text><text x="378" y="276">VBUS</text></g>
+<path d="M40 405H520M584 405H1080" stroke="#d4dce7"/>
+<g transform="translate(614 120) scale(9.3) translate(-31 -27)">
+<path d="M31 27H46.5V44.5H63V57H31Z" fill="#e4eaf4"/>
+<path d="M31 41.5H34.2V31H46.2V49.6H33.5V57H31Z" fill="#b1e6da" stroke="white" stroke-width=".3"/>
+<g fill="none" stroke-width=".34" stroke-linejoin="round" stroke-linecap="round">
+<path d="M32.6 27.8V32.4L45.8 45.6V46.8L54.4 55.4H59.6L60.8 54.2H61V54.21" stroke="#813e92"/>
+<path d="M34.4 29.4L35 30V34L46 45H49.8L59 54.2V54.21" stroke="#1058b6"/>
+<g stroke="#bf4016" stroke-width=".22"><circle cx="34.1" cy="33.9" r=".77"/>
+<circle cx="35" cy="30.9" r=".77"/><circle cx="46.3" cy="47.3" r=".77"/><circle cx="46.3" cy="45" r=".77"/></g>
+</g></g>
+<g font-size="14">
+<text x="657" y="316" fill="#06574d">WIFI_3V3</text>
+<text x="672" y="372" fill="#344868">VBUS_5V</text>
+<text x="913" y="377" fill="#46566b">J_CAP</text>
+<text x="683" y="140" fill="#46566b">Hub 端</text>
+<path d="M910 155h26" stroke="#1058b6" stroke-width="3"/><text x="946" y="160">D+</text>
+<path d="M910 187h26" stroke="#813e92" stroke-width="3"/><text x="946" y="192">D−</text>
+<circle cx="923" cy="219" r="7" fill="none" stroke="#bf4016" stroke-width="2"/><text x="946" y="224">跨分区处</text>
+</g>
+<g font-size="16"><text x="40" y="445">两侧孔心各向内偏 0.43 mm。</text>
+<text x="40" y="478">孔径由 2.10 增至 2.30 mm，单边仅多出 0.10 mm。</text>
+<text x="584" y="445">D+ 和 D− 各跨两次分区，走线间距也在变化。</text>
+<text x="584" y="478">优先在连续地平面上方成对重布，再核验阻抗。</text></g>
+</g></svg>
