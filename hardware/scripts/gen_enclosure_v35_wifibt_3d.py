@@ -358,6 +358,23 @@ with BuildPart() as bot_bp:
     bot_edges = bot_bp.edges().filter_by(lambda e: abs(e.bounding_box().min.Z - Z_BOT_OUTER) < 0.05 and abs(e.bounding_box().max.Z - Z_BOT_OUTER) < 0.05)
     chamfer(bot_edges, length=0.8)
 
+    # BOTTOM FLOOR: 16x Chimney Intake Louvers (1.6mm width > 1.5mm JLC 3D DFM, 2.4mm solid ribs!)
+    # Strictly clear of ATX isolation (X<=10.2), 4 corner foot pads, all 5 M2.5 standoffs, and capture cradles (Y=29,51).
+    with BuildSketch(Plane.XY.offset(Z_BOT_OUTER - 0.2)):
+        # Zone A1: Directly beneath U8 (LDL1117S33R) & U7 (BL-M8821CU1) thermal area
+        for vy in (11.0, 15.0, 19.0, 23.0, 27.0, 31.0):
+            with Locations((30.0, vy)):
+                SlotOverall(width=16.0, height=1.6)
+        # Zone A2: Beneath U1 (Luckfox Mini B), aligned with top exhaust louvers
+        for vy in (39.0, 43.0, 47.0, 51.0, 55.0):
+            with Locations((23.0, vy)):
+                SlotOverall(width=14.0, height=1.6)
+        # Zone B: Direct impingement beneath open L-bay MS2109/MS2130 capture stick (clear of Y=29 & Y=51 cradles!)
+        for vy in (34.0, 38.0, 42.0, 46.0, 56.0):
+            with Locations((59.5, vy)):
+                SlotOverall(width=15.0, height=1.6)
+    extrude(amount=FLOOR_T + 0.4, mode=Mode.SUBTRACT)
+
 case_bottom = bot_bp.part
 
 def add_right_wall_deboss_bar(y0, y1, z0, z1, depth=0.45):
@@ -781,6 +798,7 @@ audit_out = {
     "hardware_host_switch": "SW3 C&K SK-14D01-G 4-Position Right-Wall Slide Switch with upright debossed 3 2 1 W markings (R19=2.2k / R20=6.8k -> ADC 0/403/683/1023)",
     "ro_lock_switch": "SW1 Shou Han SK12D07VG4 (LCSC C393937) 90-deg Right-Angle Side-Actuated Slide Switch (2.0mm pitch + 2x mechanical shell tabs, knob protrudes 1.9mm outside Rear Wall)",
     "power_and_esd": "3x GCT USB4110-GF-A All-SMT 16P (C5143397) + D3/D4 SS54 Auto-OR (C22452, single-cable J_HID OR external J1!) + F1 1812 2.6A PTC (C519813) + D1 B5819W anti-backfeed (C8598) + D2 SMBJ5.0A TVS (C320217) + U14 TPS2553 SOT-23-6 1.295A USB-A limit + C14/C16 200uF polymer + U8 LDL1117S33R 1.2A LDO (C435835) + C17 100uF Tant + U6 USBLC6-2SC6 ESD + U9 TXU0202 Ioff (ZERO WSON/QFN!)",
+    "cooling_vents": "16x bottom floor chimney intake louvers (1.6mm wide, ATX-safe, clear of standoffs/cradles/corner feet) + 14x top roof exhaust louvers + 30x1.6mm right side vent",
     "fastener_hardware": "4x M2.5x25mm (or M2.5x24mm) SHCS (H_PCB) + 1x M2.5x16mm SHCS (H_FR) + 5x M2.5x4mm OD3.5mm brass heat-set inserts",
     "wired_hid_chip": "WCH CH9329 (C2838834, UART4 -> Driverless USB Keyboard + Absolute/Relative Mouse)",
     "wireless_24g_multihost": "1x SI24R1/NRF24L01+ TX Socket J4 + Built-in 3-Slot CH552G Nano Receiver Magazine (CH1 Rear + CH2/CH3 Right)",

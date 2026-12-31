@@ -28,7 +28,7 @@
 | **PCB 下单** | [Gerber ZIP](pcb/luckfox_kvm_carrier_v363_4L_ENIG_JLCPCB_Gerber.zip) · [KiCad PCB](pcb/luckfox_kvm_carrier.kicad_pcb) · [工程配置](pcb/luckfox_kvm_carrier.kicad_pro) · [原理框图](pcb/luckfox_kvm_carrier.kicad_sch) | 78.0 × 65.0 mm L 型，**4 层 1.6 mm，沉金（ENIG），`JLC04161H-7628`**，外层 1 oz / 内层 0.5 oz，14 个标准 Protel + G85 文件 |
 | **顶面贴片 / 备料** | [SMT 专用 BOM](pcb/BOM_SMT_JLCPCB.csv) · [CPL 坐标](pcb/CPL_JLCPCB.csv) | **33 行 SMT 物料，68 颗全单面顶装**（0 颗 WSON/QFN），CPL 以左下角为原点 |
 | **完整采购与手焊** | [完整 BOM](pcb/BOM_JLCPCB.csv) · [布局与网络 JSON](pcb/carrier_layout.json) | 共 **42 行**（33 行 SMT + 9 个 THT 接插件）；`U1` 需两条 `1×11P 2.54 mm 高 8.5 mm` 母座 |
-| **3D 打印外壳** | [底壳 STL](enclosure/case_bottom.stl) · [顶盖 STL](enclosure/case_top.stl) · [装配 STEP](enclosure/luckfox_kvm_assembly_lite.step) · [装配 GLB](enclosure/luckfox_kvm_assembly.glb) | 外形 **83.0 × 70.0 × 29.0 mm**，双件均为水密单壳，材料合计 **`38.36 cm³`**（`< 70 cm³` 适配嘉立创 3D 免费券），免支撑打印 |
+| **3D 打印外壳** | [底壳 STL](enclosure/case_bottom.stl) · [顶盖 STL](enclosure/case_top.stl) · [装配 STEP](enclosure/luckfox_kvm_assembly_lite.step) · [装配 GLB](enclosure/luckfox_kvm_assembly.glb) | 外形 **83.0 × 70.0 × 29.0 mm**，双件均为水密单壳，材料合计 **`37.61 cm³`**（`< 70 cm³` 适配嘉立创 3D 免费券），**16 条底进风 + 14 条顶排风 + 侧进风槽**烟囱对流，免支撑打印 |
 | **渲染与审查报告** | [KiCad 顶面渲染](pcb/kicad_render_top.png) · [KiCad 背面渲染](pcb/kicad_render_bottom.png) · [外壳四视图](enclosure/enclosure_views.png) · [三向剖视图](enclosure/enclosure_section.png) · [KiCad DRC](pcb/kicad_drc.json) · [3D 干涉报告](enclosure/enclosure_audit.json) | **KiCad 10.0.9 DRC：`0 错误 · 0 未连接 · 0 丝印警告`**（81 条常规内置封装库提醒）；**20 组 B-Rep 装配干涉全部 `0.0000 mm³`** |
 
 - **Gerber ZIP SHA-256**：`2e80ae11827599a46eed4725212c6e7cc3e5e27be0745165dd11445ca9896318`
@@ -45,7 +45,7 @@
 
 ### 1. PCB 与 3D 打印下单（适配免费券）
 - **PCB**：上传 [luckfox_kvm_carrier_v363_4L_ENIG_JLCPCB_Gerber.zip](pcb/luckfox_kvm_carrier_v363_4L_ENIG_JLCPCB_Gerber.zip) → **4 层** · `78 × 65 mm` · 板厚 `1.6 mm` · 层压 **`JLC04161H-7628`** · 工艺 **沉金（ENIG）** · 阻焊默认绿色或哑光黑（4 层沉金券可免板费；如自焊请顺手加一张无框钢网，约 ¥15，刷锡膏效率极高）。
-- **外壳**：上传 [case_bottom.stl](enclosure/case_bottom.stl)（`17.05 cm³`）与 [case_top.stl](enclosure/case_top.stl)（`21.31 cm³`），合计 `38.36 cm³`，选 `LEDO 6060` 树脂或 `MJF PA12` 尼龙均可直接免支撑打印。
+- **外壳**：上传 [case_bottom.stl](enclosure/case_bottom.stl)（`16.30 cm³`，含 16 条底部烟囱进风槽，避让 ATX 隔离区、铜柱、托架与四角脚垫区）与 [case_top.stl](enclosure/case_top.stl)（`21.31 cm³`，含 14 条顶盖排风槽），合计 **`37.61 cm³`**，**优先选 `MJF 尼龙 PA12`**（耐温 `110 °C+` 最耐烤）或耐温光敏树脂，全程免支撑打印；装机建议在 RV1103 主控贴 1 颗 `9×9×4 mm` 小铝散热片、机底四角贴 `2 mm` 硅胶防滑脚垫以增强底进顶出对流。
 
 ### 2. 946C 加热台 + 刀头烙铁手焊要点
 - **极性核对**：`D1 (B5819W)`、`LED1/LED2` 丝印阴极杠在左侧；**`D2 (SMBJ5.0A)`、`D3/D4 (SS54)` 丝印阴极杠均在右侧**（按板面 `]` 括号方向放置）；`C14/C16`（聚合物电容）与 `C17`（钽电容）正极 `+` 均在左侧。
