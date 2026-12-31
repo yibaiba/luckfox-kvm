@@ -1,10 +1,10 @@
 {
   "version": "3.6.3_nominal_envelopes_usb4110_zero_wson",
-  "builtin_wifi_bt": "U7 LB-Link BL-M8821CU1 (LCSC C9900083656, Realtek RTL8821CU Dual-Band 2.4G/5G Wi-Fi 5 + BT 4.2 on SL2.1A Port 4; pin-compatible w/ BL-M8723DU1 C9900025010) + U8 AMS1117-3.3 1A LDO (C6186) + J_ANT U.FL (C88373) + Internal 32x7mm Dual-Band FPC Antenna on RF-clear Left Inner Wall",
+  "builtin_wifi_bt": "U7 LB-Link BL-M8821CU1 (LCSC C9900083656, Realtek RTL8821CU Dual-Band 2.4G/5G Wi-Fi 5 + BT 4.2 on SL2.1A Port 4; pin-compatible w/ BL-M8723DU1 C9900025010) + U8 ST LDL1117S33R 1.2A Low-Dropout LDO (C435835, 350mV dropout) + J_ANT U.FL (C88373) + Internal 32x7mm Dual-Band FPC Antenna on RF-clear Left Inner Wall",
   "capture_sticks_supported": "Nominal 24 x 44 x 10.6 mm body, 0.1 mm mating gap. Measure actual stick.",
   "hardware_host_switch": "SW3 C&K SK-14D01-G 4-Position Right-Wall Slide Switch with upright debossed 3 2 1 W markings (R19=2.2k / R20=6.8k -> ADC 0/403/683/1023)",
   "ro_lock_switch": "SW1 Shou Han SK12D07VG4 (LCSC C393937) 90-deg Right-Angle Side-Actuated Slide Switch (2.0mm pitch + 2x mechanical shell tabs, knob protrudes 1.9mm outside Rear Wall)",
-  "power_and_esd": "3x GCT USB4110-GF-A All-SMT 16P (C5143397) + F1 1812 2.6A PTC (C519813) + D1 B5819W anti-backfeed (C8598) + D2 SMBJ5.0A TVS (C320217) + U14 TPS2553 SOT-23-6 1.295A USB-A limit + C14/C16 200uF polymer + U8 AMS1117-3.3 + C17 100uF Tant + U6 USBLC6-2SC6 ESD + U9 TXU0202 Ioff (ZERO WSON/QFN!)",
+  "power_and_esd": "3x GCT USB4110-GF-A All-SMT 16P (C5143397) + D3/D4 SS54 Auto-OR (C22452, single-cable J_HID OR external J1!) + F1 1812 2.6A PTC (C519813) + D1 B5819W anti-backfeed (C8598) + D2 SMBJ5.0A TVS (C320217) + U14 TPS2553 SOT-23-6 1.295A USB-A limit + C14/C16 200uF polymer + U8 LDL1117S33R 1.2A LDO (C435835) + C17 100uF Tant + U6 USBLC6-2SC6 ESD + U9 TXU0202 Ioff (ZERO WSON/QFN!)",
   "fastener_hardware": "4x M2.5x25mm (or M2.5x24mm) SHCS (H_PCB) + 1x M2.5x16mm SHCS (H_FR) + 5x M2.5x4mm OD3.5mm brass heat-set inserts",
   "wired_hid_chip": "WCH CH9329 (C2838834, UART4 -> Driverless USB Keyboard + Absolute/Relative Mouse)",
   "wireless_24g_multihost": "1x SI24R1/NRF24L01+ TX Socket J4 + Built-in 3-Slot CH552G Nano Receiver Magazine (CH1 Rear + CH2/CH3 Right)",
@@ -66,5 +66,5 @@
     "case_bottom": 17052.4,
     "case_top": 21308.4
   },
-  "elapsed_s": 42.5
+  "elapsed_s": 33.7
 }

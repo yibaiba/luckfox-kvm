@@ -308,25 +308,25 @@ add_comp("SW2", "BOOT_REC_3x6", "SW_Tactile_SMD_3x6x2.5mm",
 add_comp("LED2", "Blue", "LED_0805_2012Metric", 5.5, 26.8, 0, smd_2pin(2.0, 1.1, 1.3, "GND", "STAT_LED_A"),
          (3.6, 1.9), "C2293", "SMT", "KVM Activity / Lock Status LED (KT-0805B Blue, Pin1=Cathode Left)", silk_kind="diode_l")
 
-# Clean Zero-WSON Power, Anti-Backfeed D1, TVS, ADC & I2C SMDs under elevated U1!
-add_comp("F1", "SMD1812P260TF", "Fuse_1812_4532Metric", 17.2, 3.5, 0, smd_2pin(4.2, 1.5, 3.1, "VBUS_EXT", "VBUS_5V"),
-         (6.2, 3.6), "C519813", "SMT", "1812 Resettable PTC Fuse 2.6A/12V (15mOhm -> <0.05V drop)", silk_kind="box")
+# Clean Zero-WSON Dual-Source Auto-OR Power (D3/D4 SS54 -> F1 -> VBUS_5V), Anti-Backfeed D1, TVS & I2C under elevated U1!
+add_comp("F1", "SMD1812P260TF", "Fuse_1812_4532Metric", 24.0, 3.2, 0, smd_2pin(4.2, 1.5, 3.1, "VBUS_OR", "VBUS_5V"),
+         (6.2, 3.6), "C519813", "SMT", "1812 Resettable PTC Fuse 2.6A/12V protecting both J1 & J_HID OR-ed input (15mOhm)", silk_kind="box")
 power.add_input(add_comp)
-add_comp("C3", "10uF/25V", "C_0805_2012Metric", 24.8, 13.8, 0, smd_2pin(2.0, 1.1, 1.3, "VCC_3V3", "GND"),
+add_comp("C3", "10uF/25V", "C_0805_2012Metric", 24.8, 13.4, 0, smd_2pin(2.0, 1.1, 1.3, "VCC_3V3", "GND"),
          (3.6, 1.9), "C15850", "SMT", "Luckfox 3.3V Bulk Cap 10uF", silk_kind="smd2")
-add_comp("C21", "100nF/50V", "C_0603_1608Metric", 24.8, 16.8, 0, smd_2pin(1.6, 0.9, 0.95, "ADC_SW", "GND"),
+add_comp("C21", "100nF/50V", "C_0603_1608Metric", 24.8, 16.6, 0, smd_2pin(1.6, 0.9, 0.95, "ADC_SW", "GND"),
          (3.2, 1.5), "C14663", "SMT", "Local SARADC_IN1 HF Filter Cap 100nF beside U1.20", silk_kind="smd2")
 add_comp("R23", "100R", "R_0603_1608Metric", 9.4, 26.4, 90, smd_2pin(1.6, 0.9, 0.95, "SW2_BTN", "RECOVERY_1V8"),
          (3.2, 1.5), "C22775", "SMT", "Mini B recovery switch series resistor 100R (matches official schematic)", silk_kind="smd2")
-add_comp("R1", "5.1k", "R_0603_1608Metric", 15.5, 14.5, 0, smd_2pin(1.6, 0.9, 0.95, "CC1_PWR", "GND"),
+add_comp("R1", "5.1k", "R_0603_1608Metric", 15.5, 15.8, 0, smd_2pin(1.6, 0.9, 0.95, "CC1_PWR", "GND"),
          (3.2, 1.5), "C23186", "SMT", "J1 Power USB-C CC1 5.1k", silk_kind="smd2")
-add_comp("R2", "5.1k", "R_0603_1608Metric", 19.5, 14.5, 0, smd_2pin(1.6, 0.9, 0.95, "CC2_PWR", "GND"),
+add_comp("R2", "5.1k", "R_0603_1608Metric", 19.5, 15.8, 0, smd_2pin(1.6, 0.9, 0.95, "CC2_PWR", "GND"),
          (3.2, 1.5), "C23186", "SMT", "J1 Power USB-C CC2 5.1k", silk_kind="smd2")
-add_comp("D2", "SMBJ5.0A", "D_SMB_DO-214AA", 17.5, 18.8, 0, smd_2pin(4.722, 2.05, 2.19, "VBUS_5V", "GND"),
-         (7.0, 3.8), "C320217", "SMT", "5V 600W Unidirectional TVS (Pin1=Cathode Left VBUS_5V, Pin2=Anode GND)", silk_kind="diode_l")
-add_comp("R3", "1k", "R_0603_1608Metric", 16.5, 23.4, 0, smd_2pin(1.6, 0.9, 0.95, "PWR_LED_A", "VCC_3V3"),
+add_comp("D2", "SMBJ5.0A", "D_SMB_DO-214AA", 17.5, 19.4, 180, smd_2pin(4.722, 2.05, 2.19, "VBUS_5V", "GND"),
+         (7.0, 3.8), "C320217", "SMT", "5V 600W Unidirectional TVS (Pin1=Cathode Right VBUS_5V, Pin2=Anode GND)", silk_kind="diode_l")
+add_comp("R3", "1k", "R_0603_1608Metric", 16.5, 23.6, 0, smd_2pin(1.6, 0.9, 0.95, "PWR_LED_A", "VCC_3V3"),
          (3.2, 1.5), "C21190", "SMT", "LED1 Power Current Limit 1k", silk_kind="smd2")
-add_comp("R7", "330R", "R_0603_1608Metric", 16.5, 26.4, 0, smd_2pin(1.6, 0.9, 0.95, "STAT_LED_A", "STAT_LED"),
+add_comp("R7", "330R", "R_0603_1608Metric", 16.5, 26.6, 0, smd_2pin(1.6, 0.9, 0.95, "STAT_LED_A", "STAT_LED"),
          (3.2, 1.5), "C23138", "SMT", "LED2 Blue Status Current Limit 330R (~2mA bright @ 3.3V)", silk_kind="smd2")
 add_comp("R8", "4.7k", "R_0603_1608Metric", 24.2, 22.5, 0, smd_2pin(1.6, 0.9, 0.95, "VCC_3V3", "I2C3_SCL"),
          (3.2, 1.5), "C23162", "SMT", "I2C3 OLED SCL Pull-up 4.7k", silk_kind="smd2")
@@ -405,21 +405,21 @@ add_comp("J_ANT", "U.FL-R-SMT-1", "ANT-SMD_UFL-R-SMT-1-10",
          36.83, 47.90, 90, ufl_r_smt_1("RF_ANT"),
          (3.4, 4.2), "C88373", "SMT",
          "Hirose U.FL / IPEX-1 50-Ohm RF Coaxial Socket (F.Cu center keepout enforced)", silk_kind="ufl")
-add_comp("U8", "AMS1117-3.3", "SOT-223-3_AMS1117",
+add_comp("U8", "LDL1117S33R", "SOT-223-3_AMS1117",
          29.0, 54.4, 90, sot223_ams1117("GND", "WIFI_3V3", "VBUS_5V"),
-         (8.6, 6.2), "C6186", "SMT",
-         "Dedicated 3.3V 1A LDO for Wi-Fi/BT (6 thermal vias outside stencil + C17 Tantalum)", silk_kind="sot223")
+         (8.6, 6.2), "C435835", "SMT",
+         "Dedicated 3.3V 1.2A Low-Dropout LDO for Wi-Fi/BT (ST LDL1117S33R, 350mV dropout @ 1.2A, pin-compat TLV1117LV33)", silk_kind="sot223")
 add_comp("R21", "10k", "R_0603_1608Metric", 30.6, 40.8, 270, smd_2pin(1.6, 0.9, 0.95, "WIFI_3V3", "WIFI_EN"),
          (3.2, 1.5), "C25804", "SMT", "BL-M8821CU1 Enable Pull-up 10k (CHIP_EN + WL_DIS + BT_DIS)", silk_kind="smd2")
 add_comp("C17", "100uF/6.3V_Tant", "CP_EIA-3528-21_Kemet-B", 30.4, 47.6, 0,
          [("1", -1.54, 0, 1.34, 2.39, 0.0, "roundrect", "WIFI_3V3"),
           ("2", +1.54, 0, 1.34, 2.39, 0.0, "roundrect", "GND")],
          (4.8, 3.2), "C16133", "SMT",
-         "AMS1117-3.3 Output Stability & Wi-Fi TX Burst Tantalum Cap 100uF/6.3V Case-B (Pin1=+ Left, JLCPCB Basic)", silk_kind="tant_l")
+         "LDL1117S33R Output Bulk & Wi-Fi TX Burst Tantalum Cap 100uF/6.3V Case-B (Pin1=+ Left, JLCPCB Basic)", silk_kind="tant_l")
 add_comp("C18", "100nF/50V", "C_0603_1608Metric", 24.0, 53.0, 90, smd_2pin(1.6, 0.9, 0.95, "WIFI_3V3", "GND"),
          (3.2, 1.5), "C14663", "SMT", "Wi-Fi/BT 3.3V HF Bypass Cap 100nF beside U8", silk_kind="smd2")
 add_comp("C19", "10uF/25V", "C_0805_2012Metric", 23.5, 57.6, 0, smd_2pin(2.0, 1.1, 1.3, "VBUS_5V", "GND"),
-         (3.6, 1.9), "C15850", "SMT", "AMS1117-3.3 5V Input Decoupling Cap 10uF beside U8", silk_kind="smd2")
+         (3.6, 1.9), "C15850", "SMT", "LDL1117S33R 5V Input Decoupling Cap 10uF beside U8", silk_kind="smd2")
 add_comp("C20", "10uF/25V", "C_0805_2012Metric", 44.2, 30.2, 0, smd_2pin(2.0, 1.1, 1.3, "WIFI_3V3", "GND"),
          (3.6, 1.9), "C15850", "SMT", "U7 BL-M8821CU1 Local 3.3V RF Decoupling Cap 10uF", silk_kind="smd2")
 
@@ -436,7 +436,7 @@ add_comp("U5", "CH9329", "SOP-16_3.9x9.9mm_P1.27mm",
 add_comp("J_HID", "USB4110-GF-A", "USB_C_Receptacle_GCT_USB4110-GF-A",
          3.80, 52.00, 0, usbc_16pin_usb4110("VBUS_HID", "CC1_HID", "CC2_HID", "USB_HID_DP", "USB_HID_DM"),
          (8.6, 12.8), "C5143397", "SMT",
-         "Target PC Keyboard/Mouse HID USB-C (GCT USB4110-GF-A All-SMT 16P, Left-Rear Wall, separate 5V rail)", cpl_offset=180, silk_kind="usbc")
+         "Target PC Keyboard/Mouse HID + Single-Cable 5V Input USB-C (GCT USB4110-GF-A All-SMT 16P, OR-ed via D3 SS54)", cpl_offset=180, silk_kind="usbc")
 add_comp("U6", "USBLC6-2SC6", "SOT-23-6",
          12.1, 49.4, 0, sot23_6("USB_HID_DP", "GND", "USB_HID_DM", "USB_HID_DM", "VBUS_HID", "USB_HID_DP"),
          (3.6, 3.4), "C7519", "SMT",
@@ -589,10 +589,13 @@ det_j4 = (p2["wx"] - p1["wx"]) * (p3["wy"] - p1["wy"]) - (p2["wy"] - p1["wy"]) *
 assert p1["wy"] < p2["wy"] and det_j4 > 6.0, f"J4 CHIRALITY/ROW INVALID: det={det_j4:.2f}"
 assert PAD_BY_KEY[("H3", "1")]["npth"] is True and PAD_BY_KEY[("H3", "1")]["net"] == ""
 assert PAD_BY_KEY[("D1", "1")]["net"] == "MINI_5V" and PAD_BY_KEY[("D1", "2")]["net"] == "VBUS_5V"
+assert PAD_BY_KEY[("D3", "1")]["net"] == "VBUS_OR" and PAD_BY_KEY[("D3", "2")]["net"] == "VBUS_HID"
+assert PAD_BY_KEY[("D4", "1")]["net"] == "VBUS_OR" and PAD_BY_KEY[("D4", "2")]["net"] == "VBUS_EXT"
+assert PAD_BY_KEY[("F1", "1")]["net"] == "VBUS_OR" and PAD_BY_KEY[("F1", "2")]["net"] == "VBUS_5V"
 for usbc_ref in ("J1", "J_HOST", "J_HID"):
     for s_pin in ("S1", "S2", "S3", "S4"):
         assert PAD_BY_KEY[(usbc_ref, s_pin)]["drill"] == 0.0, f"{usbc_ref}.{s_pin} must be all-SMT!"
-print(f"Hardware Self-Test: PASSED (3x USB4110 All-SMT, Zero WSON/QFN, D1 OK, J_CAP/J_EXT1 OK, J4 det={det_j4:+.2f}, H3=NPTH)!")
+print(f"Hardware Self-Test: PASSED (3x USB4110 All-SMT, D3/D4 SS54 Auto-OR, LDL1117S33R, Zero WSON/QFN, J4 det={det_j4:+.2f}, H3=NPTH)!")
 
 # =============================================================================
 # 3. 4-Layer A* Octilinear Router (F.Cu + B.Cu Signal, In1.Cu Solid GND, In2.Cu Power!)
@@ -670,11 +673,11 @@ for pnum, dx in [("A5", 0.95), ("B7", 1.55), ("A6", 1.95), ("A7", 2.35), ("B6", 
 p_hid_v1, p_hid_v2 = PAD_BY_KEY[("J_HID", "A4B9")], PAD_BY_KEY[("J_HID", "B4A9")]
 v1_via = (round(p_hid_v1["wx"] + 1.55, 3), p_hid_v1["wy"])
 v2_via = (round(p_hid_v2["wx"] + 1.55, 3), p_hid_v2["wy"])
-commit_poly("VBUS_HID", 0, 0.28, [(p_hid_v1["wx"], p_hid_v1["wy"]), v1_via])
-commit_poly("VBUS_HID", 0, 0.28, [(p_hid_v2["wx"], p_hid_v2["wy"]), v2_via])
-commit_via("VBUS_HID", v1_via[0], v1_via[1], 0.60, 0.30)
-commit_via("VBUS_HID", v2_via[0], v2_via[1], 0.60, 0.30)
-commit_poly("VBUS_HID", 1, 0.28, [v1_via, v2_via])
+commit_poly("VBUS_HID", 0, 0.45, [(p_hid_v1["wx"], p_hid_v1["wy"]), v1_via])
+commit_poly("VBUS_HID", 0, 0.45, [(p_hid_v2["wx"], p_hid_v2["wy"]), v2_via])
+commit_via("VBUS_HID", v1_via[0], v1_via[1], 0.70, 0.35)
+commit_via("VBUS_HID", v2_via[0], v2_via[1], 0.70, 0.35)
+commit_poly("VBUS_HID", 1, 0.65, [v1_via, v2_via])
 FANOUT_TIP[("J_HID", "A4B9")] = v1_via
 FANOUT_TIP[("J_HID", "B4A9")] = v2_via
 p_hid_v1["layers"] = (0, 1)
@@ -740,14 +743,13 @@ def place_plane_vias(net_name, ref, pnum, offsets, tw=0.50, vsz=0.70, vdr=0.35):
         commit_via(net_name, vx, vy, vsz, vdr)
 
 
-# VBUS_EXT (J1.A4B9 & J1.B4A9 -> F1.1) via dedicated In2.Cu Priority-1 copper plane (X=[7.4..16.2], Y=[3.0..18.0])!
+# VBUS_EXT (J1.A4B9 & J1.B4A9 -> D4.2) via dedicated In2.Cu Priority-1 copper plane!
 place_plane_vias("VBUS_EXT", "J1", "A4B9", [(+1.55, 0.0)], tw=0.50)
 place_plane_vias("VBUS_EXT", "J1", "B4A9", [(+1.55, 0.0)], tw=0.50)
-place_plane_vias("VBUS_EXT", "F1", "1", [(-0.45, +1.65), (+0.55, +1.65)], tw=0.70)
 
-# VBUS_5V multi-via drops into In2.Cu Priority-0 plane
-place_plane_vias("VBUS_5V", "C1",  "1", [(-1.3, 0.0)], tw=0.55)
-place_plane_vias("VBUS_5V", "C2",  "1", [(-1.2, 0.0)], tw=0.40, vsz=0.60, vdr=0.30)
+# VBUS_5V multi-via drops into In2.Cu Priority-0 plane (all strictly clear of VBUS_EXT & VBUS_OR Priority-1 planes!)
+place_plane_vias("VBUS_5V", "C1",  "1", [(-1.1, 0.0)], tw=0.55)
+place_plane_vias("VBUS_5V", "C2",  "1", [(-1.1, 0.0)], tw=0.40, vsz=0.60, vdr=0.30)
 place_plane_vias("VBUS_5V", "D2",  "1", [(+0.0, -1.8)], tw=0.70, vsz=0.75, vdr=0.40)
 place_plane_vias("VBUS_5V", "R24", "1", [(+1.15, 0.0)], tw=0.40)
 place_plane_vias("VBUS_5V", "C31", "1", [(+0.77, -1.5)], tw=0.40)
@@ -1097,7 +1099,7 @@ for net_name, tw, vsz, vdr, mclr in ROUTE_ORDER:
             for li in up["layers"]:
                 net_grid_nodes.add((li, ugx, ugy))
     elif net_name == "VBUS_HID":
-        connected = [PAD_BY_KEY[("J_HID", "A4B9")], PAD_BY_KEY[("J_HID", "B4A9")]]
+        connected = [PAD_BY_KEY[("J_HID", "A4B9")], PAD_BY_KEY[("J_HID", "B4A9")], PAD_BY_KEY[("D3", "2")]]
         remaining = [p for p in pads if p not in connected]
         net_grid_nodes = set()
         for up in connected:
@@ -1255,7 +1257,7 @@ for i, (vn, vx, vy, vsz, vdr) in enumerate(COMMITTED_VIAS):
 
 unconnected_nets = []
 for net_name, pads in NET_PAD_LIST.items():
-    if net_name in ("GND", "VBUS_EXT", "VBUS_5V", "WIFI_3V3") or len(pads) < 2:
+    if net_name in ("GND", "VBUS_EXT", "VBUS_OR", "VBUS_5V", "WIFI_3V3") or len(pads) < 2:
         continue
     nodes, adj, segs_net = [], {}, []
 
@@ -1486,7 +1488,7 @@ for txt, tx, ty, sz, lyr in [
         pcb_lines.append(f'  (gr_text "{txt}" (at {tx:.2f} {ty:.2f} 0) (layer "F.SilkS") (uuid "{uid()}") (effects (font (size {sz:.2f} {sz:.2f}) (thickness 0.15))))')
 
 REF_WORLD_OVERRIDE = {
-    "U1":     (20.5, 16.5),
+    "U1":     (20.5, 24.5),
     "J1":     (2.2, 14.6),
     "SW2":    (5.4, 24.9),
     "LED2":   (5.5, 28.4),
@@ -1584,7 +1586,12 @@ pcb_lines.append(f'''  (zone (net {NET_ID["GND"]}) (net_name "GND") (layer "In1.
 pcb_lines.append(f'''  (zone (net {NET_ID["VBUS_EXT"]}) (net_name "VBUS_EXT") (layer "In2.Cu") (uuid "{uid()}") (priority 1)
     (hatch edge 0.5) (connect_pads yes (clearance 0.22)) (min_thickness 0.20)
     (fill yes (thermal_gap 0.25) (thermal_bridge_width 0.35) (island_removal_mode 0))
-    (polygon (pts (xy 7.50 2.60) (xy 16.40 2.60) (xy 16.40 6.40) (xy 11.20 6.40) (xy 11.20 18.20) (xy 7.50 18.20)))
+    (polygon (pts (xy 7.50 1.80) (xy 15.80 1.80) (xy 15.80 5.75) (xy 10.60 5.75) (xy 10.60 18.20) (xy 7.50 18.20)))
+  )''')
+pcb_lines.append(f'''  (zone (net {NET_ID["VBUS_OR"]}) (net_name "VBUS_OR") (layer "In2.Cu") (uuid "{uid()}") (priority 1)
+    (hatch edge 0.5) (connect_pads yes (clearance 0.22)) (min_thickness 0.20)
+    (fill yes (thermal_gap 0.25) (thermal_bridge_width 0.35) (island_removal_mode 0))
+    (polygon (pts (xy 8.60 58.20) (xy 12.80 58.20) (xy 12.80 6.45) (xy 18.40 6.45) (xy 18.40 1.70) (xy 21.60 1.70) (xy 21.60 8.20) (xy 15.80 8.20) (xy 15.80 60.80) (xy 8.60 60.80)))
   )''')
 wifi_pts_str = " ".join(f"(xy {x:.2f} {y:.2f})" for x, y in WIFI_3V3_IN2_PTS)
 pcb_lines.append(f'''  (zone (net {NET_ID["WIFI_3V3"]}) (net_name "WIFI_3V3") (layer "In2.Cu") (uuid "{uid()}") (priority 1)
@@ -1678,12 +1685,12 @@ print(f"KiCad 10 CCW Round-Trip Self-Test: PASSED ({rt_checked}/{len(ALL_PADS)} 
 
 # Schematic diagram (.kicad_sch) + PNG preview
 SCH_BLOCKS = [
-    ("1. 5V Power Input (Any C-to-C / A-to-C), PTC, TVS & Anti-Backfeed", 14, 16, 160, 122, [
-        ("J1 GCT USB4110-GF-A\nAll-SMT 16P (C5143397)\nR1/R2 5.1k CC", 22, 34, 56, 76),
-        ("F1 1812 PTC 2.6A\nSMD1812P260TF\n(C519813)", 62, 34, 100, 56),
+    ("1. Dual-Source 5V Auto-OR (J1 OR J_HID Single-Cable!), PTC, TVS & LDO", 14, 16, 160, 122, [
+        ("J1 (Ext 5V) + D4 SS54\nJ_HID (PC 5V) + D3 SS54\nAuto-OR (C22452 SMA)", 20, 34, 58, 76),
+        ("F1 1812 PTC 2.6A\nVBUS_OR -> VBUS_5V\n(C519813)", 62, 34, 100, 56),
         ("D2 SMBJ5.0A TVS\nC1 10uF + C2 100nF\n(C320217)", 62, 62, 100, 82),
         ("D1 B5819W (C8598)\nVBUS_5V->MINI_5V\nC29 10uF (Anti-Backfeed)", 56, 88, 102, 112),
-        ("U8 AMS1117-3.3 (C6186)\nIn2.Cu WIFI_3V3 Thermal\nC17 100uF Tant (C16133)\nC18 100nF | C19/C20 10uF", 108, 34, 154, 112),
+        ("U8 LDL1117S33R (C435835)\n1.2A 350mV Low-Dropout!\nC17 100uF Tant (C16133)\nC18 100nF | C19/C20 10uF", 106, 34, 155, 112),
     ]),
     ("2. Dual Isolated ATX Optos (4-Layer Moat + NPTH H3)", 14, 130, 160, 208, [
         ("J2 ATX 1x4 90° RA\n1:PWR- 2:PWR+\n3:RST- 4:RST+", 22, 146, 54, 198),

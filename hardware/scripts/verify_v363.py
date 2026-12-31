@@ -15,7 +15,9 @@ SLOT_SIZES_V363 = {(1.6, 0.8): 2}  # SW1 only; all 3x USB-C (GCT USB4110-GF-A) a
 NPTH_COUNT_V363 = 7                # H3 (Ø3.0) + 6x USB4110 locating peg holes (Ø0.65)
 
 PINOUTS = {
-    "F1": "VBUS_EXT VBUS_5V",
+    "D4": "VBUS_OR VBUS_EXT",
+    "D3": "VBUS_OR VBUS_HID",
+    "F1": "VBUS_OR VBUS_5V",
     "D1": "MINI_5V VBUS_5V",
     "R1": "CC1_PWR GND",
     "R2": "CC2_PWR GND",
@@ -39,13 +41,16 @@ CAP_RAILS = {
     "HUB_1V8": "C9 C32",
 }
 EXCLUSIVE = {
-    "VBUS_EXT": "J1.A4B9 J1.B4A9 F1.1",
+    "VBUS_EXT": "J1.A4B9 J1.B4A9 D4.2",
+    "VBUS_OR": "D3.1 D4.1 F1.1",
     "MINI_5V": "D1.1 U1.1 C29.1",
     "PORT_5V": "U14.6 J_CAP.1 J_EXT1.1 J_EXT1.5 C14.1 C16.1",
     "HUB_5V": "R24.2 U4.11 C7.1",
 }
 ORDER_CODES = {
     "C5143397": "J1 J_HOST J_HID",
+    "C22452": "D3 D4",
+    "C435835": "U8",
     "C8598": "D1",
     "C55266": "U14",
     "C22775": "R23",
@@ -89,7 +94,7 @@ def check_v363(parts):
 
 
 def check_population(parts):
-    forbidden = {"U10", "U11", "U12", "U13", "D3", "R25", "R26", "C10", "C11", "C25", "C26", "C27", "C28", "C30"}
+    forbidden = {"U10", "U11", "U12", "U13", "R25", "R26", "C10", "C11", "C25", "C26", "C27", "C28", "C30"}
     check(not (parts.keys() & forbidden), f"Unexpected v3.6.2/obsolete parts present: {parts.keys() & forbidden}")
     for code, refs in ORDER_CODES.items():
         for ref in refs.split():

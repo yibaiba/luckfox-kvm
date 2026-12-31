@@ -1,6 +1,6 @@
 # Luckfox Pico Mini B IP KVM — 纯 Rust 固件与空间玻璃控制台 (`v0.8.2`)
 
-> **硬件更新**　推荐使用 [v3.6.3 手焊友好全贴片版](hardware/v3.6.3/README.md)：三口统一全贴片 USB-C（`GCT USB4110-GF-A`）、零无引脚 WSON、支持任意普通 5 V 充电头 / 电脑 USB 口供电，已通过 KiCad 10.0.9 四层 DRC（0 错误 / 0 未连接）与 20 组 3D 零干涉审计（工程样板尚未实装首板）。v3.6 / v3.6.1 / v3.6.2 文件仅供追溯。
+> **硬件更新**　推荐使用 [v3.6.3 单线/双路自动供电 · 全贴片手焊版](hardware/v3.6.3/README.md)：平时只插 1 根 `J_HID`（+ HDMI）即可从目标电脑 USB 3.0/Type-C 口单线供电，随时可插 `J1` 补电（`D3/D4 SS54` 自动防倒灌 + `LDL1117S33R` 超低压差 LDO）；三口统一全贴片 USB-C（`GCT USB4110-GF-A`）、零无引脚 WSON，已通过 KiCad 10.0.9 四层 DRC（0 错误 / 0 未连接）与 20 组 3D 零干涉审计（工程样板尚未实装首板）。v3.6 / v3.6.1 / v3.6.2 文件仅供追溯。
 
 [![CI](https://github.com/yibaiba/luckfox-kvm/actions/workflows/ci.yml/badge.svg)](https://github.com/yibaiba/luckfox-kvm/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
