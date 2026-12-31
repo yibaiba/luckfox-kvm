@@ -237,7 +237,7 @@ impl HidTransport for BleSwitchableTransport {
                 if host == 0
                     && matches!(
                         self.primary.backend_name(),
-                        "usb-gadget" | "ch9329" | "mock"
+                        "usb-gadget" | "ch9329-uart" | "ch9329-mock" | "mock"
                     )
                 {
                     self.ble_active.store(false, Ordering::Release);
@@ -367,7 +367,7 @@ impl UsbGadgetTransport {
         read_write: bool,
     ) -> Result<DeliveryMode, String> {
         let mut ep = ep_mutex.lock().map_err(|_| "HID 端点锁异常".to_string())?;
-        if self.force_mock || !ep.path.exists() {
+        if self.force_mock {
             ep.close();
             return Ok(DeliveryMode::Simulated);
         }
@@ -524,8 +524,8 @@ impl HidTransport for UsbGadgetTransport {
             return Ok("已重置模拟 HID 句柄".to_string());
         }
         // 主动发送全零释放报文触发非阻塞重连并核验通道
-        let _ = self.send_keyboard_report([0u8; 8]);
-        let _ = self.send_rel_mouse_report([0u8; 4]);
+        self.send_keyboard_report([0u8; 8])?;
+        self.send_rel_mouse_report([0u8; 4])?;
         Ok(format!(
             "已重新连接 USB HID 句柄 (kbd={}, rel={}, abs={})",
             self.keyboard_ready(),

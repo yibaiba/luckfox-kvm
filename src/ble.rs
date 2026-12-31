@@ -780,6 +780,7 @@ pub struct BleManager {
     reports_sent: AtomicU64,
     daemon_running: AtomicBool,
     read_only_locked: AtomicBool,
+    gpio_guard: std::sync::OnceLock<Arc<crate::system::ReadOnlyGuard>>,
     last_scan_secs: AtomicU64,
     inner: Mutex<BleInner>,
 }
@@ -833,6 +834,7 @@ impl BleManager {
             reports_sent: AtomicU64::new(0),
             daemon_running: AtomicBool::new(false),
             read_only_locked: AtomicBool::new(false),
+            gpio_guard: std::sync::OnceLock::new(),
             last_scan_secs: AtomicU64::new(0),
             inner: Mutex::new(BleInner {
                 gatt,
@@ -844,6 +846,15 @@ impl BleManager {
                 pending_notifies: VecDeque::with_capacity(64),
             }),
         })
+    }
+
+    pub(crate) fn bind_guard(&self, guard: Arc<crate::system::ReadOnlyGuard>) {
+        assert!(self.gpio_guard.set(guard).is_ok(), "duplicate BLE guard");
+    }
+
+    fn writes_locked(&self) -> bool {
+        self.read_only_locked.load(Ordering::Acquire)
+            || self.gpio_guard.get().is_some_and(|guard| guard.is_locked())
     }
 
     pub fn set_read_only_locked(&self, locked: bool) {
@@ -1220,7 +1231,7 @@ impl BleManager {
         if req.len() >= 3
             && (req[0] == ATT_OP_WRITE_REQ || req[0] == ATT_OP_WRITE_CMD)
             && u16::from_le_bytes([req[1], req[2]]) == HANDLE_WIFI_CFG_VAL
-            && self.read_only_locked.load(Ordering::Acquire)
+            && self.writes_locked()
         {
             return (req[0] == ATT_OP_WRITE_REQ)
                 .then(|| GattServer::err_rsp(req[0], HANDLE_WIFI_CFG_VAL, ATT_ERR_WRITE_NOT_PERMITTED));
@@ -1696,11 +1707,25 @@ mod tests {
         let mut wr_wifi = vec![ATT_OP_WRITE_REQ];
         wr_wifi.extend_from_slice(&HANDLE_WIFI_CFG_VAL.to_le_bytes());
         wr_wifi.extend_from_slice(payload);
+        let gpio = tmp_wpa.with_extension("gpio");
+        let guard = Arc::new(crate::system::ReadOnlyGuard::new(Some(gpio.clone()), true));
+        mgr.bind_guard(guard.clone());
+        let denied = GattServer::err_rsp(ATT_OP_WRITE_REQ, HANDLE_WIFI_CFG_VAL, ATT_ERR_WRITE_NOT_PERMITTED);
+        fs::write(&gpio, "0").unwrap();
+        assert_eq!(mgr.handle_att_pdu_bytes(&wr_wifi), Some(denied.clone()));
+        fs::remove_file(&gpio).unwrap();
+        assert_eq!(mgr.handle_att_pdu_bytes(&wr_wifi), Some(denied.clone()));
+        fs::write(&gpio, "1").unwrap();
+        guard.set_software_lock(true);
+        assert_eq!(mgr.handle_att_pdu_bytes(&wr_wifi), Some(denied));
+        assert!(!tmp_wpa.exists());
+        guard.set_software_lock(false);
         assert_eq!(mgr.handle_att_pdu_bytes(&wr_wifi), Some(vec![ATT_OP_WRITE_RSP]));
 
         let conf = fs::read_to_string(&tmp_wpa).expect("wpa conf written");
         assert!(conf.contains("ssid=\"Cafe5G\""));
         assert!(conf.contains("psk=\"secret1234\""));
+        fs::remove_file(gpio).unwrap();
         let _ = fs::remove_file(&tmp_wpa);
 
         // 5. Read back 0xFFF2 Wi-Fi Status via ATT Read Request

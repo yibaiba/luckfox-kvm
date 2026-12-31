@@ -10,9 +10,9 @@ use crate::hid::{DeliveryMode, HidHealth, HidTransport, KeyboardLeds};
 
 /// WCH CH9329 串口转 USB 免驱复合键鼠 HID 协议常量
 ///
-/// 硬件对应 Luckfox KVM Carrier v3.0：
+/// 硬件对应 Luckfox KVM Carrier v3.6.1：
 /// - Luckfox Pico Mini B `UART4_M1` (`H2 Pin 10 RX / Pin 11 TX` -> `/dev/ttyS4`)
-/// - 经电平保护 (`R10 1k` + `R11 5.1k / R12 10k` 3.31V 分压) 接 CH9329 (`C2838834`)
+/// - 经双电源电平转换器 U9 TXU0202 接 CH9329 (`C2838834`)
 /// - CH9329 侧由目标主机 USB-C (`J_HID`) 5V 供电，支持 9600~115200 bps，
 ///   默认工作模式 0（复合标准键盘 + 绝对鼠标 + 相对鼠标），免驱即插即用，兼容 BIOS/UEFI。
 pub const CH9329_HEAD: [u8; 2] = [0x57, 0xAB];
@@ -171,54 +171,27 @@ pub fn consume_rx_frames(buf: &mut Vec<u8>) -> Option<(u8, bool, KeyboardLeds)> 
     latest_info
 }
 
-/// 零外部依赖串口配置：调用系统/BusyBox `stty` 将串口设为 Raw 8N1、无回显、无流控
-fn configure_uart_stty(path: &Path, baud: u32) {
-    let path_str = match path.to_str() {
-        Some(s) => s,
-        None => return,
-    };
-    let baud_str = baud.to_string();
-
-    #[cfg(target_os = "macos")]
-    let flag = "-f";
-    #[cfg(not(target_os = "macos"))]
-    let flag = "-F";
-
-    // 优先使用兼容 BusyBox 与 GNU coreutils 的精简参数集
-    let ok = Command::new("stty")
-        .args([
-            flag,
-            path_str,
-            &baud_str,
-            "raw",
-            "-echo",
-            "cs8",
-            "-cstopb",
-            "-parenb",
-            "-crtscts",
-            "-ixon",
-            "-ixoff",
-        ])
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
-
-    if !ok {
-        let _ = Command::new("stty")
-            .args([flag, path_str, &baud_str, "raw", "-echo"])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
+/// 仅对实际终端设置 8N1。使用已打开的描述符，避免二次打开串口。
+fn configure_uart_stty(file: &File, baud: u32) -> std::io::Result<()> {
+    use std::io::IsTerminal;
+    if !file.is_terminal() {
+        return Ok(());
     }
+    let status = Command::new("stty")
+        .arg(baud.to_string())
+        .args(["raw", "-echo", "cs8", "-cstopb", "-parenb", "-crtscts", "-ixon", "-ixoff"])
+        .stdin(Stdio::from(file.try_clone()?))
+        .status()?;
+    if !status.success() {
+        return Err(std::io::Error::other(format!("stty 配置 8N1 失败 ({status})")));
+    }
+    Ok(())
 }
 
 struct UartPort {
     path: PathBuf,
     baud: u32,
     file: Option<File>,
-    configured: bool,
     rx_buf: Vec<u8>,
     last_info_poll: Option<Instant>,
     usb_connected: Option<bool>,
@@ -230,7 +203,6 @@ impl UartPort {
             path,
             baud,
             file: None,
-            configured: false,
             rx_buf: Vec::with_capacity(64),
             last_info_poll: None,
             usb_connected: None,
@@ -239,10 +211,6 @@ impl UartPort {
 
     fn open_nonblocking(&mut self) -> Result<&mut File, std::io::Error> {
         if self.file.is_none() {
-            if !self.configured {
-                configure_uart_stty(&self.path, self.baud);
-                self.configured = true;
-            }
             let mut opts = OpenOptions::new();
             opts.read(true).write(true);
             #[cfg(unix)]
@@ -251,6 +219,7 @@ impl UartPort {
                 opts.custom_flags(O_NONBLOCK_FLAG);
             }
             let f = opts.open(&self.path)?;
+            configure_uart_stty(&f, self.baud)?;
             self.file = Some(f);
         }
         Ok(self.file.as_mut().expect("uart opened"))
@@ -258,7 +227,6 @@ impl UartPort {
 
     fn close(&mut self) {
         self.file = None;
-        self.configured = false;
         self.rx_buf.clear();
     }
 
@@ -353,32 +321,31 @@ impl Ch9329Transport {
 
     fn write_frame(&self, frame: &[u8]) -> Result<DeliveryMode, String> {
         let mut port = self.uart.lock().map_err(|_| "CH9329 串口锁异常".to_string())?;
-        if self.force_mock || !port.path.exists() {
+        if self.force_mock {
             port.close();
             return Ok(DeliveryMode::Simulated);
         }
 
         let path_copy = port.path.clone();
 
-        for attempt in 0..6 {
-            let write_res = match port.open_nonblocking() {
-                Ok(file) => file.write_all(frame),
-                Err(e) => Err(e),
-            };
-
-            match write_res {
-                Ok(()) => {
-                    let info = port.drain_rx();
-                    drop(port);
-                    self.record_ok();
-                    self.update_leds_from_info(info);
-                    return Ok(DeliveryMode::Hardware);
+        let mut remaining = frame;
+        let mut waits = 0;
+        const MAX_WAITS: usize = 5;
+        const RETRY_DELAY: Duration = Duration::from_millis(4);
+        while !remaining.is_empty() {
+            match port.open_nonblocking().and_then(|file| file.write(remaining)) {
+                Ok(0) => {
+                    port.close();
+                    return Err(format!("{} 串口写入 0 字节", path_copy.display()));
                 }
+                Ok(n) => remaining = &remaining[n..],
                 Err(e) if e.kind() == ErrorKind::WouldBlock => {
-                    if attempt < 5 {
-                        thread::sleep(Duration::from_millis(4));
+                    if waits < MAX_WAITS {
+                        waits += 1;
+                        thread::sleep(RETRY_DELAY);
                         continue;
                     }
+                    port.close();
                     self.record_busy(&path_copy);
                     return Err(format!("{} 串口写入超时 (EAGAIN)", path_copy.display()));
                 }
@@ -400,6 +367,10 @@ impl Ch9329Transport {
             }
         }
 
+        let info = port.drain_rx();
+        drop(port);
+        self.record_ok();
+        self.update_leds_from_info(info);
         Ok(DeliveryMode::Hardware)
     }
 
@@ -489,9 +460,9 @@ impl HidTransport for Ch9329Transport {
         if self.force_mock {
             return Ok("已重置 CH9329 模拟句柄".to_string());
         }
-        let _ = self.send_keyboard_report([0u8; 8]);
-        let _ = self.send_rel_mouse_report([0u8; 4]);
-        let _ = self.write_frame(&build_get_info_frame());
+        self.send_keyboard_report([0u8; 8])?;
+        self.send_rel_mouse_report([0u8; 4])?;
+        self.write_frame(&build_get_info_frame())?;
         Ok(format!(
             "已重连 CH9329 串口 ({} @ {} bps, ready={})",
             path_display,
@@ -585,13 +556,13 @@ mod tests {
     }
 
     #[test]
-    fn test_ch9329_missing_uart_falls_back_to_simulated() {
+    fn test_ch9329_missing_uart_returns_error() {
         let t = Ch9329Transport::new(PathBuf::from("/dev/nonexistent_ch9329_tty"), 9600, false);
         assert_eq!(t.backend_name(), "ch9329-uart");
         assert!(!t.keyboard_ready());
-        assert_eq!(t.send_keyboard_report([0u8; 8]).unwrap(), DeliveryMode::Simulated);
-        assert_eq!(t.send_rel_mouse_report([0u8; 4]).unwrap(), DeliveryMode::Simulated);
-        assert_eq!(t.send_abs_mouse_report([0u8; 6]).unwrap(), DeliveryMode::Simulated);
+        assert!(t.send_keyboard_report([0u8; 8]).is_err());
+        assert!(t.send_rel_mouse_report([0u8; 4]).is_err());
+        assert!(t.send_abs_mouse_report([0u8; 6]).is_err());
     }
 
     #[test]

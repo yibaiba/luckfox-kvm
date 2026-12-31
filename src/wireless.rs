@@ -8,7 +8,7 @@
 //! - RF_CE     -> R17 10kΩ 上拉至 3.3V（官方 Standby-II 自动发射模式，写入 W_TX_PAYLOAD 即发包，零 GPIO 冲突）
 //!
 //! 多主机切换原理：
-//! - 板上仅需 1 颗 SI24R1 发射模块，通过毫秒级切换 `RF_CH`（76/80/84/88，位于 2.476~2.488GHz 避开常用 Wi-Fi 信道）
+//! - 板上仅需 1 颗 SI24R1 发射模块，通过毫秒级切换 `RF_CH`（76/80/72/68，接收端必须使用相同映射）
 //!   与 5 字节目标地址 `TX_ADDR`/`RX_ADDR_P0` (`"KVM2" + host_id`)，即可一对多切换控制 1~4 台插着 CH552G 接收器的主机。
 //!
 //! 无线帧格式（固定 13 字节，适合 SI24R1 32 字节 FIFO 单包发送）：
@@ -16,6 +16,9 @@
 //! - `pkt_type = 0x01`: 8 字节 USB Boot Keyboard 报文
 //! - `pkt_type = 0x02`: 4 字节 USB Boot Relative Mouse 报文（后 4 字节补 0）
 //! - `pkt_type = 0x03`: 6 字节 USB Absolute Mouse 报文（后 2 字节补 0）
+
+#[cfg(any(test, target_os = "linux"))]
+mod ptx;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU8, Ordering};
@@ -58,10 +61,10 @@ pub const RF_SETUP_2MBPS_0DBM: u8 = 0x0E;
 /// 默认 SPI 时钟 4 MHz（SI24R1 / NRF24L01+ 支持最高 10 MHz，4 MHz 排针走线余量充足）
 pub const DEFAULT_SPI_SPEED_HZ: u32 = 4_000_000;
 
-/// 2.4G 目标主机对应射频信道（2400 + ch MHz：76/80/84/88，间隔 4MHz 避开 Wi-Fi 1/6/11 拥挤频段）
+/// 2.4G 目标主机对应射频信道（2400 + ch MHz：76/80/72/68，保留 CH1 和 CH2 的频点）
 pub fn rf_host_channel(host: u8) -> u8 {
     let h = host.clamp(1, MAX_RF_HOSTS);
-    72 + h * 4
+    [76, 80, 72, 68][usize::from(h - 1)]
 }
 
 /// 2.4G 目标主机 5 字节 TX/RX 管道地址（ASCII `"KVM2"` + host_id `1..=4`）
@@ -122,7 +125,7 @@ pub fn build_host_init_sequence(host: u8) -> Vec<Vec<u8>> {
         build_reg_write(REG_EN_RXADDR, 0x01),   // 开启 Pipe 0 接收 ACK
         build_reg_write(REG_SETUP_AW, 0x03),    // 5 字节管道地址宽度
         build_reg_write(REG_SETUP_RETR, 0x1A),  // 500us 间隔，最多重传 10 次
-        build_reg_write(REG_RF_CH, ch),         // 目标主机信道 76/80/84/88
+        build_reg_write(REG_RF_CH, ch),         // 目标主机信道 76/80/72/68
         build_reg_write(REG_RF_SETUP, RF_SETUP_2MBPS_0DBM),
         build_reg_write(REG_RX_PW_P0, WIRELESS_FRAME_LEN as u8),
         build_reg_write_multi(REG_TX_ADDR, &addr),
@@ -139,11 +142,13 @@ pub fn build_host_hop_sequence(host: u8) -> Vec<Vec<u8>> {
     let ch = rf_host_channel(host);
     let addr = rf_host_tx_addr(host);
     vec![
-        build_reg_write(REG_STATUS, 0x70),
+        build_reg_write(REG_CONFIG, CONFIG_POWER_DOWN_PTX),
         vec![CMD_FLUSH_TX],
+        build_reg_write(REG_STATUS, 0x70),
         build_reg_write(REG_RF_CH, ch),
         build_reg_write_multi(REG_TX_ADDR, &addr),
         build_reg_write_multi(REG_RX_ADDR_P0, &addr),
+        build_reg_write(REG_CONFIG, CONFIG_STANDBY_II_PTX),
     ]
 }
 
@@ -265,6 +270,9 @@ mod linux_spi {
                     std::io::Error::last_os_error()
                 ));
             }
+            if rc as usize != tx.len() {
+                return Err(format!("SPI 短传输，预期 {} 字节，实际 {rc}", tx.len()));
+            }
             Ok(rx)
         }
     }
@@ -275,7 +283,6 @@ mod linux_spi {
 struct SpiRadioState {
     #[cfg(target_os = "linux")]
     dev: Option<linux_spi::SpiDevice>,
-    initialized: bool,
     configured_host: Option<u8>,
     last_error: Option<String>,
 }
@@ -315,48 +322,16 @@ impl Wireless24gTransport {
 
         #[cfg(target_os = "linux")]
         {
-            if !self.spi_path.exists() {
-                return Ok(DeliveryMode::Simulated);
-            }
             let mut st = self.radio.lock().map_err(|_| "SPI 状态锁异常".to_string())?;
-            if st.dev.is_none() {
-                match linux_spi::SpiDevice::open(&self.spi_path, DEFAULT_SPI_SPEED_HZ) {
-                    Ok(dev) => {
-                        st.dev = Some(dev);
-                        st.initialized = false;
-                        st.configured_host = None;
-                        st.last_error = None;
-                    }
-                    Err(e) => {
-                        st.last_error = Some(e.clone());
-                        return Err(e);
-                    }
+            let tx_res = (|| {
+                if st.dev.is_none() {
+                    st.dev = Some(linux_spi::SpiDevice::open(&self.spi_path, DEFAULT_SPI_SPEED_HZ)?);
                 }
-            }
-
-            let need_init = !st.initialized;
-            let need_hop = st.configured_host != Some(host);
-            let tx_res: Result<(), String> = (|| {
-                let dev = st.dev.as_ref().ok_or_else(|| "SPI 设备未就绪".to_string())?;
-                if need_init {
-                    for cmd in build_host_init_sequence(host) {
-                        dev.transfer(&cmd)?;
-                    }
-                } else if need_hop {
-                    for cmd in build_host_hop_sequence(host) {
-                        dev.transfer(&cmd)?;
-                    }
-                }
-                // 清除上次 TX_DS / MAX_RT 标志，确保 CE=3.3V Standby-II 自动触发新一次发包
-                dev.transfer(&build_reg_write(REG_STATUS, 0x70))?;
-                let payload_cmd = build_tx_payload_cmd(&frame);
-                dev.transfer(&payload_cmd)?;
-                Ok(())
+                ptx::send(&st, host, &frame)
             })();
 
             match tx_res {
                 Ok(()) => {
-                    st.initialized = true;
                     st.configured_host = Some(host);
                     st.last_error = None;
                     return Ok(DeliveryMode::Hardware);
@@ -364,7 +339,6 @@ impl Wireless24gTransport {
                 Err(e) => {
                     // 传输失败后复位句柄，下次发送自动重开与重初始化
                     st.dev = None;
-                    st.initialized = false;
                     st.configured_host = None;
                     st.last_error = Some(e.clone());
                     return Err(e);
@@ -375,7 +349,7 @@ impl Wireless24gTransport {
         #[cfg(not(target_os = "linux"))]
         {
             let _ = (host, frame, &self.spi_path, &self.radio);
-            Ok(DeliveryMode::Simulated)
+            Err("无线 HID 需要 Linux spidev".into())
         }
     }
 }
@@ -386,15 +360,15 @@ impl HidTransport for Wireless24gTransport {
     }
 
     fn keyboard_ready(&self) -> bool {
-        self.spi_path.exists()
+        cfg!(target_os = "linux") && self.spi_path.exists()
     }
 
     fn rel_mouse_ready(&self) -> bool {
-        self.spi_path.exists()
+        cfg!(target_os = "linux") && self.spi_path.exists()
     }
 
     fn abs_mouse_ready(&self) -> bool {
-        self.spi_path.exists()
+        cfg!(target_os = "linux") && self.spi_path.exists()
     }
 
     fn send_keyboard_report(&self, report: [u8; 8]) -> Result<DeliveryMode, String> {
@@ -429,6 +403,13 @@ impl HidTransport for Wireless24gTransport {
         HidHealth::default()
     }
 
+    fn force_reconnect(&self) -> Result<String, String> {
+        *self.radio.lock().map_err(|_| "SPI 状态锁异常")? = SpiRadioState::default();
+        self.send_keyboard_report([0; 8])?;
+        self.send_rel_mouse_report([0; 4])?;
+        Ok("无线接收器已应答松键报文".into())
+    }
+
     fn active_rf_host(&self) -> u8 {
         self.active_host.load(Ordering::Relaxed)
     }
@@ -448,21 +429,18 @@ mod tests {
         assert_eq!(t.active_rf_host(), 1);
         assert_eq!(rf_host_channel(1), 76);
         assert_eq!(rf_host_channel(2), 80);
-        assert_eq!(rf_host_channel(3), 84);
-        assert_eq!(rf_host_channel(4), 88);
+        assert_eq!(rf_host_channel(3), 72);
+        assert_eq!(rf_host_channel(4), 68);
 
         let (h, ch, addr) = t.set_rf_host(3).expect("switch to CH3");
         assert_eq!(h, 3);
-        assert_eq!(ch, 84);
+        assert_eq!(ch, 72);
         assert_eq!(addr, [0x4B, 0x56, 0x4D, 0x32, 0x03]);
         assert_eq!(t.active_rf_host(), 3);
 
         assert!(t.set_rf_host(0).is_err());
         assert!(t.set_rf_host(5).is_err());
-        assert_eq!(
-            t.send_keyboard_report([0u8; 8]).unwrap(),
-            DeliveryMode::Simulated
-        );
+        assert!(t.send_keyboard_report([0u8; 8]).is_err());
     }
 
     #[test]
@@ -480,11 +458,12 @@ mod tests {
         assert!(init.contains(&vec![CMD_W_REGISTER | REG_RX_PW_P0, WIRELESS_FRAME_LEN as u8]));
 
         let hop = build_host_hop_sequence(3);
-        assert_eq!(hop[0], vec![CMD_W_REGISTER | REG_STATUS, 0x70]);
+        assert_eq!(hop[0], vec![CMD_W_REGISTER | REG_CONFIG, CONFIG_POWER_DOWN_PTX]);
+        assert_eq!(hop[2], vec![CMD_W_REGISTER | REG_STATUS, 0x70]);
         assert_eq!(hop[1], vec![CMD_FLUSH_TX]);
-        assert_eq!(hop[2], vec![CMD_W_REGISTER | REG_RF_CH, 84]);
-        assert_eq!(hop[3], vec![CMD_W_REGISTER | REG_TX_ADDR, 0x4B, 0x56, 0x4D, 0x32, 0x03]);
-        assert_eq!(hop[4], vec![CMD_W_REGISTER | REG_RX_ADDR_P0, 0x4B, 0x56, 0x4D, 0x32, 0x03]);
+        assert_eq!(hop[3], vec![CMD_W_REGISTER | REG_RF_CH, 72]);
+        assert_eq!(hop[4], vec![CMD_W_REGISTER | REG_TX_ADDR, 0x4B, 0x56, 0x4D, 0x32, 0x03]);
+        assert_eq!(hop[5], vec![CMD_W_REGISTER | REG_RX_ADDR_P0, 0x4B, 0x56, 0x4D, 0x32, 0x03]);
 
         let frame = encode_wireless_frame(PKT_TYPE_KEYBOARD, 7, [0x02, 0, 0x04, 0, 0, 0, 0, 0]);
         assert!(verify_wireless_frame(&frame));

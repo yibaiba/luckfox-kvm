@@ -1,71 +1,88 @@
 #!/bin/sh
-# 阶段二：MS2109 HDMI USB 采集棒防踩坑推流桥接脚本（在 Luckfox 板端运行）
-#
-# 借鉴 PiKVM (ustreamer) 与 One-KVM 的 MS2109 核心避坑策略：
-# 1. 先解绑与 MS2109 (534d:2109) 冲突的 snd-usb-audio 音频驱动，避免 UVC 抢占卡死。
-# 2. 严格强制使用 hardware MJPEG（切勿拉取 YUYV，USB 2.0 带宽会瞬间打爆并死流）。
-# 3. 通过命名管道 (FIFO) 向 luckfox-kvm 输出裸 MJPEG 流，避开 ARMv7 musl time64_t V4L2 ioctl 冲突。
-# 4. 内置自动重启循环：当目标主机重启或切换 BIOS/OS 分辨率导致 MS2109 短暂掉流时自动恢复。
+# Keep UAC bound. Only auto-select MS2109 UVC capture interfaces, never ISP nodes.
+set -eu
+PIPE_PATH=${PIPE_PATH:-/tmp/luckfox_mjpeg.pipe}
+RES=${RES:-1280x720}
+FPS=${FPS:-30}
+requested=${VIDEO_DEV:-}
 
-set -u
-
-VIDEO_DEV="${VIDEO_DEV:-/dev/video0}"
-PIPE_PATH="${PIPE_PATH:-/tmp/luckfox_mjpeg.pipe}"
-RES="${RES:-1280x720}"
-FPS="${FPS:-30}"
-
-# 1. 解绑 MS2109 的 snd-usb-audio 接口（VID=534d, PID=2109）
-unbind_ms2109_audio() {
-  for dev_dir in /sys/bus/usb/drivers/snd-usb-audio/*; do
-    [ -e "$dev_dir" ] || continue
-    parent="$(dirname "$(readlink -f "$dev_dir")")"
-    vid="$(cat "$parent/idVendor" 2>/dev/null || true)"
-    pid="$(cat "$parent/idProduct" 2>/dev/null || true)"
-    if [ "$vid" = "534d" ] && [ "$pid" = "2109" ]; then
-      iface="$(basename "$dev_dir")"
-      echo "[MS2109] 解绑冲突的 snd-usb-audio 接口: $iface"
-      printf "%s" "$iface" > /sys/bus/usb/drivers/snd-usb-audio/unbind 2>/dev/null || true
+find_camera() {
+  for entry in /sys/class/video4linux/video*; do
+    [ -r "$entry/index" ] && [ "$(cat "$entry/index")" = 0 ] || continue
+    iface=$(readlink -f "$entry/device") || continue
+    [ "$(basename "$(readlink -f "$iface/driver")")" = uvcvideo ] || continue
+    node="/dev/${entry##*/}"
+    [ -c "$node" ] || continue
+    if [ -n "$requested" ]; then
+      [ "$node" = "$(readlink -f "$requested")" ] || continue
+    else
+      [ "$(cat "$iface/../idVendor")" = 534d ] || continue
+      [ "$(cat "$iface/../idProduct")" = 2109 ] || continue
     fi
+    printf '%s\n' "$node"
+    return 0
   done
+  return 1
 }
 
-unbind_ms2109_audio
+read_profile() {
+  [ -f /tmp/luckfox_video.env ] || return 0
+  while IFS='=' read -r key value; do
+    case "$key=$value" in
+      RES=1920x1080|RES=1280x720|RES=640x480) RES=$value ;;
+      FPS=15|FPS=30) FPS=$value ;;
+      *) echo "无效的视频配置项" >&2; return 1 ;;
+    esac
+  done < /tmp/luckfox_video.env
+}
 
-if [ ! -p "$PIPE_PATH" ]; then
-  rm -f "$PIPE_PATH"
-  mkfifo "$PIPE_PATH"
-fi
-
-echo "[MS2109] 命名管道已就绪: $PIPE_PATH"
-echo "[MS2109] 请确保主程序已带参数启动：/root/luckfox-kvm --video-pipe $PIPE_PATH"
-
-while true; do
-  # 若网页端切换了画质档位，每次循环自动热读 /tmp/luckfox_video.env
-  [ -f /tmp/luckfox_video.env ] && . /tmp/luckfox_video.env
-  if [ ! -e "$VIDEO_DEV" ]; then
-    echo "[MS2109] 等待 $VIDEO_DEV 上线..."
-    sleep 1
-    continue
-  fi
-
-  unbind_ms2109_audio
-
+capture() {
   if command -v ffmpeg >/dev/null 2>&1; then
-    echo "[MS2109] 使用 ffmpeg 硬件 MJPEG 直通采集 ($RES @ ${FPS}fps) -> $PIPE_PATH"
-    ffmpeg -hide_banner -loglevel warning \
-      -f v4l2 -input_format mjpeg -video_size "$RES" -framerate "$FPS" -i "$VIDEO_DEV" \
-      -c:v copy -f mjpeg - > "$PIPE_PATH" || true
-  elif command -v v4l2-ctl >/dev/null 2>&1; then
-    W="${RES%x*}"
-    H="${RES#*x}"
-    echo "[MS2109] 使用 v4l2-ctl 设置 MJPG ($RES) 并推送 -> $PIPE_PATH"
-    v4l2-ctl -d "$VIDEO_DEV" --set-fmt-video="width=$W,height=$H,pixelformat=MJPG" || true
-    v4l2-ctl -d "$VIDEO_DEV" --stream-mmap=4 --stream-to="$PIPE_PATH" || true
+    exec ffmpeg -nostdin -hide_banner -loglevel warning -f v4l2 -input_format mjpeg \
+      -video_size "$RES" -framerate "$FPS" -i "$VIDEO_DEV" -c:v copy -f mjpeg - > "$PIPE_PATH"
   else
-    echo "错误：板端未找到 ffmpeg 或 v4l2-ctl，请在 Buildroot 中启用其一（或改用 ustreamer）。"
-    exit 1
+    exec v4l2-ctl -d "$VIDEO_DEV" --set-fmt-video="width=${RES%x*},height=${RES#*x},pixelformat=MJPG" \
+      --set-parm="$FPS" --stream-mmap=4 --stream-to="$PIPE_PATH"
   fi
+}
 
-  echo "[MS2109] 采集流中断（可能为目标主机分辨率切换/重启），1 秒后自动重连..."
+# Restart only the process launched by this bridge on a profile change.
+run_stream() {
+  profile="$RES/$FPS"
+  capture &
+  child=$!
+  trap 'kill "$child"; exit 1' HUP INT TERM
+  while kill -0 "$child" 2>/dev/null; do
+    sleep 1
+    if ! read_profile; then
+      kill "$child"
+      exit 1
+    fi
+    if [ "$profile" != "$RES/$FPS" ]; then
+      kill "$child"
+      break
+    fi
+  done
+  trap - HUP INT TERM
+  wait "$child" || echo "[UVC] 采集进程退出，退出码 $?" >&2
+}
+
+if [ "${1:-}" = --detect ]; then
+  find_camera || { echo "未找到匹配的 USB UVC 采集节点" >&2; exit 1; }
+  exit 0
+fi
+command -v ffmpeg >/dev/null 2>&1 || command -v v4l2-ctl >/dev/null 2>&1 || {
+  echo "需要 ffmpeg 或 v4l2-ctl" >&2
+  exit 1
+}
+[ -p "$PIPE_PATH" ] || mkfifo -m 600 "$PIPE_PATH"
+while true; do
+  read_profile
+  if VIDEO_DEV=$(find_camera); then
+    echo "[UVC] $VIDEO_DEV $RES @ $FPS -> $PIPE_PATH"
+    run_stream
+  else
+    echo "[UVC] 等待 ${requested:-534d:2109} 上线" >&2
+  fi
   sleep 1
 done

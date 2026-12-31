@@ -108,6 +108,19 @@ pub struct VideoManager {
     max_viewers: usize,
 }
 
+fn write_profile(temp: &str, content: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut file = File::create_new(temp)?;
+    let result = file.write_all(content.as_bytes())
+        .and_then(|_| std::fs::rename(temp, "/tmp/luckfox_video.env"));
+    if result.is_err() {
+        if let Err(err) = std::fs::remove_file(temp) {
+            eprintln!("无法清理视频配置临时文件 {err}");
+        }
+    }
+    result
+}
+
 impl VideoManager {
     pub fn new(device_path: PathBuf, max_viewers: usize) -> Arc<Self> {
         Arc::new(Self {
@@ -134,17 +147,14 @@ impl VideoManager {
 
     /// 切换画质/帧率档位，并将配置写入 `/tmp/luckfox_video.env` 供 MS2109 采集脚本热重载
     pub fn set_profile(&self, next: VideoProfile, apply_hardware: bool) -> Result<VideoProfile, String> {
-        if let Ok(mut g) = self.profile.lock() {
-            *g = next;
-        }
+        let mut current = self.profile.lock().map_err(|_| "视频配置锁异常")?;
         if apply_hardware {
+            // Replace atomically so the capture process never sees a partial profile.
+            let temp = format!("/tmp/luckfox_video.{}.tmp", std::process::id());
             let env_text = format!("RES={}\nFPS={}\n", next.resolution(), next.target_fps());
-            let _ = std::fs::write("/tmp/luckfox_video.env", env_text);
-            // 若板端正在运行 start_video_ms2109.sh 的 ffmpeg 进程，平滑重启以应用新分辨率
-            let _ = std::process::Command::new("sh")
-                .args(["-c", "killall ffmpeg 2>/dev/null || true"])
-                .status();
+            write_profile(&temp, &env_text).map_err(|e| format!("视频配置写入失败 {e}"))?;
         }
+        *current = next;
         Ok(next)
     }
 
@@ -153,7 +163,18 @@ impl VideoManager {
     }
 
     pub fn is_present(&self) -> bool {
-        self.device_path.exists()
+        let Ok(path) = self.device_path.canonicalize() else {
+            return false;
+        };
+        #[cfg(target_os = "linux")]
+        if let Ok(index) = path.strip_prefix("/dev") {
+            if index.to_string_lossy().strip_prefix("video").is_some_and(|n| n.parse::<u32>().is_ok()) {
+                let node = Path::new("/sys/class/video4linux").join(index);
+                return node.join("device/driver").canonicalize().is_ok_and(|p| p.ends_with("uvcvideo"))
+                    && std::fs::read_to_string(node.join("index")).is_ok_and(|s| s.trim() == "0");
+            }
+        }
+        path.exists()
     }
 
     /// 校验是否为完整 JPEG 帧（以 `FF D8` 开头、`FF D9` 结尾且不超过内存上限）

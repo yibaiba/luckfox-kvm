@@ -1,6 +1,6 @@
-# Luckfox Pico Mini B IP KVM — 纯 Rust 固件与空间玻璃控制台 (`v0.8.1`)
+# Luckfox Pico Mini B IP KVM — 纯 Rust 固件与空间玻璃控制台 (`v0.8.2`)
 
-> **硬件更新**　[v3.6.2 工程样板](hardware/v3.6.2/README.md)改用 J_HOST 跳线给 Mini B 供电，J1 需要通过 CC 通告 3 A 的 5 V 电源。尚未实装，先确认 USB-C 焊接和 SW3 实物。v3.6、v3.6.1 文件仅供追溯。
+> **硬件更新**　推荐使用 [v3.6.3 手焊友好全贴片版](hardware/v3.6.3/README.md)：三口统一全贴片 USB-C（`GCT USB4110-GF-A`）、零无引脚 WSON、支持任意普通 5 V 充电头 / 电脑 USB 口供电，已通过 KiCad 10.0.9 四层 DRC（0 错误 / 0 未连接）与 20 组 3D 零干涉审计（工程样板尚未实装首板）。v3.6 / v3.6.1 / v3.6.2 文件仅供追溯。
 
 [![CI](https://github.com/yibaiba/luckfox-kvm/actions/workflows/ci.yml/badge.svg)](https://github.com/yibaiba/luckfox-kvm/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -10,7 +10,7 @@
 专为 **Luckfox Pico Mini B（RV1103 / 64 MB DDR2 / Linux 32.8 MB 可用 RAM）** 打造的纯 Rust IP KVM 固件与离线 Web 控制台。  
 综合借鉴 **LuckfoxTECH/kvm (PicoKVM / JetKVM)**、**RustyNanoKVM**、**RustKVM**、**PiKVM (`ustreamer`)**、**Sipeed NanoKVM** 与 **One-KVM** 的实战架构与避坑经验：
 
-- **极致轻量**：仅依赖 **1 个外部 Rust crate (`tiny_http`)**、**零 C 依赖**、**零外部 CDN**，ARMv7 musl 全静态二进制 **~1.1 MB**，实测板端常驻内存 **`VmRSS ≈ 1.1 MB`**。
+- **极致轻量**：仅依赖 **1 个外部 Rust crate (`tiny_http`)**、**零 C 依赖**、**零外部 CDN**，ARMv7 musl 全静态二进制 **约 1.24 MiB**，v0.8.2 临时双模实例启动后单次采样 **`VmRSS = 1248 kB`**。
 - **即插即用**：一条 Type-C 线直连目标电脑，同时提供 USB 实体键盘、相对鼠标、1:1 绝对鼠标、ADB 调试、RNDIS 网卡与按需挂载的 USB 虚拟 U 盘/光驱。
 
 > 硬件避坑与实板踩坑记录见：[docs/PITFALLS.md](docs/PITFALLS.md)
@@ -53,7 +53,7 @@ cargo run -- --bind 127.0.0.1:8080 --mock
 
 ---
 
-载板使用 USB Host 和 CH9329。请按[载板启动步骤](hardware/v3.6.2/README.md#载板启动)配置 GPIO、串口、SPI 和 MJPEG 帧源。
+载板使用 USB Host 和 CH9329。请按[首板通电检查清单](hardware/v3.6.3/README.md#首板通电检查清单)与[载板启动步骤](hardware/v3.6.1/README.md#载板启动)配置 GPIO、串口、SPI 和 MJPEG 帧源。
 
 ## 2. 交叉编译并部署到 Luckfox Pico Mini B
 

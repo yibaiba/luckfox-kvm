@@ -4253,7 +4253,7 @@
 
         readOnlyLocked = Boolean(d.read_only);
         btnReadOnly.setAttribute('aria-pressed', String(readOnlyLocked));
-        btnReadOnly.textContent = d.hw_read_only ? '硬件只读' : (d.sw_read_only ? '只读中' : '只读');
+        btnReadOnly.textContent = d.ro_gpio_fault ? '只读故障' : d.hw_read_only ? '硬件只读' : (d.sw_read_only ? '只读中' : '只读');
 
         const capsOn = Boolean(d.leds && d.leds.caps);
         const ledTxt = `CAPS ${capsOn ? '开' : '关'} · NUM ${d.leds && d.leds.num ? '开' : '关'}`;
@@ -4306,7 +4306,8 @@
           applyTargetOsState(d.target_os, d.target_os_label, d.target_os_mode, d.target_os_source, d.target_os_detail);
         }
 
-        if (d.hid_health !== 'ok' && d.hid_last_error) { alertStrip.textContent = `HID 异常 (${d.hid_health}): ${d.hid_last_error}`; alertStrip.classList.add('show'); }
+        if (d.ro_gpio_fault) { alertStrip.textContent = '只读 GPIO 读取失败，已锁定写操作。请检查引脚配置和读取权限。'; alertStrip.classList.add('show'); }
+        else if (d.hid_health !== 'ok' && d.hid_last_error) { alertStrip.textContent = `HID 异常 (${d.hid_health}): ${d.hid_last_error}`; alertStrip.classList.add('show'); }
         else if (d.read_only) { alertStrip.textContent = d.hw_read_only ? '硬件只读开关已开启，已拦截一切写入' : '软件只读锁已开启'; alertStrip.classList.add('show'); }
         else alertStrip.classList.remove('show');
 

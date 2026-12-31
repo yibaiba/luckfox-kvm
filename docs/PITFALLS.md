@@ -30,9 +30,9 @@
 - **踩坑现象**：`armv7-unknown-linux-musleabihf`（musl 1.2+）默认使用 64 位 `time_t`，手写 32 位 `struct v4l2_buffer` 调用 `VIDIOC_QBUF/DQBUF` 极易因结构体尺寸不匹配导致 `ENOTTY`/`EINVAL`；同时直接 FFI 链接瑞芯微 `uClibc` 闭源库也会冲突。
 - **本原型防御**：为彻底规避交叉 ABI 风险，主服务保持**零 C 依赖纯 Rust 静态编译**，视频帧通过命名管道（`--video-pipe`）或 `POST /api/video/ingest` 接入原生 `ffmpeg` / `v4l2-ctl` / `ustreamer` 或未来 `uClibc` RKMPI 编码子进程。
 
-## 6. MS2109 的 `snd-usb-audio` 抢占与 `YUYV` 带宽爆死（PiKVM / One-KVM）
-- **踩坑现象**：廉价 MS2109 (`534d:2109`) 同时上报视频与音频接口，Linux 音频驱动抢占会导致 `/dev/video0` 冻屏；若误拉未压缩 `YUYV`，USB 2.0 带宽会瞬间打满死流。
-- **本原型防御**：提供 [scripts/99-ms2109-kvm.rules](../scripts/99-ms2109-kvm.rules) 与 [scripts/start_video_ms2109.sh](../scripts/start_video_ms2109.sh)，自动解绑 `snd-usb-audio`，强制硬件 `MJPEG` 直通并在 HDMI 分辨率切换断流后自动重连。
+## 6. MS2109 的 UVC 与 UAC 同时采集
+
+Mini B 的 `/dev/video0` 可能是 MIPI，声卡 0 也可能是板载编解码器。[采集桥](../scripts/start_video_ms2109.sh) 用 `--detect` 查找 534d:2109 的 UVC 图像节点，使用硬件 MJPEG 并保留 USB 音频驱动。已安装旧 udev 规则的系统需要换用[新规则](../scripts/99-ms2109-kvm.rules)，重载规则并重新插拔。检查 `CONFIG_SND_USB_AUDIO` 和实际 ALSA 录音节点，再按[载板说明](../hardware/v3.6.1/README.md#载板启动)运行。缺少帧源时仅传 `--video` 不会产生视频。
 
 ## 7. MS2109 偶发半帧/坏帧与慢速客户端延迟螺旋 / 64MB RAM OOM（ustreamer / RustyNanoKVM）
 - **踩坑现象**：MS2109 在静态画面或切分辨率时可能吐出不完整 JPEG；如果服务器按队列缓存历史帧，慢网络会导致延迟滚雪球到几秒甚至撑爆 64MB 内存。

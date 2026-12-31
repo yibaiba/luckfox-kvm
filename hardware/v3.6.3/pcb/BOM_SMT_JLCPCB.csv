@@ -1,0 +1,33 @@
+﻿Comment,Designator,Footprint,Quantity,LCSC Part #,Mount Type,Description
+100nF/50V,"C2,C21,C32,C33,C18,C12,C13,C23,C24,C31,C5,C15",C_0603_1608Metric,12,C14663,SMT,100nF/50V / C_0603_1608Metric
+T520B107M006ATE070,"C14,C16",CP_EIA-3528-21_Kemet-B,2,C156457,SMT,100uF 6.3V low-ESR polymer 70mOhm (Pin1=+ Left)
+10uF/25V,"C1,C29,C3,C19,C20,C22,C4",C_0805_2012Metric,7,C15850,SMT,10uF/25V / C_0805_2012Metric
+100uF/6.3V_Tant,C17,CP_EIA-3528-21_Kemet-B,1,C16133,SMT,"AMS1117-3.3 Output Stability & Wi-Fi TX Burst Tantalum Cap 100uF/6.3V Case-B (Pin1=+ Left, JLCPCB Basic)"
+SL2.1A,U4,SOP-16_3.9x9.9mm_P1.27mm,1,C192893,SMT,CoreChips SL2.1A 4-Port High-Speed USB 2.0 Hub
+4.7uF/16V,"C9,C8,C7",C_0603_1608Metric,3,C19666,SMT,4.7uF/16V / C_0603_1608Metric
+1k,R3,R_0603_1608Metric,1,C21190,SMT,LED1 Power Current Limit 1k
+100R,R23,R_0603_1608Metric,1,C22775,SMT,Mini B recovery switch series resistor 100R (matches official schematic)
+Blue,LED2,LED_0805_2012Metric,1,C2293,SMT,"KVM Activity / Lock Status LED (KT-0805B Blue, Pin1=Cathode Left)"
+Green,LED1,LED_0805_2012Metric,1,C2297,SMT,"3.3V Power Indicator LED (KT-0805G Green, Pin1=Cathode Left)"
+330R,"R7,R4,R5",R_0603_1608Metric,3,C23138,SMT,330R / R_0603_1608Metric
+4.7k,"R8,R9",R_0603_1608Metric,2,C23162,SMT,4.7k / R_0603_1608Metric
+4.7R,R24,R_0603_1608Metric,1,C23164,SMT,SL2.1A pin 11 supply filter resistor 4.7R
+5.1k,"R1,R2,R13,R14,R15,R16,R18",R_0603_1608Metric,7,C23186,SMT,5.1k / R_0603_1608Metric
+6.8k,R20,R_0603_1608Metric,1,C23212,SMT,"SW3 Pos2 (CH2) Pulldown 6.8k -> Mini B ADC ~683/1023 (>140-cnt margin, JLCPCB Basic)"
+10k,"R21,R17,R6",R_0603_1608Metric,3,C25804,SMT,10k / R_0603_1608Metric
+CH9329,U5,SOP-16_3.9x9.9mm_P1.27mm,1,C2838834,SMT,WCH CH9329 UART4-to-USB Driverless Keyboard + Abs/Rel Mouse HID (SOP-16)
+EL357N_SOP4,"U2,U3",Opto_EL357N_SOP4,2,C29981,SMT,EL357N_SOP4 / Opto_EL357N_SOP4
+SMBJ5.0A,D2,D_SMB_DO-214AA,1,C320217,SMT,"5V 600W Unidirectional TVS (Pin1=Cathode Left VBUS_5V, Pin2=Anode GND)"
+20k,R27,R_0603_1608Metric,1,C4184,SMT,TPS2553 USB-A group current limit 20k -> 1.295A typ
+2.2k,R19,R_0603_1608Metric,1,C4190,SMT,"SW3 Pos1 (CH1) Pulldown 2.2k -> Mini B ADC ~403/1023 (>130-cnt margin, JLCPCB Basic)"
+BOOT_REC_3x6,SW2,SW_Tactile_SMD_3x6x2.5mm,1,C5116372,SMT,Recovery Boot Button 3x6x2.5mm (1.8V Safe GP15 via R23 100R -> GND)
+USB4110-GF-A,"J1,J_HOST,J_HID",USB_C_Receptacle_GCT_USB4110-GF-A,3,C5143397,SMT,USB4110-GF-A / USB_C_Receptacle_GCT_USB4110-GF-A
+TXU0202DCUR,U9,VSSOP-8_DCU_P0.5,1,C5186957,SMT,UART Ioff translator A 3V3 B VBUS_HID
+SMD1812P260TF,F1,Fuse_1812_4532Metric,1,C519813,SMT,1812 Resettable PTC Fuse 2.6A/12V (15mOhm -> <0.05V drop)
+TPS2553DBVR,U14,SOT-23-6_DBV,1,C55266,SMT,"Grouped USB-A soft-start & current-limit switch (1.295A typ, SOT-23-6)"
+AMS1117-3.3,U8,SOT-223-3_AMS1117,1,C6186,SMT,Dedicated 3.3V 1A LDO for Wi-Fi/BT (6 thermal vias outside stencil + C17 Tantalum)
+USBLC6-2SC6,U6,SOT-23-6,1,C7519,SMT,Target PC J_HID +/-15kV Low-Cap (2.5pF) USB 2.0 ESD Protection Array
+B5819W,D1,D_SOD-123,1,C8598,SMT,"Anti-Backfeed Schottky VBUS_5V(A)->MINI_5V(K, U1.1) prevents ADB-to-carrier backfeed (JLCPCB Basic)"
+U.FL-R-SMT-1,J_ANT,ANT-SMD_UFL-R-SMT-1-10,1,C88373,SMT,Hirose U.FL / IPEX-1 50-Ohm RF Coaxial Socket (F.Cu center keepout enforced)
+12MHz_3225,X1,Crystal_SMD_3225-4Pin,1,C9002,SMT,"12MHz +/-10ppm 20pF Crystal (YXC X322512MSB4SI, no external load caps per SL2.1A Fig 18)"
+BL-M8821CU1,U7,WIRELM-SMD_BL-M8821CU1_22P,1,C9900083656,SMT,Built-In Dual-Band 2.4G/5G Wi-Fi 5 + BT 4.2 USB 2.0 Module (BL-M8821CU1 / RTL8821CU; compat BL-M8723DU1)

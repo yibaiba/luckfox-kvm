@@ -555,30 +555,36 @@ pub fn is_usb_capture_card(desc: &str) -> bool {
         || lower.contains("uac")
 }
 
-/// 自动探测 Linux 系统上最匹配的 USB HDMI 采集录音设备
-pub fn detect_best_uac_capture_device() -> Option<AudioDeviceInfo> {
-    let cards_text = fs::read_to_string("/proc/asound/cards").unwrap_or_default();
-    let cards = parse_proc_asound_cards(&cards_text);
+fn capture_identity(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    ["ms2109", "ms2130", "hdmi", "capture"].iter().any(|tag| name.contains(tag))
+}
 
-    let mut found = Vec::new();
-    for (card_id, desc) in &cards {
-        let pcm = PathBuf::from(format!("/dev/snd/pcmC{card_id}D0c"));
-        if pcm.exists() {
-            found.push(AudioDeviceInfo {
-                card: *card_id,
-                device: 0,
-                name: desc.clone(),
-                pcm_path: pcm,
-                is_usb_capture: is_usb_capture_card(desc),
-            });
-        }
+fn usb_card_name(card: u32) -> Option<String> {
+    let device = PathBuf::from(format!("/sys/class/sound/card{card}/device")).canonicalize().ok()?;
+    let usb = device.ancestors().find(|p| p.join("idVendor").exists())?;
+    let vid = fs::read_to_string(usb.join("idVendor")).ok()?;
+    let pid = fs::read_to_string(usb.join("idProduct")).ok()?;
+    if (vid.trim(), pid.trim()) == ("534d", "2109") {
+        return Some("MS2109 USB Audio".into());
     }
-    // 优先返回 USB HDMI 采集声卡（例如 card 1 MS2109/MS2130），而非板载默认 MIC/Codec
-    if let Some(usb) = found.iter().find(|d| d.is_usb_capture).cloned() {
-        return Some(usb);
-    }
-    // 兜底：若存在高序号 card>=1 的录音设备则选它，否则仅在明确需要时返回
-    found.into_iter().find(|d| d.card >= 1)
+    let name = fs::read_to_string(usb.join("product")).ok()?;
+    capture_identity(&name).then(|| name.trim().to_owned())
+}
+
+/// 精简内核可能不提供 /proc/asound/cards。只自动选择有采集棒标识的录音端点。
+pub fn detect_best_uac_capture_device() -> Option<AudioDeviceInfo> {
+    let cards = fs::read_to_string("/proc/asound/cards")
+        .map(|s| parse_proc_asound_cards(&s)).unwrap_or_default();
+    fs::read_dir("/dev/snd").ok()?.filter_map(|entry| {
+        let pcm_path = entry.ok()?.path();
+        let (card, device) = parse_pcm_card_dev(pcm_path.to_str()?)?;
+        let name = usb_card_name(card).or_else(|| {
+            cards.iter().find(|(n, desc)| *n == card && capture_identity(desc))
+                .map(|(_, desc)| desc.to_owned())
+        })?;
+        Some(AudioDeviceInfo { card, device, name, pcm_path, is_usb_capture: true })
+    }).min_by_key(|info| (info.card, info.device))
 }
 
 // =============================================================================
@@ -796,6 +802,7 @@ mod linux_alsa {
     const SNDRV_PCM_IOCTL_HW_PARAMS: IoctlReq =
         ioctl_dir_type_nr_size(3, b'A', 0x11, std::mem::size_of::<SndPcmHwParams>());
     const SNDRV_PCM_IOCTL_PREPARE: IoctlReq = ioctl_dir_type_nr_size(0, b'A', 0x40, 0);
+    const SNDRV_PCM_IOCTL_START: IoctlReq = ioctl_dir_type_nr_size(0, b'A', 0x42, 0);
     const SNDRV_PCM_IOCTL_READI_FRAMES: IoctlReq =
         ioctl_dir_type_nr_size(2, b'A', 0x51, std::mem::size_of::<SndXferi>());
 
@@ -863,6 +870,18 @@ mod linux_alsa {
         revents: i16,
     }
     const POLLIN: i16 = 0x0001;
+    const POLLHUP: i16 = 0x0010;
+    const POLLNVAL: i16 = 0x0020;
+
+    fn start_capture(fd: i32) -> Result<(), String> {
+        for (request, op) in [(SNDRV_PCM_IOCTL_PREPARE, "PREPARE"), (SNDRV_PCM_IOCTL_START, "START")] {
+            // SAFETY: both requests operate on the open capture descriptor without a payload.
+            if unsafe { ioctl(fd, request) } < 0 {
+                return Err(format!("ALSA {op} 失败 {}", std::io::Error::last_os_error()));
+            }
+        }
+        Ok(())
+    }
     const O_NONBLOCK: i32 = 0x800;
 
     extern "C" {
@@ -919,14 +938,7 @@ mod linux_alsa {
                 ));
             }
         }
-        unsafe {
-            if ioctl(fd, SNDRV_PCM_IOCTL_PREPARE) < 0 {
-                return Err(format!(
-                    "ALSA PREPARE 失败: {}",
-                    std::io::Error::last_os_error()
-                ));
-            }
-        }
+        start_capture(fd)?;
 
         let hw_frame_bytes = (actual_ch as usize) * 2;
         let mut buf = vec![0u8; CHUNK_FRAMES * hw_frame_bytes];
@@ -937,6 +949,16 @@ mod linux_alsa {
                 revents: 0,
             };
             let prc = unsafe { poll(&mut pfd, 1, 100) };
+            if prc < 0 {
+                let err = std::io::Error::last_os_error();
+                if err.kind() == std::io::ErrorKind::Interrupted {
+                    continue;
+                }
+                return Err(format!("ALSA poll 失败 {err}"));
+            }
+            if pfd.revents & (POLLHUP | POLLNVAL) != 0 {
+                return Err(format!("ALSA 设备断开，poll 事件 {:#x}", pfd.revents));
+            }
             if prc == 0 {
                 continue;
             }
@@ -952,9 +974,9 @@ mod linux_alsa {
                 if err.kind() == std::io::ErrorKind::WouldBlock {
                     continue;
                 }
-                // EPIPE (32) = overrun，重新 PREPARE 即可无缝恢复
+                // EPIPE (32) = overrun，poll 前须重新启动采集
                 if err.raw_os_error() == Some(32) {
-                    let _ = unsafe { ioctl(fd, SNDRV_PCM_IOCTL_PREPARE) };
+                    start_capture(fd)?;
                     continue;
                 }
                 return Err(format!("ALSA READI_FRAMES 失败: {err}"));
@@ -1012,6 +1034,8 @@ mod tests {
  1 [MS2109         ]: USB-Audio - MS2109\n\
                       MACROSILICON MS2109 at usb-ffb00000.usb-1.1, high speed\n";
         let cards = parse_proc_asound_cards(sample);
+        assert!(!capture_identity("USB-Audio - USB Microphone"));
+        assert!(capture_identity("MS2130"));
         assert_eq!(cards.len(), 2);
         assert_eq!(cards[0].0, 0);
         assert!(!is_usb_capture_card(&cards[0].1));

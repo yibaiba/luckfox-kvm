@@ -20,7 +20,7 @@ fn main() {
     let (kbd_status, rel_mouse_status, abs_mouse_status) =
         if state.config.hid_mode == HidMode::Dual {
             let tag = format!(
-                "v3.3 双模自动切换 (UART {} @ {}bps + SPI {} + SW3={})",
+                "双模自动切换 (UART {} @ {}bps + SPI {} + SW3={})",
                 state.config.uart_dev.display(),
                 state.config.uart_baud,
                 state.config.spi_dev.display(),
@@ -31,6 +31,12 @@ fn main() {
                     .map(|p| p.display().to_string())
                     .unwrap_or_else(|| "未开启".to_string())
             );
+            (tag.clone(), tag.clone(), tag)
+        } else if state.config.hid_mode == HidMode::Mock {
+            let tag = "本地模拟".to_string();
+            (tag.clone(), tag.clone(), tag)
+        } else if state.config.hid_mode == HidMode::Wireless24g {
+            let tag = format!("2.4G SPI 设备 {}", state.config.spi_dev.display());
             (tag.clone(), tag.clone(), tag)
         } else if state.config.hid_mode == HidMode::Ble {
             let tag = format!(
@@ -47,7 +53,7 @@ fn main() {
                 )
             } else {
                 format!(
-                    "本地模拟 ({} 不存在)",
+                    "设备未就绪 ({})",
                     state.config.uart_dev.display()
                 )
             };
@@ -57,7 +63,7 @@ fn main() {
                 format!("硬件就绪 ({})", state.config.hid_keyboard_dev.display())
             } else {
                 format!(
-                    "本地模拟 ({} 不存在)",
+                    "设备未就绪 ({})",
                     state.config.hid_keyboard_dev.display()
                 )
             };
@@ -65,7 +71,7 @@ fn main() {
                 format!("硬件就绪 ({})", state.config.hid_rel_mouse_dev.display())
             } else {
                 format!(
-                    "本地模拟 ({} 不存在)",
+                    "设备未就绪 ({})",
                     state.config.hid_rel_mouse_dev.display()
                 )
             };
@@ -73,7 +79,7 @@ fn main() {
                 format!("硬件就绪 ({})", state.config.hid_abs_mouse_dev.display())
             } else {
                 format!(
-                    "本地模拟 ({} 不存在)",
+                    "设备未就绪 ({})",
                     state.config.hid_abs_mouse_dev.display()
                 )
             };

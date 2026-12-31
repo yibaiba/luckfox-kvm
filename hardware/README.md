@@ -1,6 +1,6 @@
 # Luckfox Pico Mini B KVM 载板与外壳
 
-**当前版本为 [v3.6.2 工程样板](v3.6.2/README.md)。** 本版改动了 Mini B 供电、USB-A 保护和 H4 螺柱。只配套使用同版 PCB、BOM、CPL 和外壳。下单前须确认 USB-C 槽焊和 SW3 柄长。旧版问题见 [v3.6 孔位复查](review/v36-preflight.md)与 [v3.6.1 电气复查](v3.6.1/hardware-review.md)。
+**当前推荐自制版本为 [v3.6.3 手焊友好全贴片版](v3.6.3/README.md)。** 三口 USB-C 全部统一为 **GCT `USB4110-GF-A`（`C5143397`）16P 全贴片**，彻底消除 1.6 mm 板厚短脚隐患；去除无引脚 WSON 与 3 A CC 锁死门槛，支持任意普通 5 V 充电头 / 电脑 USB 口供电，并保留 `D1` 防反灌、`U14 TPS2553` 限流、`U9 TXU0202` 串口隔离、`SL2.1A` 晶振/滤波修正及 `SW3 (2.2k/6.8k)` 居中分压。只配套使用同版 PCB、BOM、CPL 和外壳。历史版本 [v3.6.2](v3.6.2/README.md) 及旧版问题见 [v3.6 孔位复查](review/v36-preflight.md)与 [v3.6.1 电气复查](v3.6.1/hardware-review.md)。
 
 <details>
 <summary>v3.6 与 v0.8.1 的历史记录，仅供追溯。下方采购建议和测试结论已失效</summary>

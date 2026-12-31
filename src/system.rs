@@ -9,7 +9,7 @@ use std::fs;
 use std::net::UdpSocket;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
 
@@ -119,6 +119,7 @@ pub struct ReadOnlyGuard {
     sw_locked: AtomicBool,
     hw_gpio_path: Option<PathBuf>,
     hw_active_low: bool,
+    gpio_fault: AtomicBool,
 }
 
 impl ReadOnlyGuard {
@@ -127,6 +128,7 @@ impl ReadOnlyGuard {
             sw_locked: AtomicBool::new(false),
             hw_gpio_path,
             hw_active_low,
+            gpio_fault: AtomicBool::new(false),
         }
     }
 
@@ -138,19 +140,40 @@ impl ReadOnlyGuard {
         self.sw_locked.load(Ordering::Relaxed)
     }
 
-    /// 读取硬件只读 GPIO 电平（非 Linux 或未配置路径时返回 false）
-    pub fn hardware_locked(&self) -> bool {
-        let Some(ref path) = self.hw_gpio_path else {
-            return false;
+    pub fn try_hardware_locked(&self) -> Result<bool, String> {
+        let Some(path) = &self.hw_gpio_path else {
+            return Ok(false);
         };
-        let Ok(raw) = fs::read_to_string(path) else {
-            return false;
-        };
+        let raw = fs::read_to_string(path)
+            .map_err(|e| format!("只读 GPIO {} 读取失败 {e}", path.display()))?;
         match raw.trim() {
-            "0" => self.hw_active_low,
-            "1" => !self.hw_active_low,
-            _ => false,
+            "0" => Ok(self.hw_active_low),
+            "1" => Ok(!self.hw_active_low),
+            _ => Err(format!("只读 GPIO {} 电平异常，预期 0 或 1", path.display())),
         }
+    }
+
+    pub fn hardware_locked(&self) -> bool {
+        let level = self.try_hardware_locked();
+        let was_fault = self.gpio_fault.swap(level.is_err(), Ordering::AcqRel);
+        match level {
+            Ok(locked) => {
+                if was_fault {
+                    eprintln!("只读 GPIO 已恢复");
+                }
+                locked
+            }
+            Err(err) => {
+                if !was_fault {
+                    eprintln!("{err}，写操作已锁定");
+                }
+                true
+            }
+        }
+    }
+
+    pub fn gpio_fault(&self) -> bool {
+        self.gpio_fault.load(Ordering::Acquire)
     }
 
     pub fn is_locked(&self) -> bool {
@@ -195,7 +218,7 @@ impl AtxAction {
 pub struct AtxController {
     pwr_gpio: Option<PathBuf>,
     rst_gpio: Option<PathBuf>,
-    busy: Arc<AtomicBool>,
+    busy: AtomicBool,
 }
 
 impl AtxController {
@@ -203,7 +226,7 @@ impl AtxController {
         Self {
             pwr_gpio,
             rst_gpio,
-            busy: Arc::new(AtomicBool::new(false)),
+            busy: AtomicBool::new(false),
         }
     }
 
@@ -216,7 +239,7 @@ impl AtxController {
         self.busy.load(Ordering::Acquire)
     }
 
-    /// 触发 ATX 脉冲动作（异步执行长按，避免阻塞 HTTP 响应）
+    /// 仅在脉冲完整释放后向调用者返回成功。
     pub fn trigger(&self, action: AtxAction) -> Result<String, String> {
         if self
             .busy
@@ -226,31 +249,30 @@ impl AtxController {
             return Err("ATX 电源动作正在执行中，请等待完成".to_string());
         }
 
-        let target_gpio = match action {
-            AtxAction::PowerShort | AtxAction::PowerLong => self.pwr_gpio.clone(),
-            AtxAction::ResetShort => self.rst_gpio.clone(),
-        };
+        let result = self.pulse(action);
+        self.busy.store(false, Ordering::Release);
+        result
+    }
 
-        let is_hw = target_gpio.as_ref().is_some_and(|p| p.exists());
-        let pulse_ms = action.pulse_ms();
-        let busy_flag = Arc::clone(&self.busy);
-
-        if is_hw {
-            let gpio_path = target_gpio.unwrap();
-            let _ = thread::Builder::new()
-                .name("kvm-atx-pulse".to_string())
-                .spawn(move || {
-                    let _ = fs::write(&gpio_path, b"1");
-                    thread::sleep(Duration::from_millis(pulse_ms));
-                    let _ = fs::write(&gpio_path, b"0");
-                    busy_flag.store(false, Ordering::Release);
-                });
-            Ok(format!("已触发硬件 ATX：{}", action.label()))
-        } else {
-            println!("[ATX 模拟] 执行 {}（未配置真实 GPIO 引脚）", action.label());
-            busy_flag.store(false, Ordering::Release);
-            Ok(format!("已模拟执行 ATX：{} [模拟]", action.label()))
+    fn pulse(&self, action: AtxAction) -> Result<String, String> {
+        use std::io::Write;
+        let path = match action {
+            AtxAction::PowerShort | AtxAction::PowerLong => self.pwr_gpio.as_ref(),
+            AtxAction::ResetShort => self.rst_gpio.as_ref(),
         }
+        .ok_or_else(|| format!("未配置 ATX GPIO，无法执行{}", action.label()))?;
+        // sysfs 电平文件必须已存在。每次写入都从偏移 0 开始。
+        let write_level = |level: u8| {
+            fs::OpenOptions::new().write(true).open(path)?.write_all(&[level])
+        };
+        write_level(b'1').map_err(|e| format!("ATX {} 拉高失败 {e}", path.display()))?;
+        thread::sleep(Duration::from_millis(action.pulse_ms()));
+        write_level(b'0').map_err(|e| {
+            let message = format!("ATX {} 释放失败，可能持续按下，请立即检查 GPIO ({e})", path.display());
+            eprintln!("{message}");
+            message
+        })?;
+        Ok(format!("ATX 已释放 {}", action.label()))
     }
 }
 

@@ -15,7 +15,7 @@ from build123d import (
 
 from pathlib import Path
 
-REVISION = Path(os.environ.get("KVM_CAD_OUTPUT", Path(__file__).resolve().parents[1] / "v3.6.2"))
+REVISION = Path(os.environ.get("KVM_CAD_OUTPUT", Path(__file__).resolve().parents[1] / "v3.6.3"))
 OUT_DIR = REVISION / "enclosure"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 STEP_IN = os.environ.get("LUCKFOX_STEP", r"C:\luckfox-cad\Luckfox_Pico_Mini.step")
@@ -103,7 +103,7 @@ lf_envelope = lf_env_bp.part
 # =============================================================================
 # Step 2: L-Shaped Carrier PCB + Built-In Wi-Fi 5/BT 4.2 + Internal FPC Antenna!
 # =============================================================================
-print("=== Step 2: Building v3.6.2 Carrier PCB (BL-M8821CU1 + U.FL + FPC Ant + AMS1117 + MS2130) ===")
+print("=== Step 2: Building v3.6.3 Carrier PCB (USB4110 All-SMT + Zero-WSON + BL-M8821CU1 + MS2130) ===")
 cut_y3d = ky(CUT_Y)
 with BuildPart() as pcb_bp:
     with BuildSketch(Plane.XY):
@@ -132,9 +132,16 @@ for hx in (LF_LEFT_X, LF_RIGHT_X):
     comp_black.append(mk_box(hx, hdr_cy, PCB_T, 2.54, 27.94, FEM_HDR_H))
     comp_black.append(mk_box(hx, hdr_cy, PCB_T + FEM_HDR_H, 2.54, 27.94, MALE_HDR_SPACER))
 
-j1 = comp_by_ref["J1"];         comp_metal.append(mk_box(3.3, ky(j1["y"]), PCB_T, 7.2, 8.94, 3.26))
-j_hid = comp_by_ref["J_HID"];   comp_metal.append(mk_box(3.3, ky(j_hid["y"]), PCB_T, 7.2, 8.94, 3.26))
-j_host = comp_by_ref["J_HOST"]; comp_metal.append(mk_box(j_host["x"], BOARD_H - 3.3, PCB_T, 8.94, 7.2, 3.26))
+# GCT USB4110-GF-A All-SMT 16P (7.35 x 8.94 x 3.26 mm body flush at board edge + 11.30 mm gull-wing mounting ears!)
+j1 = comp_by_ref["J1"]
+comp_metal.append(mk_box(3.675, ky(j1["y"]), PCB_T, 7.35, 8.94, 3.26))
+comp_metal.append(mk_box(4.80,  ky(j1["y"]), PCB_T, 5.95, 11.30, 0.85))
+j_hid = comp_by_ref["J_HID"]
+comp_metal.append(mk_box(3.675, ky(j_hid["y"]), PCB_T, 7.35, 8.94, 3.26))
+comp_metal.append(mk_box(4.80,  ky(j_hid["y"]), PCB_T, 5.95, 11.30, 0.85))
+j_host = comp_by_ref["J_HOST"]
+comp_metal.append(mk_box(j_host["x"], BOARD_H - 3.675, PCB_T, 8.94, 7.35, 3.26))
+comp_metal.append(mk_box(j_host["x"], BOARD_H - 4.80,  PCB_T, 11.30, 5.95, 0.85))
 
 j_cap = comp_by_ref["J_CAP"]
 comp_metal.append(mk_box(j_cap["x"], ky(j_cap["y"]) + 3.10, PCB_T, 14.4, 14.10, 7.0))
@@ -222,7 +229,11 @@ for ref in ("U2", "U3"): c = comp_by_ref[ref]; comp_black.append(mk_box(c["x"], 
 x1 = comp_by_ref["X1"]; comp_metal.append(mk_box(x1["x"], ky(x1["y"]), PCB_T, 3.2, 2.5, 0.8))
 f1 = comp_by_ref["F1"]; comp_smd.append(mk_box(f1["x"], ky(f1["y"]), PCB_T, 4.6, 3.3, 1.35))
 d2 = comp_by_ref["D2"]; comp_black.append(mk_box(d2["x"], ky(d2["y"]), PCB_T, 4.7, 3.6, 2.3))
+if "D1" in comp_by_ref:
+    d1 = comp_by_ref["D1"]; comp_black.append(mk_box(d1["x"], ky(d1["y"]), PCB_T, 3.7, 1.8, 1.15))
 for ref in ("U10", "U11", "U12", "U13", "U14", "D3"):
+    if ref not in comp_by_ref:
+        continue
     part = comp_by_ref[ref]
     height = 0.8 if ref in ("U12", "U13") else 1.45
     comp_black.append(mk_box(part["x"], ky(part["y"]), PCB_T, part["cy_w"], part["cy_h"], height))
@@ -262,9 +273,9 @@ pcb_all_solids = [pcb_fr4, wifi_mod_can, wifi_ufl] + comp_black + comp_metal + c
 export_step(Compound(children=pcb_all_solids), os.path.join(OUT_DIR, "carrier_pcb_3d.step"))
 
 # =============================================================================
-# Step 3: Sleek v3.6.2 Pocket Enclosure (83.0 x 70.0 x 29.0 mm, Support-Free!)
+# Step 3: Sleek v3.6.3 Pocket Enclosure (83.0 x 70.0 x 29.0 mm, Support-Free!)
 # =============================================================================
-print(f"=== Step 3: Building v3.6.2 Wi-Fi 5 + BT 4.2 Enclosure ({OUT_W:.1f} x {OUT_H:.1f} x {Z_TOP_OUTER-Z_BOT_OUTER:.1f} mm) ===")
+print(f"=== Step 3: Building v3.6.3 Wi-Fi 5 + BT 4.2 Enclosure ({OUT_W:.1f} x {OUT_H:.1f} x {Z_TOP_OUTER-Z_BOT_OUTER:.1f} mm) ===")
 LIP_H, LIP_CLEAR, LIP_Z_CLR = 1.4, 0.20, 0.15
 
 with BuildPart() as bot_bp:
@@ -335,8 +346,8 @@ with BuildPart() as bot_bp:
         Box(13.6, WALL_T + 3.0, (Z_SPLIT + 2.0) - (-0.5), mode=Mode.SUBTRACT)
     with Locations((CAP_CX, OUT_Y1 - WALL_T/2.0, (-0.8 + Z_SPLIT + 2.0)/2.0)):
         Box(26.0, WALL_T + 3.0, (Z_SPLIT + 2.0) - (-0.8), mode=Mode.SUBTRACT)
-    with Locations((28.2, OUT_Y1 - WALL_T/2.0, Z_SPLIT + LIP_H/2.0)):
-        Box(29.2, WALL_T + 2.5, LIP_H + 1.0, mode=Mode.SUBTRACT)
+    with Locations((29.0, OUT_Y1 - WALL_T/2.0, Z_SPLIT + LIP_H/2.0)):
+        Box(31.0, WALL_T + 2.5, LIP_H + 1.0, mode=Mode.SUBTRACT)
 
     bot_edges = bot_bp.edges().filter_by(lambda e: abs(e.bounding_box().min.Z - Z_BOT_OUTER) < 0.05 and abs(e.bounding_box().max.Z - Z_BOT_OUTER) < 0.05)
     chamfer(bot_edges, length=0.8)
@@ -701,7 +712,7 @@ plot_scene(fig.add_subplot(221, projection="3d"), closed_items,    22,   25, "1.
 plot_scene(fig.add_subplot(222, projection="3d"), closed_items,    24, -135, "2. Rear-Left (Internal FPC Ant + Dual FREE USB-A + CH1)")
 plot_scene(fig.add_subplot(223, projection="3d"), exploded_items,  24,   45, "3. Exploded (Built-In Wi-Fi5+BT + Left FPC Ant + 3x Mag)")
 plot_scene(fig.add_subplot(224, projection="3d"), internals_items, 28,   35, "4. Internals (BL-M8821CU1 Shield + U.FL + FPC + SI24R1)")
-fig.suptitle(f"Luckfox KVM v3.6.2 Built-In Wi-Fi 5 + BT 4.2 ({OUT_W:.1f}x{OUT_H:.1f}x{Z_TOP_OUTER-Z_BOT_OUTER:.1f}mm | nominal envelope check)",
+fig.suptitle(f"Luckfox KVM v3.6.3 All-SMT USB4110 + Zero-WSON ({OUT_W:.1f}x{OUT_H:.1f}x{Z_TOP_OUTER-Z_BOT_OUTER:.1f}mm | nominal envelope check)",
              color="#f8fafc", fontsize=10.0, fontweight="bold", y=0.98)
 plt.tight_layout(rect=[0, 0, 1, 0.95])
 plt.savefig(os.path.join(OUT_DIR, "enclosure_views.png"), dpi=170, facecolor=fig.get_facecolor())
@@ -751,19 +762,19 @@ y_cut_items = [
 ]
 plot_scene(sfig.add_subplot(133, projection="3d"), y_cut_items, 8, -90, "Cut 3: Y=42mm (Left FPC Ant | Luckfox | MS2130 Stick!)")
 
-sfig.suptitle("v3.6.2 Built-In Wi-Fi 5 + BT 4.2 Cross-Section Audit (BL-M8821CU1 + Left FPC Ant + 3x Mag)",
+sfig.suptitle("v3.6.3 Built-In Wi-Fi 5 + BT 4.2 Cross-Section Audit (USB4110 + Zero-WSON + Left FPC Ant + 3x Mag)",
               color="#f8fafc", fontsize=10.0, fontweight="bold", y=0.97)
 plt.tight_layout(rect=[0, 0, 1, 0.93])
 plt.savefig(os.path.join(OUT_DIR, "enclosure_section.png"), dpi=170, facecolor=sfig.get_facecolor())
 plt.close()
 
 audit_out = {
-    "version": "3.6.2_nominal_envelopes",
+    "version": "3.6.3_nominal_envelopes_usb4110_zero_wson",
     "builtin_wifi_bt": "U7 LB-Link BL-M8821CU1 (LCSC C9900083656, Realtek RTL8821CU Dual-Band 2.4G/5G Wi-Fi 5 + BT 4.2 on SL2.1A Port 4; pin-compatible w/ BL-M8723DU1 C9900025010) + U8 AMS1117-3.3 1A LDO (C6186) + J_ANT U.FL (C88373) + Internal 32x7mm Dual-Band FPC Antenna on RF-clear Left Inner Wall",
     "capture_sticks_supported": "Nominal 24 x 44 x 10.6 mm body, 0.1 mm mating gap. Measure actual stick.",
-    "hardware_host_switch": "SW3 C&K SK-14D01-G 4-Position Right-Wall Slide Switch with upright debossed 3 2 1 W markings (Wired | CH1 | CH2 | CH3 -> SARADC_IN1 1.8V ladder)",
+    "hardware_host_switch": "SW3 C&K SK-14D01-G 4-Position Right-Wall Slide Switch with upright debossed 3 2 1 W markings (R19=2.2k / R20=6.8k -> ADC 0/403/683/1023)",
     "ro_lock_switch": "SW1 Shou Han SK12D07VG4 (LCSC C393937) 90-deg Right-Angle Side-Actuated Slide Switch (2.0mm pitch + 2x mechanical shell tabs, knob protrudes 1.9mm outside Rear Wall)",
-    "power_and_esd": "F1 1812 2.6A PTC (C519813) + post-U12 LGE SMBJ5.0A TVS (C320217) + U8 AMS1117-3.3 1A Wi-Fi LDO (C6186) + C14/C16 100uF each, TPS2553 group limit + TPS22975 soft start + TPS25821 to Mini + C17 100uF + U6 USBLC6-2SC6 (C7519) ±15kV HID ESD",
+    "power_and_esd": "3x GCT USB4110-GF-A All-SMT 16P (C5143397) + F1 1812 2.6A PTC (C519813) + D1 B5819W anti-backfeed (C8598) + D2 SMBJ5.0A TVS (C320217) + U14 TPS2553 SOT-23-6 1.295A USB-A limit + C14/C16 200uF polymer + U8 AMS1117-3.3 + C17 100uF Tant + U6 USBLC6-2SC6 ESD + U9 TXU0202 Ioff (ZERO WSON/QFN!)",
     "fastener_hardware": "4x M2.5x25mm (or M2.5x24mm) SHCS (H_PCB) + 1x M2.5x16mm SHCS (H_FR) + 5x M2.5x4mm OD3.5mm brass heat-set inserts",
     "wired_hid_chip": "WCH CH9329 (C2838834, UART4 -> Driverless USB Keyboard + Absolute/Relative Mouse)",
     "wireless_24g_multihost": "1x SI24R1/NRF24L01+ TX Socket J4 + Built-in 3-Slot CH552G Nano Receiver Magazine (CH1 Rear + CH2/CH3 Right)",
@@ -782,4 +793,4 @@ audit_out = {
 with open(os.path.join(OUT_DIR, "enclosure_audit.json"), "w", encoding="utf-8") as f:
     json.dump(audit_out, f, indent=2)
 
-print(f"V3.6.2 BUILT-IN WI-FI 5 + BT 4.2 ENCLOSURE COMPLETE in {audit_out['elapsed_s']}s!")
+print(f"V3.6.3 ALL-SMT USB4110 + ZERO-WSON ENCLOSURE COMPLETE in {audit_out['elapsed_s']}s!")

@@ -71,7 +71,7 @@ pub struct AppState {
     pub ble: Arc<BleManager>,
     pub oled: Arc<OledManager>,
     pub mdns: Arc<MdnsResponder>,
-    pub read_only: ReadOnlyGuard,
+    pub read_only: Arc<ReadOnlyGuard>,
     pub atx: AtxController,
     pub media: VirtualMediaManager,
     pub deck: DeckStore,
@@ -184,7 +184,8 @@ impl AppState {
             config.wifi_iface.clone(),
             is_mock,
         );
-        let read_only = ReadOnlyGuard::new(config.ro_gpio_path.clone(), config.ro_active_low);
+        let read_only = Arc::new(ReadOnlyGuard::new(config.ro_gpio_path.clone(), config.ro_active_low));
+        ble.bind_guard(Arc::clone(&read_only));
         let atx = AtxController::new(config.atx_pwr_gpio.clone(), config.atx_rst_gpio.clone());
         let media =
             VirtualMediaManager::new(config.iso_dir.clone(), config.mass_storage_lun.clone());
@@ -372,6 +373,16 @@ impl AppState {
         }
     }
 
+    fn release_before_switch(&self) {
+        // Switching away from an offline receiver must remain possible.
+        for result in [self.keyboard.release_all(), self.mouse.release_all()] {
+            if let Err(err) = result {
+                eprintln!("切换前未能确认旧主机松键 {err}");
+                self.audit.record("local", "hid", "release_before_switch", false, &err);
+            }
+        }
+    }
+
     pub fn is_authorized(&self, req: &Request) -> bool {
         self.check_auth(req) == AuthDecision::Allowed
     }
@@ -406,8 +417,7 @@ pub fn run_server(state: Arc<AppState>) -> Result<(), String> {
                     if let Some(new_target) = adc_deb.poll_file(adc_path) {
                         let prev_host = hk_state.transport.active_rf_host();
                         if prev_host != new_target.code() {
-                            let _ = hk_state.keyboard.release_all();
-                            let _ = hk_state.mouse.release_all();
+                            hk_state.release_before_switch();
                             if let Ok((h, ch, _)) = hk_state.transport.set_rf_host(new_target.code()) {
                                 println!(
                                     "[HW-Switch SW3] 实体 4 档开关切换 -> {} (host={h}, RF_CH={ch})",
@@ -441,7 +451,6 @@ pub fn run_server(state: Arc<AppState>) -> Result<(), String> {
                     );
                 }
                 let ro_locked = hk_state.read_only.is_locked();
-                hk_state.ble.set_read_only_locked(ro_locked);
                 if !ro_locked {
                     let _ = hk_state.mouse.tick_jiggler();
                 }
@@ -2010,7 +2019,6 @@ pub fn handle_request(state: &AppState, mut req: Request) {
                 .map(|(_, v)| v == "true" || v == "1")
                 .unwrap_or(!state.read_only.software_locked());
             state.read_only.set_software_lock(locked);
-            state.ble.set_read_only_locked(state.read_only.is_locked());
             state.audit.record(
                 &client_ip,
                 "web",
@@ -2019,10 +2027,11 @@ pub fn handle_request(state: &AppState, mut req: Request) {
                 if locked { "开启软件只读锁" } else { "解除软件只读锁" },
             );
             let hw = state.read_only.hardware_locked();
-            let eff = state.read_only.is_locked();
+            let eff = locked || hw;
+            let fault = state.read_only.gpio_fault();
             let _ = req.respond(json_response(
                 200,
-                format!(r#"{{"ok":true,"read_only":{eff},"sw_read_only":{locked},"hw_read_only":{hw}}}"#),
+                format!(r#"{{"ok":true,"read_only":{eff},"sw_read_only":{locked},"hw_read_only":{hw},"ro_gpio_fault":{fault}}}"#),
             ));
         }
         // 智能 Mouse Jiggler 开关与间隔配置
@@ -2082,8 +2091,7 @@ pub fn handle_request(state: &AppState, mut req: Request) {
                 return;
             };
             // 切换目标主机前释放旧主机按住的按键与鼠标键，防止卡键
-            let _ = state.keyboard.release_all();
-            let _ = state.mouse.release_all();
+            state.release_before_switch();
             match state.transport.set_rf_host(host) {
                 Ok((h, ch, addr)) => {
                     let addr_hex = format!(
@@ -3108,10 +3116,12 @@ pub fn build_status_json(state: &AppState) -> String {
     let aud = state.audio.status();
     let ble = state.ble.status();
     let oled_ready = state.oled.device_present();
+    let sw_locked = state.read_only.software_locked();
+    let hw_locked = state.read_only.hardware_locked();
     let mdns = state.mdns.status();
 
     format!(
-        r#"{{"name":"luckfox-kvm","version":"{}","stage":"v0.8","target_os":"{}","target_os_label":"{}","target_os_mode":"{}","target_os_source":"{}","target_os_detail":"{}","lan_url":"{}","mdns_host":"{}","mdns_url":"{}","mdns_running":{},"mdns_queries":{},"mcp_endpoint":"/mcp","mcp_enabled":{},"mcp_profile":"{}","mcp_tool_count":{},"mcp_calls":{},"mcp_last_tool":"{}","ocr_ready":{},"vision_worker":"{}","auth_enabled":{},"auth_lockouts":{},"hid_mode":"{}","backend":"{}","rf_host":{},"keyboard_ready":{},"mouse_ready":{},"abs_mouse_ready":{},"hid_health":"{}","hid_eagain":{},"hid_disconnects":{},"hid_last_error":"{}","leds":{{"num":{},"caps":{},"scroll":{}}},"held_keys":{},"read_only":{},"sw_read_only":{},"hw_read_only":{},"jiggler":{{"enabled":{},"interval_secs":{},"count":{}}},"atx_ready":{},"atx_busy":{},"media_ready":{},"media_mounted":{},"mem_total_mb":{},"mem_avail_mb":{},"cpu_temp_c":{},"video_ready":{},"video_streaming":{},"video_state":"{}","video_profile":"{}","video_profile_label":"{}","video_target_fps":{},"video_device":"{}","video_frames":{},"video_corrupt_dropped":{},"video_viewers":{},"video_max_viewers":{},"audio_present":{},"audio_active":{},"audio_listeners":{},"audio_rate":{},"audio_channels":{},"audio_device":"{}","ble_hci_present":{},"ble_advertising":{},"ble_connected":{},"ble_hogp_subscribed":{},"ble_wifi_state":"{}","ble_wifi_ip":"{}","oled_ready":{},"spi_ready":{},"uptime_sec":{},"total_events":{}}}"#,
+        r#"{{"name":"luckfox-kvm","version":"{}","stage":"v0.8","target_os":"{}","target_os_label":"{}","target_os_mode":"{}","target_os_source":"{}","target_os_detail":"{}","lan_url":"{}","mdns_host":"{}","mdns_url":"{}","mdns_running":{},"mdns_queries":{},"mcp_endpoint":"/mcp","mcp_enabled":{},"mcp_profile":"{}","mcp_tool_count":{},"mcp_calls":{},"mcp_last_tool":"{}","ocr_ready":{},"vision_worker":"{}","auth_enabled":{},"auth_lockouts":{},"hid_mode":"{}","backend":"{}","rf_host":{},"keyboard_ready":{},"mouse_ready":{},"abs_mouse_ready":{},"hid_health":"{}","hid_eagain":{},"hid_disconnects":{},"hid_last_error":"{}","leds":{{"num":{},"caps":{},"scroll":{}}},"held_keys":{},"read_only":{},"sw_read_only":{},"hw_read_only":{},"ro_gpio_fault":{},"jiggler":{{"enabled":{},"interval_secs":{},"count":{}}},"atx_ready":{},"atx_busy":{},"media_ready":{},"media_mounted":{},"mem_total_mb":{},"mem_avail_mb":{},"cpu_temp_c":{},"video_ready":{},"video_streaming":{},"video_state":"{}","video_profile":"{}","video_profile_label":"{}","video_target_fps":{},"video_device":"{}","video_frames":{},"video_corrupt_dropped":{},"video_viewers":{},"video_max_viewers":{},"audio_present":{},"audio_active":{},"audio_listeners":{},"audio_rate":{},"audio_channels":{},"audio_device":"{}","ble_hci_present":{},"ble_advertising":{},"ble_connected":{},"ble_hogp_subscribed":{},"ble_wifi_state":"{}","ble_wifi_ip":"{}","oled_ready":{},"spi_ready":{},"uptime_sec":{},"total_events":{}}}"#,
         env!("CARGO_PKG_VERSION"),
         os_snap.os.as_str(),
         os_snap.os.label(),
@@ -3146,9 +3156,10 @@ pub fn build_status_json(state: &AppState) -> String {
         leds.caps_lock,
         leds.scroll_lock,
         state.keyboard.has_held_keys(),
-        state.read_only.is_locked(),
-        state.read_only.software_locked(),
-        state.read_only.hardware_locked(),
+        sw_locked || hw_locked,
+        sw_locked,
+        hw_locked,
+        state.read_only.gpio_fault(),
         jiggler.enabled,
         jiggler.interval_secs,
         jiggler.count,

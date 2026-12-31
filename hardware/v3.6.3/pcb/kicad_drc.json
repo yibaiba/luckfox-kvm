@@ -1,0 +1,1222 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-31T16:31:40",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.9",
+    "schematic_parity": [],
+    "source": "luckfox_kvm_carrier.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U1",
+                    "pos": {
+                        "x": 20.49,
+                        "y": 15.09
+                    },
+                    "uuid": "4b9984da-ea8b-4632-a6cb-594f6e80fa1f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 LED1",
+                    "pos": {
+                        "x": 7.8,
+                        "y": 6.6
+                    },
+                    "uuid": "59cb7cb1-63c9-4b8f-9c5f-400f699b7874"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J1",
+                    "pos": {
+                        "x": 3.8,
+                        "y": 14.6
+                    },
+                    "uuid": "d9572ea2-08b9-4a37-a374-79cfc3d4306c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 SW2",
+                    "pos": {
+                        "x": 5.4,
+                        "y": 23.0
+                    },
+                    "uuid": "9a8a1345-c994-425c-8761-9285f71b65b7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 LED2",
+                    "pos": {
+                        "x": 5.5,
+                        "y": 26.8
+                    },
+                    "uuid": "0f9d7b3b-1298-4e64-a3bd-76dc3683b62d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 F1",
+                    "pos": {
+                        "x": 17.2,
+                        "y": 3.5
+                    },
+                    "uuid": "fc022589-306c-4ee5-98e2-8f7087886d5d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C1",
+                    "pos": {
+                        "x": 23.8,
+                        "y": 4.0
+                    },
+                    "uuid": "2ae2a715-5e32-4463-9ce1-7d72847c046e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C2",
+                    "pos": {
+                        "x": 23.8,
+                        "y": 7.0
+                    },
+                    "uuid": "22c71b7d-baaa-4b9d-8d08-06769e568859"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 D1",
+                    "pos": {
+                        "x": 17.2,
+                        "y": 7.6
+                    },
+                    "uuid": "73ee8746-0bc3-4d42-b979-f466b7a9c46e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C29",
+                    "pos": {
+                        "x": 17.2,
+                        "y": 11.0
+                    },
+                    "uuid": "4e6603b4-e965-4475-979f-fefefcf86735"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C3",
+                    "pos": {
+                        "x": 24.8,
+                        "y": 13.8
+                    },
+                    "uuid": "331016e8-12df-4328-a5c4-aa5bc261d937"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C21",
+                    "pos": {
+                        "x": 24.8,
+                        "y": 16.8
+                    },
+                    "uuid": "7cfe3553-f122-435b-9407-8dc24079d455"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R23",
+                    "pos": {
+                        "x": 9.4,
+                        "y": 26.4
+                    },
+                    "uuid": "6d6a98ce-d4c1-4816-85e1-5cf26ba41584"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R1",
+                    "pos": {
+                        "x": 15.5,
+                        "y": 14.5
+                    },
+                    "uuid": "0c1b7107-451e-4ecf-81aa-5dc6546fb319"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R2",
+                    "pos": {
+                        "x": 19.5,
+                        "y": 14.5
+                    },
+                    "uuid": "e98e2b9a-f593-4011-84e4-d6ca5feb2db9"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 D2",
+                    "pos": {
+                        "x": 17.5,
+                        "y": 18.8
+                    },
+                    "uuid": "3417f6c5-091a-479f-a83c-d44692441c9f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R3",
+                    "pos": {
+                        "x": 16.5,
+                        "y": 23.4
+                    },
+                    "uuid": "74006d05-4a71-4d83-9a92-b37275ba4e14"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R7",
+                    "pos": {
+                        "x": 16.5,
+                        "y": 26.4
+                    },
+                    "uuid": "ff6f6caa-3904-4e65-8dd9-df9e15932163"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R8",
+                    "pos": {
+                        "x": 24.2,
+                        "y": 22.5
+                    },
+                    "uuid": "ee6329a8-2c9e-4969-af1d-8958e96cc3c1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R9",
+                    "pos": {
+                        "x": 24.2,
+                        "y": 25.6
+                    },
+                    "uuid": "36ceca5f-44d2-4c11-b0a5-49e2b316ad94"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J2",
+                    "pos": {
+                        "x": 3.5,
+                        "y": 35.0
+                    },
+                    "uuid": "166d2ef5-31a1-4b15-b775-40973f26d26d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U2",
+                    "pos": {
+                        "x": 10.2,
+                        "y": 32.3
+                    },
+                    "uuid": "8a69b1c6-2d86-4c34-899a-ef58fe61d6c1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U3",
+                    "pos": {
+                        "x": 10.2,
+                        "y": 38.3
+                    },
+                    "uuid": "702d3bcf-03a2-42b4-b616-f7f0302cb281"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R4",
+                    "pos": {
+                        "x": 16.2,
+                        "y": 32.3
+                    },
+                    "uuid": "4fc70c9a-4183-40b5-9357-fb967d99e085"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R5",
+                    "pos": {
+                        "x": 16.2,
+                        "y": 38.3
+                    },
+                    "uuid": "f4350306-17bd-4d21-9fe0-f054531deb1c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_HOST",
+                    "pos": {
+                        "x": 37.3,
+                        "y": 3.8
+                    },
+                    "uuid": "edf33667-085a-4718-b73c-7de571f41a54"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R13",
+                    "pos": {
+                        "x": 39.8,
+                        "y": 12.2
+                    },
+                    "uuid": "bfc0b4cc-18ae-48af-af7d-413355ddcb7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R14",
+                    "pos": {
+                        "x": 33.2,
+                        "y": 12.2
+                    },
+                    "uuid": "9d029c63-4d1c-44ac-b9ef-3a420959a11e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U4",
+                    "pos": {
+                        "x": 36.5,
+                        "y": 24.0
+                    },
+                    "uuid": "26e6fdf2-149f-4793-af5a-1f73318e7fbe"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 X1",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 17.2
+                    },
+                    "uuid": "8eb9632f-95d7-4fb0-91df-6b7259a8e970"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C9",
+                    "pos": {
+                        "x": 44.95,
+                        "y": 21.6
+                    },
+                    "uuid": "a84146c3-d5df-4bc2-a576-2f2ef60849ba"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C8",
+                    "pos": {
+                        "x": 44.95,
+                        "y": 24.1
+                    },
+                    "uuid": "971fa5f8-a5e6-4799-b3e5-7f939158c9ca"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C32",
+                    "pos": {
+                        "x": 41.9,
+                        "y": 21.9
+                    },
+                    "uuid": "18802b26-360d-49f2-af66-6765201d39fb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C33",
+                    "pos": {
+                        "x": 41.9,
+                        "y": 23.65
+                    },
+                    "uuid": "41712bd2-9bff-4a93-8405-d9a8c08ea474"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C7",
+                    "pos": {
+                        "x": 41.9,
+                        "y": 26.35
+                    },
+                    "uuid": "261a7141-c4a6-40a4-8c17-e0559fd103c4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R24",
+                    "pos": {
+                        "x": 41.9,
+                        "y": 28.15
+                    },
+                    "uuid": "60ba7498-64f8-436d-bd16-a0eb3d78804d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U7",
+                    "pos": {
+                        "x": 39.0,
+                        "y": 38.4
+                    },
+                    "uuid": "0f48f1d8-a3d0-4471-9ebd-b43623cf9130"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_ANT",
+                    "pos": {
+                        "x": 36.83,
+                        "y": 47.9
+                    },
+                    "uuid": "d620c888-6249-4f1f-9b09-d7bf2e985564"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U8",
+                    "pos": {
+                        "x": 29.0,
+                        "y": 54.4
+                    },
+                    "uuid": "060c3a57-7c31-4092-bb5e-802e1343ba78"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R21",
+                    "pos": {
+                        "x": 30.6,
+                        "y": 40.8
+                    },
+                    "uuid": "1a96e680-b885-4b76-9c09-b1e62f225453"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C17",
+                    "pos": {
+                        "x": 30.4,
+                        "y": 47.6
+                    },
+                    "uuid": "5f1a51cb-dd65-404e-960b-ec4f51b1725b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C18",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 53.0
+                    },
+                    "uuid": "e4a84ae3-d744-40d9-a072-3f50eb39545b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C19",
+                    "pos": {
+                        "x": 23.5,
+                        "y": 57.6
+                    },
+                    "uuid": "50698114-5cd9-48e9-b842-118640980cfc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C20",
+                    "pos": {
+                        "x": 44.2,
+                        "y": 30.2
+                    },
+                    "uuid": "af121787-ef53-4551-b45f-de12f293ba38"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U5",
+                    "pos": {
+                        "x": 18.4,
+                        "y": 48.0
+                    },
+                    "uuid": "eda3cea6-03a1-45f7-b2a8-1e91a261529a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_HID",
+                    "pos": {
+                        "x": 3.8,
+                        "y": 52.0
+                    },
+                    "uuid": "73540f06-7060-42fe-bb5b-dad58428d226"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U6",
+                    "pos": {
+                        "x": 12.1,
+                        "y": 49.4
+                    },
+                    "uuid": "75cd64b1-5c37-42fe-bd3f-62af2027dbb6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R15",
+                    "pos": {
+                        "x": 11.8,
+                        "y": 44.5
+                    },
+                    "uuid": "567f96ae-93e8-4bb4-94ec-bf6dff7d0e7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R16",
+                    "pos": {
+                        "x": 11.8,
+                        "y": 56.4
+                    },
+                    "uuid": "5ddce4a1-cdc6-44ff-9ce0-da86ec013fcb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C12",
+                    "pos": {
+                        "x": 16.0,
+                        "y": 55.6
+                    },
+                    "uuid": "5b7701a4-eae7-4977-b27e-2ae3fe1ee5b8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C22",
+                    "pos": {
+                        "x": 16.0,
+                        "y": 58.6
+                    },
+                    "uuid": "c2b96245-a711-4666-b887-d9bf8c8c4c70"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C13",
+                    "pos": {
+                        "x": 19.8,
+                        "y": 55.6
+                    },
+                    "uuid": "561645f0-e4f5-47e0-a1d8-9b8698368a8d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U9",
+                    "pos": {
+                        "x": 25.2,
+                        "y": 44.2
+                    },
+                    "uuid": "c78e6271-5f68-4a4a-9dc5-40f1e3461a37"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C23",
+                    "pos": {
+                        "x": 24.6,
+                        "y": 46.8
+                    },
+                    "uuid": "6e1d4f8e-aa49-4f98-ab4e-b6713fb8a80b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C24",
+                    "pos": {
+                        "x": 26.0,
+                        "y": 41.6
+                    },
+                    "uuid": "be7a13d6-e053-47be-aa9f-6c0657197f21"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J4",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 35.8
+                    },
+                    "uuid": "361eb5ca-cff7-4088-85c2-c6003884b185"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C4",
+                    "pos": {
+                        "x": 28.6,
+                        "y": 30.2
+                    },
+                    "uuid": "81f5f2bd-3ae6-49e4-98ad-39171a1de305"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R17",
+                    "pos": {
+                        "x": 22.6,
+                        "y": 30.2
+                    },
+                    "uuid": "330543cf-3a36-4e77-b529-1df8ad482018"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J5",
+                    "pos": {
+                        "x": 14.5,
+                        "y": 62.5
+                    },
+                    "uuid": "bb167d48-2ce8-4092-8053-026d4a46530b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J3",
+                    "pos": {
+                        "x": 26.5,
+                        "y": 62.5
+                    },
+                    "uuid": "1e9d3b07-af2e-4bf1-a19f-b600ca3ccd8d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_EXT1",
+                    "pos": {
+                        "x": 41.5,
+                        "y": 58.5
+                    },
+                    "uuid": "dff8c94e-734d-45bf-afc3-499f08532ab7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 U14",
+                    "pos": {
+                        "x": 66.7,
+                        "y": 59.8
+                    },
+                    "uuid": "ed3f5c65-9e36-4d63-8afa-6f9ed714e853"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R27",
+                    "pos": {
+                        "x": 66.7,
+                        "y": 63.45
+                    },
+                    "uuid": "e8f11585-4899-4df5-9312-ac12dfe98cd5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C31",
+                    "pos": {
+                        "x": 62.85,
+                        "y": 59.45
+                    },
+                    "uuid": "4698ec81-1e0c-41f2-aca2-8b5f5da9d7b7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C14",
+                    "pos": {
+                        "x": 52.35,
+                        "y": 59.7
+                    },
+                    "uuid": "64570ce3-13ec-4bb3-a583-0b80b98a4f43"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C16",
+                    "pos": {
+                        "x": 52.35,
+                        "y": 63.05
+                    },
+                    "uuid": "d01d3a04-a544-4e5b-8465-ec8f7193b7ab"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 J_CAP",
+                    "pos": {
+                        "x": 60.0,
+                        "y": 53.75
+                    },
+                    "uuid": "6f0b3bcd-3f69-4dea-80c8-556c5e4bfe83"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 SW1",
+                    "pos": {
+                        "x": 60.0,
+                        "y": 63.2
+                    },
+                    "uuid": "eee13b2b-26ec-45a9-a350-7984b924aa37"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R6",
+                    "pos": {
+                        "x": 71.15,
+                        "y": 58.3
+                    },
+                    "uuid": "f18bc3a5-ab8c-49e4-85fe-726e2fb6227a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C5",
+                    "pos": {
+                        "x": 58.5,
+                        "y": 59.7
+                    },
+                    "uuid": "f1410150-ff8b-4e73-88dc-e2f815a355b6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 SW3",
+                    "pos": {
+                        "x": 75.6,
+                        "y": 52.45
+                    },
+                    "uuid": "85fd47c6-801b-4242-b57a-101c9228a59a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R18",
+                    "pos": {
+                        "x": 70.3,
+                        "y": 47.0
+                    },
+                    "uuid": "f3c10eed-20c7-40c4-a43a-6c0d643be4db"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 C15",
+                    "pos": {
+                        "x": 70.3,
+                        "y": 50.0
+                    },
+                    "uuid": "7b1aaf51-ebf0-4f7a-9de4-ad8286bd812b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R19",
+                    "pos": {
+                        "x": 70.3,
+                        "y": 53.0
+                    },
+                    "uuid": "2bd9e83c-d263-4023-b556-8af3fe9ed333"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 R20",
+                    "pos": {
+                        "x": 70.3,
+                        "y": 56.0
+                    },
+                    "uuid": "28eba351-4b74-4b41-b645-f0e53f1d44fc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 H1",
+                    "pos": {
+                        "x": 3.5,
+                        "y": 4.0
+                    },
+                    "uuid": "6ca3de9c-c528-4caa-9e6e-cfc9a2afcb57"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 H2",
+                    "pos": {
+                        "x": 44.2,
+                        "y": 11.2
+                    },
+                    "uuid": "13339c2e-4c70-482d-ba21-b88cb7b0aca7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 H4",
+                    "pos": {
+                        "x": 71.0,
+                        "y": 62.2
+                    },
+                    "uuid": "e1f271a9-5d58-4ba6-8c08-47d4657844ea"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置中不包含封装库 'Luckfox_KVM'",
+            "items": [
+                {
+                    "description": "封装 H3",
+                    "pos": {
+                        "x": 3.5,
+                        "y": 43.0
+                    },
+                    "uuid": "14f3bc85-eb6f-48cd-a9dd-dfa04dc5e863"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        }
+    ]
+}

@@ -8,6 +8,13 @@ All notable changes to **Luckfox KVM** are documented in this file.
 - Qualify the 5 V input using CC, add controlled startup and group current limiting for the three USB-A sockets, and revise the SL2.1A supply and crystal circuit.
 - Update the enclosure and assembly files. See [hardware checks and outstanding fit tests](hardware/v3.6.2/README.md).
 
+## [0.8.2] - 2026-12-31
+
+- See the [v3.6.1 prototype report](hardware/v3.6.1/README.md) for revised connector slots, switch, UART translator, USB routing and enclosure.
+- Check the physical lock on BLE writes, report GPIO errors, and wait for ATX release before reporting success.
+- Report missing HID devices and radio transmission failures. RF hosts 3 and 4 require updated receiver channels.
+- Keep MS2109 USB audio bound, select the UVC node by identity and start ALSA capture after preparation and recovery.
+
 ## [0.7.1] - 2026-12-30
 
 面向真机日常操控稳定性的补丁发行版（22 / 22 自动化测试全绿）：

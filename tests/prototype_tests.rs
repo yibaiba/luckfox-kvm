@@ -412,6 +412,14 @@ fn test_auth_wol_readonly_and_virtual_media() {
     assert!(ro.hardware_locked());
     assert!(ro.is_locked());
 
+    std::fs::write(&gpio_file, "unexpected").unwrap();
+    assert!(ro.is_locked() && ro.gpio_fault());
+    std::fs::remove_file(&gpio_file).unwrap();
+    assert!(ro.is_locked() && ro.try_hardware_locked().is_err());
+    std::fs::write(&gpio_file, "1").unwrap();
+    assert!(!ro.is_locked() && !ro.gpio_fault());
+    assert!(!ReadOnlyGuard::new(None, true).is_locked());
+
     // 4. Virtual Media 目录扫描、路径穿越防御与模拟挂载/弹出
     let iso_file = tmp_dir.join("debian-netinst.iso");
     std::fs::write(&iso_file, b"fake-iso-data").unwrap();
@@ -491,7 +499,7 @@ fn test_http_auth_readonly_atx_and_jiggler() {
     );
     assert!(rel_resp.starts_with("HTTP/1.1 200"));
 
-    // 5. 关闭只读锁后允许 ATX 模拟触发
+    // 5. 解锁后仍需配置真实 ATX GPIO
     let unlock_body = "locked=false";
     let _ = send_raw_http(
         &addr,
@@ -510,7 +518,7 @@ fn test_http_auth_readonly_atx_and_jiggler() {
             atx_body
         ),
     );
-    assert!(atx_resp.starts_with("HTTP/1.1 200"));
+    assert!(atx_resp.starts_with("HTTP/1.1 409"));
     assert!(atx_resp.contains("短按电源键"));
 
     // 6. 开启 Mouse Jiggler
@@ -2048,4 +2056,23 @@ fn test_v081_csrf_origin_guard_and_readonly_locks_all_hw_endpoints() {
 
     worker.join().unwrap();
     let _ = std::fs::remove_dir_all(&tmp_dir);
+}
+
+#[test]
+fn atx_requires_existing_gpio_and_releases_busy_after_failure() {
+    use luckfox_kvm::system::{AtxAction, AtxController};
+    let dir = std::env::temp_dir().join(format!("luckfox_atx_{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let pin = dir.join("value");
+    let controller = AtxController::new(Some(pin.clone()), Some(dir.clone()));
+    assert!(controller.trigger(AtxAction::PowerShort).is_err());
+    assert!(!pin.exists());
+    assert!(controller.trigger(AtxAction::ResetShort).is_err());
+    assert!(!controller.is_busy());
+    std::fs::write(&pin, "0").unwrap();
+    controller.trigger(AtxAction::PowerShort).unwrap();
+    assert_eq!(std::fs::read_to_string(&pin).unwrap(), "0");
+    assert!(!controller.is_busy());
+    std::fs::remove_file(pin).unwrap();
+    std::fs::remove_dir(dir).unwrap();
 }
